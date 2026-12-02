@@ -2306,9 +2306,18 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
           const res = await LunihomeAPI.orders.create(orderData);
           if (res.success) {
-            alert(`Đặt hàng thành công! Mã đơn của bạn là: ${res.orderCode}`);
+            const order = res.order || {};
+            const orderCode = res.orderCode || order.orderCode || order.order_code || 'LUNI';
+            const totalAmount = res.totalAmount || order.totalAmount || order.total_amount || 0;
+            const paymentMethod = res.paymentMethod || order.paymentMethod || 'COD';
+            alert(`Đặt hàng thành công! Mã đơn của bạn là: ${orderCode}`);
             await LunihomeAPI.cart.clear();
-            window.location.href = 'cam-on.html';
+            const params = new URLSearchParams({
+              code: orderCode,
+              total: String(totalAmount),
+              payment: paymentMethod
+            });
+            window.location.href = 'cam-on.html?' + params.toString();
           } else {
             alert('Đặt hàng thất bại: ' + res.message);
             submitBtn.textContent = 'Xác nhận thanh toán';

@@ -51,7 +51,6 @@ function ProductFormContent() {
     price: '',
     original_price: '',
     stock: '10',
-    badge: '',
     thumbnail: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=500',
     short_description: '',
     is_active: true,
@@ -97,7 +96,6 @@ function ProductFormContent() {
               price: String(p.price || ''),
               original_price: p.original_price ? String(p.original_price) : '',
               stock: String(p.stock ?? 10),
-              badge: p.badge || '',
               thumbnail: p.thumbnail || '',
               short_description: p.short_description || '',
               is_active: Boolean(p.is_active),
@@ -175,7 +173,6 @@ function ProductFormContent() {
         price: Number(formData.price),
         original_price: formData.original_price ? Number(formData.original_price) : undefined,
         stock: Number(formData.stock) || 0,
-        badge: formData.badge.trim() || undefined,
         thumbnail: formData.thumbnail.trim(),
         short_description: formData.short_description.trim() || undefined,
         variants_size: JSON.stringify(variantsSize.length > 0 ? variantsSize : ['Tiêu chuẩn']),
@@ -324,44 +321,6 @@ function ProductFormContent() {
               </div>
             </div>
 
-            {/* Huy hiệu Badge */}
-            <div>
-              <label className="block text-xs font-bold text-[#2b251f] mb-1.5">
-                Huy hiệu nổi bật (Badge nhãn góc)
-              </label>
-              <div className="flex flex-wrap gap-2 mb-2">
-                {['Mới về', 'Bán chạy', 'Hot', '-15%', '-20%', 'Độc quyền'].map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => setFormData({ ...formData, badge: preset })}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
-                      formData.badge === preset
-                        ? 'bg-[#d6a963] text-[#2b251f] border-[#d6a963]'
-                        : 'bg-[#fffdfa] text-[#72675f] border-[#eedfca] hover:border-[#d6a963]'
-                    }`}
-                  >
-                    {preset}
-                  </button>
-                ))}
-                {formData.badge && (
-                  <button
-                    type="button"
-                    onClick={() => setFormData({ ...formData, badge: '' })}
-                    className="px-2 py-1 text-[11px] text-red-500 hover:underline"
-                  >
-                    Xóa huy hiệu
-                  </button>
-                )}
-              </div>
-              <input
-                type="text"
-                value={formData.badge}
-                onChange={(e) => setFormData({ ...formData, badge: e.target.value })}
-                placeholder="Hoặc tự gõ huy hiệu tùy chỉnh (VD: Giảm 25%, Cao cấp...)"
-                className="w-full px-4 py-2 rounded-xl bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] placeholder-[#a4998f] text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
-              />
-            </div>
           </div>
 
           {/* Card 2: Giá & Quản lý kho */}
@@ -674,11 +633,6 @@ function ProductFormContent() {
                 </div>
               )}
 
-              {formData.badge && (
-                <span className="absolute top-3 left-3 bg-[#c99c42] text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-md">
-                  {formData.badge}
-                </span>
-              )}
             </div>
 
             {/* Input URL */}
@@ -758,21 +712,6 @@ function ProductFormContent() {
                 </div>
               </label>
 
-              {/* Bán chạy */}
-              <label className="flex items-start gap-3 p-3 rounded-xl bg-[#fffdfa] border border-[#eedfca] cursor-pointer hover:border-[#d6a963] transition-colors">
-                <input
-                  type="checkbox"
-                  checked={formData.is_hot}
-                  onChange={(e) => setFormData({ ...formData, is_hot: e.target.checked })}
-                  className="mt-0.5 w-4 h-4 text-[#d6a963] rounded border-[#eedfca] focus:ring-[#d6a963]"
-                />
-                <div>
-                  <div className="text-xs font-bold text-[#2b251f]">Sản phẩm bán chạy (Hot)</div>
-                  <div className="text-[11px] text-[#72675f]">
-                    Gắn nhãn bán chạy và ưu tiên trong bộ lọc người dùng
-                  </div>
-                </div>
-              </label>
             </div>
           </div>
 

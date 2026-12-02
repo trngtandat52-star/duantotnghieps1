@@ -185,6 +185,10 @@ exports.createOrder = async (req, res) => {
     return res.status(201).json({
       success: true,
       message: 'Đặt hàng thành công!',
+      orderId,
+      orderCode,
+      totalAmount,
+      paymentMethod,
       order: {
         id: orderId,
         orderCode,
