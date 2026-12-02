@@ -18,24 +18,9 @@ async function protect(req, res, next) {
     });
   }
 
+  let decoded;
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
-
-    // Lấy thông tin user mới nhất từ CSDL
-    const [rows] = await pool.query(
-      'SELECT id, name, email, phone, address, role, created_at FROM users WHERE id = ?',
-      [decoded.id]
-    );
-
-    if (rows.length === 0) {
-      return res.status(401).json({
-        success: false,
-        message: 'Tài khoản liên kết với token này không còn tồn tại.'
-      });
-    }
-
-    req.user = rows[0];
-    next();
+    decoded = jwt.verify(token, JWT_SECRET);
   } catch (error) {
     return res.status(401).json({
       success: false,
@@ -43,6 +28,30 @@ async function protect(req, res, next) {
       error: error.message
     });
   }
+
+  let rows;
+  try {
+    [rows] = await pool.query(
+      'SELECT id, name, email, phone, address, role, created_at FROM users WHERE id = ?',
+      [decoded.id]
+    );
+  } catch (error) {
+    console.error('Lỗi truy vấn tài khoản khi xác thực:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Không thể xác thực tài khoản lúc này.'
+    });
+  }
+
+  if (rows.length === 0) {
+    return res.status(401).json({
+      success: false,
+      message: 'Tài khoản liên kết với token này không còn tồn tại.'
+    });
+  }
+
+  req.user = rows[0];
+  next();
 }
 
 // Middleware tùy chọn (nếu có token thì lấy user, không có thì vẫn cho qua dưới dạng khách)

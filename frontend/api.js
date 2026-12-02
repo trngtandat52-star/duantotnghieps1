@@ -108,6 +108,16 @@ const LunihomeAPI = {
       localStorage.removeItem('lunihome_token');
       localStorage.removeItem('lunihome_user');
     },
+    handleUnauthorized(response) {
+      if (response.status !== 401) return;
+
+      this.clearSession();
+      LunihomeAPI.cart.reset();
+      const returnUrl = window.location.pathname.endsWith('/dang-nhap.html')
+        ? 'index.html'
+        : window.location.href;
+      window.location.href = 'dang-nhap.html?redirect=' + encodeURIComponent(returnUrl);
+    },
     isLoggedIn() {
       return !!this.getToken();
     },
@@ -216,6 +226,7 @@ const LunihomeAPI = {
       });
       const result = await response.json();
       if (!response.ok || !result.success) {
+        LunihomeAPI.auth.handleUnauthorized(response);
         throw new Error(result.message || 'Không thể cập nhật giỏ hàng.');
       }
       return result;
@@ -558,6 +569,7 @@ const LunihomeAPI = {
       const res = await fetch(`${API_BASE_URL}/wishlist`, {
         headers: { 'Authorization': 'Bearer ' + token }
       });
+      LunihomeAPI.auth.handleUnauthorized(res);
       return await res.json();
     },
     async add(productId) {
@@ -570,6 +582,7 @@ const LunihomeAPI = {
         },
         body: JSON.stringify({ productId })
       });
+      LunihomeAPI.auth.handleUnauthorized(res);
       return await res.json();
     },
     async remove(productId) {
@@ -578,6 +591,7 @@ const LunihomeAPI = {
         method: 'DELETE',
         headers: { 'Authorization': 'Bearer ' + token }
       });
+      LunihomeAPI.auth.handleUnauthorized(res);
       return await res.json();
     }
   },
