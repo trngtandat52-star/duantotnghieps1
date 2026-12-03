@@ -12,7 +12,9 @@ import {
 } from './types';
 
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || 'https://duantotnghieps1-hunc.vercel.app/api';
+  process.env.NODE_ENV === 'production'
+    ? 'https://duantotnghieps1-hunc.vercel.app/api'
+    : process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
 export const STORE_URL =
   process.env.NEXT_PUBLIC_STORE_URL || 'http://localhost:3000';
