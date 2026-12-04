@@ -24,10 +24,9 @@ npm run dev
 
 ---
 
-## 🔑 Tài Khoản Quản Trị Mặc Định
+## 🔑 Tài Khoản Quản Trị
 
-- **Email:** `admin@lunihome.vn`
-- **Mật khẩu:** `admin123`
+Thông tin đăng nhập được quản lý bởi backend. Không dùng hoặc lưu mật khẩu mặc định trong source code.
 
 ---
 

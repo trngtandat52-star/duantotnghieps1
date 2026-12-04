@@ -9,7 +9,7 @@ import { Icons } from '@/components/Icons';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('admin@lunihome.vn');
-  const [password, setPassword] = useState('admin123');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -99,19 +99,6 @@ export default function LoginPage() {
                 placeholder="••••••••"
                 className="w-full px-4 py-3 rounded-xl bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] placeholder-[#a4998f] focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20 transition-all text-sm"
               />
-            </div>
-
-            {/* Hint Box for Thesis Evaluators */}
-            <div
-              onClick={() => {
-                setEmail('admin@lunihome.vn');
-                setPassword('admin123');
-              }}
-              className="p-3 rounded-xl bg-[#f7efe5] border border-[#eedfca] text-xs text-[#72675f] flex items-center justify-between cursor-pointer hover:bg-[#eedfca]/60 transition-colors"
-              title="Bấm để tự động điền tài khoản quản trị"
-            >
-              <span>Gợi ý tài khoản:</span>
-              <span className="font-mono font-bold text-[#b58636]">admin@lunihome.vn / admin123</span>
             </div>
 
             <button
