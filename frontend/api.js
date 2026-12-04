@@ -3,7 +3,7 @@
  * Kết nối giao diện HTML với RESTful API Node.js/Express & MySQL
  */
 
-const API_BASE_URL = 'https://duantotnghieps1-hunc.vercel.app/api'; // Thay đổi URL này nếu backend được triển khai ở nơi khác
+const API_BASE_URL = 'https://duantotnghieps1-production.up.railway.app/api';
 
 // Hiệu ứng dấu tích xanh và thông báo Toast sinh động khi thêm vào giỏ hàng
 window.showAddToCartSuccess = function (item, buttonEl) {
