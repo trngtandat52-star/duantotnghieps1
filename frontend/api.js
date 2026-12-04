@@ -863,7 +863,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (user.role === 'admin' && !accountMenu.querySelector('.admin-panel-link')) {
         const adminLink = document.createElement('a');
         adminLink.className = 'admin-panel-link';
-        adminLink.href = 'http://localhost:3001';
+        adminLink.href = 'https://lunihome-admin.vercel.app';
         adminLink.target = '_blank';
         adminLink.style.color = '#c99c42';
         adminLink.style.fontWeight = '700';
