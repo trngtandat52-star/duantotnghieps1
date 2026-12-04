@@ -37,6 +37,13 @@ Máy chủ sẽ khởi động tại: **`http://localhost:5000`**
 
 Mở trình duyệt truy cập: **`http://localhost:5000`** để xem **Dashboard tài liệu API trực quan và test trực tiếp các Endpoint!**
 
+### Dùng MySQL được host online
+Trong Environment Variables của backend trên Vercel, cấu hình `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` và `DB_NAME` theo thông tin từ nhà cung cấp. Không dùng `localhost` cho database online.
+
+Nếu nhà cung cấp yêu cầu SSL, đặt `DB_SSL=true` và `DB_SSL_CA` thành toàn bộ nội dung CA certificate họ cung cấp. Không commit mật khẩu hoặc CA riêng vào GitHub.
+
+Khởi tạo bảng và dữ liệu mẫu bằng `npm run db:init` sau khi kết nối đến database đã cấu hình; cần có tài khoản admin trong database để đăng nhập.
+
 ---
 
 ## 💳 2. Cấu hình thanh toán Stripe
