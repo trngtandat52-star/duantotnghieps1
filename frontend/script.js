@@ -422,7 +422,11 @@
             </div>
           </td>
           <td>${formatCurrency(itemTotal)}</td>
-          <td><button type="button" class="remove-link cart-remove-btn" data-name="${escapeHtml(productName)}" data-cart-item-id="${item.cartItemId}">Xóa</button></td>
+          <td>
+            <button type="button" class="remove-link cart-remove-btn" data-name="${escapeHtml(productName)}" data-cart-item-id="${item.cartItemId}" title="Xóa khỏi giỏ hàng" aria-label="Xóa ${escapeHtml(productName)} khỏi giỏ hàng">
+              <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+            </button>
+          </td>
         </tr>
       `;
     }).join('');

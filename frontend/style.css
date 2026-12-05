@@ -256,7 +256,26 @@ main { padding-bottom: 48px; }
 .cart-table th, .cart-table td { padding: 14px 10px; border-bottom: 1px solid var(--border); text-align: left; }
 .cart-product { display: flex; gap: 12px; align-items: center; }
 .cart-product img { width: 72px; height: 72px; border-radius: 12px; object-fit: cover; }
-.remove-link { color: #c74949; font-weight: 700; }
+.remove-link {
+  width: 38px;
+  height: 38px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid #f1d1d1;
+  border-radius: 10px;
+  background: #fff7f7;
+  color: #c74949;
+  font-size: 15px;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+.remove-link:hover,
+.remove-link:focus-visible {
+  border-color: #c74949;
+  background: #c74949;
+  color: #fff;
+  transform: translateY(-1px);
+}
 .summary-card h3, .summary-card h2 { margin-bottom: 12px; }
 .summary-list { display: grid; gap: 10px; }
 .summary-item { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--muted); }

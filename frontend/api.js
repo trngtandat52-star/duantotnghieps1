@@ -2089,7 +2089,7 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
           </td>
           <td><strong>${Number(item.price * item.quantity).toLocaleString('vi-VN')}đ</strong></td>
-          <td><a class="remove-link cart-remove" href="#" data-cart-item-id="${item.cartItemId}">Xóa</a></td>
+          <td><button type="button" class="remove-link cart-remove" data-cart-item-id="${item.cartItemId}" title="Xóa khỏi giỏ hàng" aria-label="Xóa ${item.name || 'sản phẩm'} khỏi giỏ hàng"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></td>
         </tr>
       `}).join('');
 
