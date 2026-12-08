@@ -1,7 +1,6 @@
 (function () {
   window.LuniHomeScriptAuthForms = true;
-  const rawPageName = window.location.pathname.split('/').filter(Boolean).pop() || 'index.html';
-  const pageName = rawPageName.endsWith('.html') ? rawPageName : `${rawPageName}.html`;
+  const pageName = window.location.pathname.split('/').pop() || 'index.html';
 
   // Tự động kích hoạt LuniAI Chatbot trên toàn bộ website
   if (!document.querySelector('script[src*="ai-chat.js"]')) {
@@ -389,8 +388,12 @@
     const discountNode = document.getElementById('cartDiscount');
     const totalNode = document.getElementById('cartTotal');
     const checkoutButton = document.getElementById('checkoutButton');
+    const summaryCard = document.getElementById('cartSummaryCard');
+    const cartLayout = document.querySelector('.cart-layout');
 
     if (!tableBody) return;
+    if (summaryCard) summaryCard.style.display = 'none';
+    if (cartLayout) cartLayout.classList.add('cart-layout-empty');
     if (!window.LunihomeAPI.auth.isLoggedIn()) {
       if (emptyState) {
         emptyState.style.display = 'block';
@@ -401,7 +404,7 @@
     }
 
     try {
-      await window.LunihomeAPI.cart.load();
+      await window.LunihomeAPI.cart.load(true);
     } catch (error) {
       console.error('Lỗi tải giỏ hàng:', error);
       if (emptyState) {
@@ -434,6 +437,8 @@
 
     if (emptyState) emptyState.style.display = 'none';
     if (cartTable) cartTable.style.display = 'table';
+    if (summaryCard) summaryCard.style.display = 'block';
+    if (cartLayout) cartLayout.classList.remove('cart-layout-empty');
 
     tableBody.innerHTML = items.map(function (item) {
       const productName = item.name || 'Sản phẩm';
@@ -1307,6 +1312,9 @@
 
     if (pageName === 'gio-hang.html') {
       renderCartPage();
+      window.addEventListener('lunihome:cart-updated', function () {
+        renderCartPage();
+      });
     }
 
     if (pageName === 'thanh-toan.html') {

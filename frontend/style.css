@@ -144,6 +144,7 @@ main { padding-bottom: 48px; }
 .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
 
 .layout-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 18px; }
+.layout-grid.cart-layout-empty { grid-template-columns: 1fr; }
 .filter-panel, .summary-card, .auth-card, .info-box, .detail-panel, .order-card, .wishlist-item { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
 .filter-panel .filter-block { padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
 .filter-panel .filter-block:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
@@ -359,6 +360,9 @@ footer { background: var(--text); color: #fff; margin-top: 60px; }
   .page-banner .container { flex-direction: column; align-items: flex-start; }
   .wishlist-item { grid-template-columns: 1fr; }
   .order-header { align-items: flex-start; flex-direction: column; }
+  .cart-table { display: block; overflow-x: auto; }
+  .cart-table thead, .cart-table tbody { min-width: 720px; }
+  .cart-product img { width: 56px; height: 56px; }
 }
 
 body.home-page {
