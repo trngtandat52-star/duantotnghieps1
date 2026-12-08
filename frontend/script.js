@@ -1,4 +1,5 @@
 (function () {
+  window.LuniHomeScriptAuthForms = true;
   const pageName = window.location.pathname.split('/').pop() || 'index.html';
 
   // Tự động kích hoạt LuniAI Chatbot trên toàn bộ website
@@ -86,13 +87,51 @@
 
     document.querySelectorAll('[data-mobile-dropdown]').forEach(function (link) {
       link.addEventListener('click', function (e) {
-        if (window.innerWidth <= 767) {
-          e.preventDefault();
-          const item = link.closest('.nav-item');
-          if (item) item.classList.toggle('dropdown-open');
-        }
+        e.preventDefault();
+        const item = link.closest('.nav-item');
+        if (!item) return;
+
+        const wasOpen = item.classList.contains('dropdown-open');
+        document.querySelectorAll('.nav-item.dropdown-open').forEach(function (openItem) {
+          openItem.classList.remove('dropdown-open');
+        });
+        if (!wasOpen) item.classList.add('dropdown-open');
       });
     });
+
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('.nav-item')) {
+        document.querySelectorAll('.nav-item.dropdown-open').forEach(function (item) {
+          item.classList.remove('dropdown-open');
+        });
+      }
+    });
+  };
+
+  const renderMainNavigation = function () {
+    const mainNav = document.getElementById('mainNav');
+    if (!mainNav) return;
+
+    const productPages = ['san-pham.html', 'danh-muc.html', 'tim-kiem.html', 'chi-tiet-san-pham.html'];
+    const blogPages = ['bai-viet.html', 'chi-tiet-bai-viet.html'];
+    const isActive = function (pages) {
+      return pages.includes(pageName) ? ' active' : '';
+    };
+
+    mainNav.innerHTML = `
+      <div class="container nav-inner">
+        <div class="nav-item${isActive(['index.html'])}"><a class="nav-link" href="index.html">Trang chủ</a></div>
+        <div class="nav-item${isActive(productPages)}"><a class="nav-link" href="san-pham.html">Sản phẩm</a></div>
+        <div class="nav-item"><a class="nav-link" href="#" data-mobile-dropdown>Danh mục <i class="fa-solid fa-chevron-down"></i></a><div class="dropdown"><a href="danh-muc.html?slug=den-tran">Đèn trần</a><a href="danh-muc.html?slug=den-tha">Đèn thả</a><a href="danh-muc.html?slug=den-ban">Đèn bàn</a><a href="danh-muc.html?slug=den-tuong">Đèn tường</a><a href="danh-muc.html?slug=den-ngu">Đèn ngủ</a><a href="danh-muc.html?slug=den-decor">Đèn decor</a></div></div>
+        <div class="nav-item${isActive(blogPages)}"><a class="nav-link" href="bai-viet.html">Bài viết <i class="fa-solid fa-chevron-down"></i></a><div class="dropdown"><a href="bai-viet.html?danh_muc=tu-van">Tư vấn chiếu sáng</a><a href="bai-viet.html?danh_muc=trang-tri">Trang trí nhà</a><a href="bai-viet.html?danh_muc=xu-huong">Xu hướng đèn</a><a href="bai-viet.html?danh_muc=meo-hay">Mẹo hay</a></div></div>
+        <div class="nav-item${isActive(['gioi-thieu.html'])}"><a class="nav-link" href="gioi-thieu.html">Giới thiệu</a></div>
+        <div class="nav-item${isActive(['lien-he.html'])}"><a class="nav-link" href="lien-he.html">Liên hệ</a></div>
+        <div class="nav-item${isActive(['he-thong-cua-hang.html'])}"><a class="nav-link" href="he-thong-cua-hang.html">Hệ thống cửa hàng</a></div>
+        <div class="nav-item${isActive(['thuong-hieu.html'])}"><a class="nav-link" href="thuong-hieu.html">Thương hiệu</a></div>
+        <div class="nav-item${isActive(['chinh-sach.html'])}"><a class="nav-link" href="chinh-sach.html">Chính sách</a></div>
+        <div class="nav-item${isActive(['huong-dan-mua-hang.html'])}"><a class="nav-link" href="huong-dan-mua-hang.html">Hướng dẫn mua hàng</a></div>
+      </div>
+    `;
   };
 
   const bindSearchForm = function () {
@@ -779,19 +818,24 @@
         }
         if (!window.LunihomeAPI || !window.LunihomeAPI.auth) return;
 
-        const res = await window.LunihomeAPI.auth.register({
-          name: fields.name,
-          email: fields.email,
-          password: fields.password,
-          address: fields.address,
-          phone: fields.phone
-        });
+        try {
+          const res = await window.LunihomeAPI.auth.register({
+            name: fields.name,
+            email: fields.email,
+            password: fields.password,
+            address: fields.address,
+            phone: fields.phone
+          });
 
-        if (res.success) {
-          alert('Đăng ký thành công!');
-          window.location.href = 'dang-nhap.html';
-        } else {
-          alert(res.message || 'Đăng ký thất bại.');
+          if (res.success) {
+            alert(res.message || 'Đăng ký thành công. Hãy xác thực email trước khi đăng nhập.');
+            window.location.href = `xac-thuc-email.html?email=${encodeURIComponent(fields.email)}`;
+          } else {
+            alert(res.message || 'Đăng ký thất bại.');
+          }
+        } catch (error) {
+          console.error('Lỗi đăng ký tài khoản:', error);
+          alert('Không thể kết nối máy chủ để đăng ký. Vui lòng thử lại sau.');
         }
       });
     }
@@ -831,6 +875,66 @@
         const res = await window.LunihomeAPI.auth.forgotPassword(email);
         alert(res.message || 'Yêu cầu đã được xử lý.');
       });
+    }
+
+    if (page === 'xac-thuc-email.html') {
+      const message = document.getElementById('emailVerificationMessage');
+      const resendForm = document.getElementById('resendVerificationForm');
+      const emailInput = document.getElementById('verificationEmail');
+      const loginLink = document.getElementById('verificationLoginLink');
+      const params = new URLSearchParams(window.location.search);
+      const token = params.get('token');
+      const email = params.get('email') || '';
+
+      if (emailInput) emailInput.value = email;
+      if (resendForm) resendForm.hidden = Boolean(token);
+
+      if (token) {
+        (async function () {
+          if (message) message.textContent = 'Đang xác thực email...';
+          try {
+            const result = await window.LunihomeAPI.auth.verifyEmail(token);
+            if (message) message.textContent = result.message || 'Không thể xác thực email.';
+            if (result.success) {
+              if (resendForm) resendForm.hidden = true;
+              if (loginLink) loginLink.hidden = false;
+            } else if (resendForm) {
+              resendForm.hidden = false;
+            }
+          } catch (error) {
+            console.error('Lỗi xác thực email:', error);
+            if (message) message.textContent = 'Không thể kết nối máy chủ để xác thực email.';
+            if (resendForm) resendForm.hidden = false;
+          }
+        })();
+      } else if (message) {
+        message.textContent = email
+          ? `Liên kết xác thực đã được gửi đến ${email}. Kiểm tra hộp thư đến và thư rác.`
+          : 'Vui lòng mở liên kết xác thực trong email hoặc nhập email để yêu cầu gửi lại.';
+      }
+
+      if (resendForm) {
+        resendForm.addEventListener('submit', async function (event) {
+          event.preventDefault();
+          const submittedEmail = emailInput ? emailInput.value.trim() : '';
+          if (!submittedEmail) {
+            if (message) message.textContent = 'Vui lòng nhập email.';
+            return;
+          }
+
+          const button = resendForm.querySelector('button[type="submit"]');
+          if (button) button.disabled = true;
+          try {
+            const result = await window.LunihomeAPI.auth.resendVerification(submittedEmail);
+            if (message) message.textContent = result.message || 'Không thể gửi lại email xác thực.';
+          } catch (error) {
+            console.error('Lỗi gửi lại email xác thực:', error);
+            if (message) message.textContent = 'Không thể kết nối máy chủ để gửi lại email.';
+          } finally {
+            if (button) button.disabled = false;
+          }
+        });
+      }
     }
 
     if (page === 'doi-pass.html') {
@@ -1191,6 +1295,7 @@
   };
 
   document.addEventListener('DOMContentLoaded', function () {
+    renderMainNavigation();
     bindHeaderDropdown();
     bindSearchForm();
     bindFavorites();
@@ -1225,7 +1330,7 @@
       });
     }
 
-    if (pageName === 'dang-ky.html' || pageName === 'dang-nhap.html' || pageName === 'quen-mat-khau.html' || pageName === 'doi-pass.html') {
+    if (pageName === 'dang-ky.html' || pageName === 'dang-nhap.html' || pageName === 'quen-mat-khau.html' || pageName === 'doi-pass.html' || pageName === 'xac-thuc-email.html') {
       initAuthForms();
     }
 

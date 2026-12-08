@@ -136,6 +136,24 @@ const LunihomeAPI = {
       return json;
     },
 
+    async verifyEmail(token) {
+      const res = await fetch(`${API_BASE_URL}/auth/verify-email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token })
+      });
+      return await res.json();
+    },
+
+    async resendVerification(email) {
+      const res = await fetch(`${API_BASE_URL}/auth/resend-verification`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      return await res.json();
+    },
+
     // Gọi API Đăng nhập
     async login(email, password) {
       const res = await fetch(`${API_BASE_URL}/auth/login`, {
@@ -1123,7 +1141,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // 2. Tự động xử lý Form Đăng nhập (dang-nhap.html)
-  if (window.location.pathname.includes('dang-nhap.html')) {
+  if (window.location.pathname.includes('dang-nhap.html') && !window.LuniHomeScriptAuthForms) {
     const loginForm = document.querySelector('.auth-card form');
     if (loginForm) {
       loginForm.addEventListener('submit', async function (e) {
@@ -1169,7 +1187,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // 3. Tự động xử lý Form Đăng ký (dang-ky.html)
-  if (window.location.pathname.includes('dang-ky.html')) {
+  if (window.location.pathname.includes('dang-ky.html') && !window.LuniHomeScriptAuthForms) {
     const regForm = document.querySelector('.auth-card form');
     if (regForm) {
       regForm.addEventListener('submit', async function (e) {
