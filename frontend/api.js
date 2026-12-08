@@ -5,6 +5,15 @@
 
 const API_BASE_URL = 'https://duantotnghieps1-production.up.railway.app/api';
 
+function getCurrentPageSlug() {
+  const seg = (window.location.pathname.split('/').filter(Boolean).pop() || 'index').replace(/\.html$/i, '');
+  return seg || 'index';
+}
+
+function isCurrentPage(slug) {
+  return getCurrentPageSlug() === slug;
+}
+
 // Hiệu ứng dấu tích xanh và thông báo Toast sinh động khi thêm vào giỏ hàng
 window.showAddToCartSuccess = function (item, buttonEl) {
   // 1. Hiệu ứng biến đổi nút bấm thành dấu tích xanh
@@ -113,7 +122,7 @@ const LunihomeAPI = {
 
       this.clearSession();
       LunihomeAPI.cart.reset();
-      const returnUrl = window.location.pathname.endsWith('/dang-nhap.html')
+      const returnUrl = isCurrentPage('dang-nhap')
         ? 'index.html'
         : window.location.href;
       window.location.href = 'dang-nhap.html?redirect=' + encodeURIComponent(returnUrl);
@@ -1150,7 +1159,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // 2. Tự động xử lý Form Đăng nhập (dang-nhap.html)
-  if (window.location.pathname.includes('dang-nhap.html') && !window.LuniHomeScriptAuthForms) {
+  if (isCurrentPage('dang-nhap') && !window.LuniHomeScriptAuthForms) {
     const loginForm = document.querySelector('.auth-card form');
     if (loginForm) {
       loginForm.addEventListener('submit', async function (e) {
@@ -1196,7 +1205,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // 3. Tự động xử lý Form Đăng ký (dang-ky.html)
-  if (window.location.pathname.includes('dang-ky.html') && !window.LuniHomeScriptAuthForms) {
+  if (isCurrentPage('dang-ky') && !window.LuniHomeScriptAuthForms) {
     const regForm = document.querySelector('.auth-card form');
     if (regForm) {
       regForm.addEventListener('submit', async function (e) {
@@ -1252,7 +1261,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // 4. Tự động xử lý Đổi mật khẩu (doi-pass.html)
-  if (window.location.pathname.includes('doi-pass.html')) {
+  if (isCurrentPage('doi-pass')) {
     const user = LunihomeAPI.auth.getUser();
     const changeForm = document.querySelector('.auth-card form');
     if (user && changeForm) {
@@ -1294,7 +1303,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // 5. Tự động xử lý Quên mật khẩu (quen-mat-khau.html)
-  if (window.location.pathname.includes('quen-mat-khau.html')) {
+  if (isCurrentPage('quen-mat-khau')) {
     const forgotForm = document.querySelector('.auth-card form');
     if (forgotForm) {
       forgotForm.addEventListener('submit', async function (e) {
@@ -1319,7 +1328,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // 6. Tự động tải sản phẩm từ API lên Trang chủ (index.html)
-  const isHomePage = window.location.pathname.endsWith('index.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/');
+  const isHomePage = isCurrentPage('index') || window.location.pathname === '/' || window.location.pathname.endsWith('/');
   if (isHomePage) {
     const productGrids = document.querySelectorAll('.product-grid');
     const carousel = document.querySelector('[data-banner-carousel]');
@@ -1808,17 +1817,17 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // 7. Khởi tạo bộ lọc cho Trang tất cả sản phẩm (san-pham.html)
-  if (window.location.pathname.includes('san-pham.html')) {
+  if (isCurrentPage('san-pham')) {
     setupCatalogFiltering(false);
   }
 
   // 8. Khởi tạo bộ lọc cho Trang danh mục (danh-muc.html)
-  if (window.location.pathname.includes('danh-muc.html')) {
+  if (isCurrentPage('danh-muc')) {
     setupCatalogFiltering(true);
   }
 
   // 9. Tự động tải Chi tiết sản phẩm từ API (chi-tiet-san-pham.html)
-  if (window.location.pathname.includes('chi-tiet-san-pham.html')) {
+  if (isCurrentPage('chi-tiet-san-pham')) {
     const urlParams = new URLSearchParams(window.location.search);
     const slug = urlParams.get('slug');
 
@@ -2069,7 +2078,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   // 10. Tự động liên kết và đồng bộ Giỏ hàng (gio-hang.html)
-  if (window.location.pathname.includes('gio-hang.html') && !document.getElementById('cartTableBody')) {
+  if (isCurrentPage('gio-hang') && !document.getElementById('cartTableBody')) {
     const cartTbody = document.querySelector('.cart-table tbody');
     const subtotalEl = document.querySelector('.summary-list .summary-item:first-child strong');
     const discountEl = document.querySelector('.summary-list .summary-item:nth-child(3) strong');
@@ -2225,7 +2234,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // 11. Tự động xử lý Thanh toán đặt hàng (thanh-toan.html)
-  if (window.location.pathname.includes('thanh-toan.html')) {
+  if (isCurrentPage('thanh-toan')) {
     if (!LunihomeAPI.auth.isLoggedIn()) {
       alert('Vui lòng đăng nhập để tiến hành thanh toán!');
       window.location.href = 'dang-nhap.html?redirect=thanh-toan.html';
@@ -2372,7 +2381,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // 12. Tự động tải Lịch sử đơn hàng (lich-su-don-hang.html)
-  if (window.location.pathname.includes('lich-su-don-hang.html')) {
+  if (isCurrentPage('lich-su-don-hang')) {
     if (LunihomeAPI.auth.isLoggedIn()) {
       LunihomeAPI.orders.getMyOrders().then(res => {
         if (res && res.success && res.data && res.data.length > 0) {

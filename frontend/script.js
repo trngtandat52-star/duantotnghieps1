@@ -1,6 +1,7 @@
 (function () {
   window.LuniHomeScriptAuthForms = true;
-  const pageName = window.location.pathname.split('/').pop() || 'index.html';
+  const rawPageName = window.location.pathname.split('/').filter(Boolean).pop() || 'index.html';
+  const pageName = rawPageName.endsWith('.html') ? rawPageName : `${rawPageName}.html`;
 
   // Tự động kích hoạt LuniAI Chatbot trên toàn bộ website
   if (!document.querySelector('script[src*="ai-chat.js"]')) {
@@ -801,7 +802,7 @@
   const initAuthForms = function () {
     const page = pageName;
     if (page === 'dang-ky.html') {
-      const form = document.querySelector('form');
+      const form = document.querySelector('.auth-card form') || document.querySelector('main form');
       if (!form) return;
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
@@ -834,8 +835,8 @@
           });
 
           if (res.success) {
-            alert(res.message || 'Đăng ký thành công. Hãy xác thực email trước khi đăng nhập.');
-            window.location.href = `xac-thuc-email.html?email=${encodeURIComponent(fields.email)}`;
+            alert(res.message || 'Đăng ký thành công!');
+            window.location.href = res.token ? 'index.html' : 'dang-nhap.html';
           } else {
             alert(res.message || 'Đăng ký thất bại.');
           }
@@ -847,7 +848,7 @@
     }
 
     if (page === 'dang-nhap.html') {
-      const form = document.querySelector('form');
+      const form = document.querySelector('.auth-card form') || document.querySelector('main form');
       if (!form) return;
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
@@ -877,7 +878,7 @@
     }
 
     if (page === 'quen-mat-khau.html') {
-      const form = document.querySelector('form');
+      const form = document.querySelector('.auth-card form') || document.querySelector('main form');
       if (!form) return;
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
