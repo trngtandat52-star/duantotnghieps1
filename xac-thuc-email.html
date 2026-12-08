@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xác thực email | LuniHome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <div class="container" style="max-width:640px;padding-top:56px;padding-bottom:56px">
+      <section class="auth-card">
+        <a class="logo" href="index.html"><img src="logo.png" alt="LuniHome" class="logo-img"></a>
+        <h1 style="margin-top:20px">Xác thực email</h1>
+        <p id="emailVerificationMessage" class="subtext" role="status" aria-live="polite">Đang kiểm tra liên kết xác thực...</p>
+        <form id="resendVerificationForm" hidden>
+          <div class="form-control">
+            <label for="verificationEmail">Email đăng ký</label>
+            <input id="verificationEmail" class="input-field" type="email" autocomplete="email" required placeholder="email@example.com">
+          </div>
+          <button class="btn btn-primary" type="submit">Gửi lại liên kết xác thực</button>
+        </form>
+        <p id="verificationLoginLink" hidden><a class="inline-link" href="dang-nhap.html">Đăng nhập</a></p>
+        <p style="margin-top:18px"><a class="inline-link" href="index.html">Quay về trang chủ</a></p>
+      </section>
+    </div>
+  </main>
+  <script src="api.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
