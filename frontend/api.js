@@ -1930,17 +1930,33 @@ document.addEventListener('DOMContentLoaded', function () {
             }
           }
 
-          // Cập nhật thông số kỹ thuật nếu có bảng
-          const specTable = document.querySelector('.spec-table');
-          if (specTable && p.specifications) {
-            let specs = p.specifications;
-            if (typeof specs === 'string') {
-              try { specs = JSON.parse(specs); } catch (e) { }
+          // Cập nhật thông số kỹ thuật & bảng giá biến thể riêng (nếu có)
+          let parsedSpecs = p.specifications;
+          if (typeof parsedSpecs === 'string') {
+            try { parsedSpecs = JSON.parse(parsedSpecs); } catch (e) { parsedSpecs = {}; }
+          }
+          if (parsedSpecs && typeof parsedSpecs === 'object') {
+            if (parsedSpecs._variant_prices && typeof parsedSpecs._variant_prices === 'object') {
+              window.currentVariantPrices = parsedSpecs._variant_prices;
+              const activeSizeEl = document.querySelector('#sizeVariantOptions .variant-btn.active');
+              const activeColorEl = document.querySelector('#colorVariantOptions .variant-btn.active');
+              const initialKey = `${activeSizeEl?.dataset.value || ''}|${activeColorEl?.dataset.value || ''}`;
+              const initialCustomPrice = Number(parsedSpecs._variant_prices[initialKey]);
+              if (priceEl && initialCustomPrice > 0) {
+                priceEl.textContent = initialCustomPrice.toLocaleString('vi-VN') + 'đ';
+              }
+            } else {
+              window.currentVariantPrices = {};
             }
-            if (typeof specs === 'object') {
-              specTable.innerHTML = Object.entries(specs).map(([key, val]) => `
-                <tr><th>${key}</th><td>${val}</td></tr>
-              `).join('');
+
+            const specTable = document.querySelector('.spec-table');
+            if (specTable) {
+              const visibleSpecs = Object.entries(parsedSpecs).filter(([key]) => !key.startsWith('_'));
+              if (visibleSpecs.length > 0) {
+                specTable.innerHTML = visibleSpecs.map(([key, val]) => `
+                  <tr><th>${key}</th><td>${val}</td></tr>
+                `).join('');
+              }
             }
           }
         }

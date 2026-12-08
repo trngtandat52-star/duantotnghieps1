@@ -362,6 +362,7 @@ exports.createProduct = async (req, res) => {
       description,
       variants_size,
       variants_color,
+      specifications,
       is_featured,
       is_hot,
       is_active
@@ -379,14 +380,17 @@ exports.createProduct = async (req, res) => {
     const finalImages = typeof images === 'string' ? images : JSON.stringify(images || [finalThumbnail]);
     const finalVariantsSize = typeof variants_size === 'string' ? variants_size : JSON.stringify(variants_size || ['12W', '24W', '36W']);
     const finalVariantsColor = typeof variants_color === 'string' ? variants_color : JSON.stringify(variants_color || ['Ánh sáng Vàng 3000K', 'Trung tính 4000K', 'Trắng sáng 6500K']);
+    const finalSpecifications = specifications !== undefined && specifications !== null
+      ? (typeof specifications === 'string' ? specifications : JSON.stringify(specifications))
+      : null;
     const finalIsActive = is_active !== undefined ? (is_active ? 1 : 0) : 1;
 
     const [result] = await pool.query(
       `INSERT INTO products (
         name, slug, category_id, brand_id, sku, price, original_price, 
         stock, badge, thumbnail, images, variants_size, variants_color, 
-        short_description, description, is_featured, is_hot, is_active
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        short_description, description, specifications, is_featured, is_hot, is_active
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         name.trim(),
         finalSlug,
@@ -403,6 +407,7 @@ exports.createProduct = async (req, res) => {
         finalVariantsColor,
         short_description || null,
         description || null,
+        finalSpecifications,
         is_featured ? 1 : 0,
         is_hot ? 1 : 0,
         finalIsActive
@@ -442,6 +447,7 @@ exports.updateProduct = async (req, res) => {
       images,
       variants_size,
       variants_color,
+      specifications,
       short_description,
       description,
       is_featured,
@@ -462,6 +468,9 @@ exports.updateProduct = async (req, res) => {
     const finalImages = images ? (typeof images === 'string' ? images : JSON.stringify(images)) : current.images;
     const finalVariantsSize = variants_size !== undefined ? (typeof variants_size === 'string' ? variants_size : JSON.stringify(variants_size)) : current.variants_size;
     const finalVariantsColor = variants_color !== undefined ? (typeof variants_color === 'string' ? variants_color : JSON.stringify(variants_color)) : current.variants_color;
+    const finalSpecifications = specifications !== undefined
+      ? (specifications === null ? null : (typeof specifications === 'string' ? specifications : JSON.stringify(specifications)))
+      : current.specifications;
     const finalIsActive = is_active !== undefined ? (is_active ? 1 : 0) : current.is_active;
 
     await pool.query(
@@ -481,6 +490,7 @@ exports.updateProduct = async (req, res) => {
         variants_color = COALESCE(?, variants_color),
         short_description = COALESCE(?, short_description),
         description = COALESCE(?, description),
+        specifications = COALESCE(?, specifications),
         is_featured = COALESCE(?, is_featured),
         is_hot = COALESCE(?, is_hot),
         is_active = ?
@@ -501,6 +511,7 @@ exports.updateProduct = async (req, res) => {
         finalVariantsColor,
         short_description,
         description,
+        finalSpecifications,
         is_featured !== undefined ? (is_featured ? 1 : 0) : current.is_featured,
         is_hot !== undefined ? (is_hot ? 1 : 0) : current.is_hot,
         finalIsActive,

@@ -284,16 +284,28 @@
           productPrice.dataset.basePrice = String(basePrice);
         }
 
-        const sizeButtons = Array.from(document.querySelectorAll('#sizeVariantOptions .variant-btn'));
-        const activeSizeIndex = sizeButtons.findIndex(function (item) {
-          return item.classList.contains('active');
-        });
-        let multiplier = 1;
-        if (activeSizeIndex === 1) multiplier = 1.15;
-        else if (activeSizeIndex === 2) multiplier = 1.35;
+        const activeSizeBtn = document.querySelector('#sizeVariantOptions .variant-btn.active');
+        const activeColorBtn = document.querySelector('#colorVariantOptions .variant-btn.active');
+        const activeSizeVal = activeSizeBtn ? (activeSizeBtn.dataset.value || activeSizeBtn.textContent.trim()) : '';
+        const activeColorVal = activeColorBtn ? (activeColorBtn.dataset.value || activeColorBtn.textContent.trim()) : '';
+        const variantMap = window.currentVariantPrices || {};
+        const customKey = `${activeSizeVal}|${activeColorVal}`;
+        const customPrice = Number(variantMap[customKey]);
 
-        const newPrice = Math.round((basePrice * multiplier) / 10000) * 10000;
-        productPrice.textContent = formatCurrency(newPrice);
+        if (customPrice && customPrice > 0) {
+          productPrice.textContent = formatCurrency(customPrice);
+        } else {
+          const sizeButtons = Array.from(document.querySelectorAll('#sizeVariantOptions .variant-btn'));
+          const activeSizeIndex = sizeButtons.findIndex(function (item) {
+            return item.classList.contains('active');
+          });
+          let multiplier = 1;
+          if (activeSizeIndex === 1) multiplier = 1.15;
+          else if (activeSizeIndex === 2) multiplier = 1.35;
+
+          const newPrice = Math.round((basePrice * multiplier) / 10000) * 10000;
+          productPrice.textContent = formatCurrency(newPrice);
+        }
       }
     });
   };
@@ -759,6 +771,18 @@
         colorOptionsNode.innerHTML = colorOptions.map((option, index) => `<button class="variant-btn ${index === 0 ? 'active' : ''}" type="button" data-value="${escapeHtml(option)}">${escapeHtml(option)}</button>`).join('');
       }
 
+      // Nạp bảng giá riêng theo từng biến thể (nếu sản phẩm có cài đặt)
+      if (specs && typeof specs._variant_prices === 'object' && specs._variant_prices !== null) {
+        window.currentVariantPrices = specs._variant_prices;
+        const firstKey = `${sizeOptions[0] || ''}|${colorOptions[0] || ''}`;
+        const firstCustomPrice = Number(specs._variant_prices[firstKey]);
+        if (priceNode && firstCustomPrice > 0) {
+          priceNode.textContent = formatCurrency(firstCustomPrice);
+        }
+      } else {
+        window.currentVariantPrices = {};
+      }
+
       const qtyInput = document.querySelector('.qty-input');
       if (qtyInput) {
         qtyInput.max = String(Number(product.stock || 1));
@@ -768,7 +792,7 @@
 
       const specTable = document.querySelector('.spec-table');
       if (specTable) {
-        const entries = Object.entries(specs);
+        const entries = Object.entries(specs).filter(([key]) => !key.startsWith('_'));
         const rows = entries.length
           ? entries.map(([key, value]) => `<tr><th>${escapeHtml(key)}</th><td>${escapeHtml(value)}</td></tr>`).join('')
           : `<tr><th>Mô tả</th><td>${escapeHtml(product.short_description || product.description || 'Sản phẩm đang được cập nhật chi tiết.')}</td></tr>`;

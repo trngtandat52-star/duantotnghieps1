@@ -33,6 +33,7 @@ export interface Product {
   images?: string | null;
   variants_size?: string | string[] | null;
   variants_color?: string | string[] | null;
+  specifications?: Record<string, any> | string | null;
   short_description?: string | null;
   description?: string | null;
   is_active: number | boolean;

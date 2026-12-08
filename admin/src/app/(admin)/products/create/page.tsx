@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { api, formatCurrency } from '@/lib/api';
@@ -71,6 +71,97 @@ function ProductFormContent() {
   ]);
   const [newSizeInput, setNewSizeInput] = useState('');
   const [newColorInput, setNewColorInput] = useState('');
+  const [existingSpecs, setExistingSpecs] = useState<Record<string, any>>({});
+  const [variantPrices, setVariantPrices] = useState<Record<string, string>>({});
+
+  const variantCombinations = useMemo(() => {
+    const sizes = variantsSize.length > 0 ? variantsSize : ['Tiêu chuẩn'];
+    const colors = variantsColor.length > 0 ? variantsColor : ['Mặc định'];
+    const combos: Array<{ key: string; size: string; color: string }> = [];
+    sizes.forEach((size) => {
+      colors.forEach((color) => {
+        combos.push({ key: `${size}|${color}`, size, color });
+      });
+    });
+    return combos;
+  }, [variantsSize, variantsColor]);
+
+  // Tự động điền giá mặc định khác nhau cho các biến thể mới thêm
+  useEffect(() => {
+    setVariantPrices((prev) => {
+      const next: Record<string, string> = {};
+      const usedPrices = new Set<number>();
+      variantCombinations.forEach((combo) => {
+        if (prev[combo.key] !== undefined && prev[combo.key] !== '') {
+          next[combo.key] = prev[combo.key];
+          const num = Number(prev[combo.key]);
+          if (num > 0) usedPrices.add(num);
+        }
+      });
+
+      const base = Number(formData.price) > 0 ? Number(formData.price) : 500000;
+      let stepIndex = 0;
+      variantCombinations.forEach((combo) => {
+        if (next[combo.key] === undefined) {
+          let candidate = base + stepIndex * 100000;
+          while (usedPrices.has(candidate)) {
+            stepIndex += 1;
+            candidate = base + stepIndex * 100000;
+          }
+          next[combo.key] = String(candidate);
+          usedPrices.add(candidate);
+          stepIndex += 1;
+        }
+      });
+      return next;
+    });
+  }, [variantCombinations, formData.price]);
+
+  // Phát hiện biến thể bị trùng giá
+  const duplicatePriceKeys = useMemo(() => {
+    const duplicates = new Set<string>();
+    if (variantCombinations.length <= 1) return duplicates;
+    const priceToKeys = new Map<number, string[]>();
+    variantCombinations.forEach((combo) => {
+      const num = Number(variantPrices[combo.key]);
+      if (num > 0) {
+        const list = priceToKeys.get(num) || [];
+        list.push(combo.key);
+        priceToKeys.set(num, list);
+      }
+    });
+    priceToKeys.forEach((keys) => {
+      if (keys.length > 1) {
+        keys.forEach((k) => duplicates.add(k));
+      }
+    });
+    return duplicates;
+  }, [variantCombinations, variantPrices]);
+
+  const handleVariantPriceChange = (key: string, value: string) => {
+    setVariantPrices((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleAutoStepPrices = () => {
+    const base = Number(formData.price) > 0 ? Number(formData.price) : 500000;
+    const next: Record<string, string> = {};
+    variantCombinations.forEach((combo, idx) => {
+      next[combo.key] = String(base + idx * 100000);
+    });
+    setVariantPrices(next);
+    showToast('Đã tự động chia giá khác nhau (+100.000đ mỗi biến thể)', 'success');
+  };
+
+  const handleSyncMinPrice = () => {
+    const nums = variantCombinations
+      .map((c) => Number(variantPrices[c.key]))
+      .filter((n) => !isNaN(n) && n > 0);
+    if (nums.length > 0) {
+      const minPrice = Math.min(...nums);
+      setFormData((prev) => ({ ...prev, price: String(minPrice) }));
+      showToast(`Đã cập nhật giá cơ bản thành ${formatCurrency(minPrice)}`, 'success');
+    }
+  };
 
   // Tải danh mục & dữ liệu sản phẩm nếu đang ở chế độ chỉnh sửa
   useEffect(() => {
@@ -109,6 +200,30 @@ function ProductFormContent() {
             }
             if (p.variants_color) {
               setVariantsColor(parseVariants(p.variants_color, ['Vàng ấm (3000K)', 'Trung tính (4000K)']));
+            }
+
+            // Tải bảng giá biến thể & thông số kỹ thuật hiện có
+            if (p.specifications) {
+              let parsedSpecs: Record<string, any> = {};
+              if (typeof p.specifications === 'string') {
+                try {
+                  parsedSpecs = JSON.parse(p.specifications);
+                } catch {
+                  parsedSpecs = {};
+                }
+              } else if (typeof p.specifications === 'object') {
+                parsedSpecs = { ...p.specifications };
+              }
+              if (parsedSpecs._variant_prices && typeof parsedSpecs._variant_prices === 'object') {
+                const loadedPrices: Record<string, string> = {};
+                Object.entries(parsedSpecs._variant_prices).forEach(([k, v]) => {
+                  loadedPrices[k] = String(v);
+                });
+                setVariantPrices(loadedPrices);
+              }
+              const restSpecs = { ...parsedSpecs };
+              delete restSpecs._variant_prices;
+              setExistingSpecs(restSpecs);
             }
           } else {
             showToast('Không tìm thấy thông tin sản phẩm', 'error');
@@ -164,6 +279,25 @@ function ProductFormContent() {
       return;
     }
 
+    // Kiểm tra giá của từng biến thể (phải > 0 và khác nhau)
+    const numericVariantPrices: Record<string, number> = {};
+    for (const combo of variantCombinations) {
+      const val = Number(variantPrices[combo.key]);
+      if (!val || val <= 0) {
+        showToast(`Vui lòng nhập giá hợp lệ (> 0đ) cho biến thể "${combo.size} • ${combo.color}"`, 'warning');
+        return;
+      }
+      numericVariantPrices[combo.key] = val;
+    }
+
+    if (variantCombinations.length > 1 && duplicatePriceKeys.size > 0) {
+      showToast(
+        'Mỗi biến thể phải có một mức giá khác nhau! Hãy chỉnh các dòng báo "Trùng giá" hoặc bấm "Tự động chia giá khác nhau".',
+        'warning'
+      );
+      return;
+    }
+
     setSaving(true);
     try {
       const payload: Partial<Product> = {
@@ -177,6 +311,10 @@ function ProductFormContent() {
         short_description: formData.short_description.trim() || undefined,
         variants_size: JSON.stringify(variantsSize.length > 0 ? variantsSize : ['Tiêu chuẩn']),
         variants_color: JSON.stringify(variantsColor.length > 0 ? variantsColor : ['Mặc định']),
+        specifications: {
+          ...existingSpecs,
+          _variant_prices: numericVariantPrices,
+        },
         is_active: formData.is_active,
         is_featured: formData.is_featured,
         is_hot: formData.is_hot,
@@ -390,197 +528,313 @@ function ProductFormContent() {
             </div>
           </div>
 
-          {/* Card 3: Biến thể sản phẩm (Kích thước & Màu sắc ánh sáng) - MỚI BỔ SUNG */}
+          {/* Card 3: Biến thể sản phẩm & Bảng giá riêng cho từng biến thể */}
           <div className="bg-white border border-[#eedfca] rounded-2xl p-6 shadow-sm space-y-5">
-            <div className="pb-3 border-b border-[#f2e7d7] flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-              <h2 className="text-base font-bold text-[#2b251f] flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#d6a963]"></span>
-                <span>Biến thể sản phẩm (Kích thước & Ánh sáng)</span>
-              </h2>
-              <span className="text-[11px] text-[#72675f]">
-                Khách hàng sẽ chọn các biến thể này khi đặt mua trên website
-              </span>
+            <div className="pb-3 border-b border-[#f2e7d7] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-bold text-[#2b251f] flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#d6a963]"></span>
+                  <span>Biến thể sản phẩm & Bảng giá riêng</span>
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#f7efe5] text-[#b58636] border border-[#eedfca]">
+                    {variantCombinations.length} biến thể
+                  </span>
+                </h2>
+                <p className="text-[11px] text-[#72675f] mt-0.5">
+                  Chọn kích thước & màu sắc, sau đó thiết lập <strong>giá bán khác nhau</strong> cho từng biến thể bên dưới.
+                </p>
+              </div>
             </div>
 
-            {/* 1. Biến thể Kích thước / Công suất */}
-            <div>
-              <label className="block text-xs font-bold text-[#2b251f] mb-1.5 flex items-center justify-between">
-                <span>1. Kích thước & Công suất đèn (Variants Size)</span>
-                <span className="text-[11px] font-normal text-[#a4998f]">
-                  (VD: 12W, 24W, Ø40cm, Ø50cm...)
-                </span>
-              </label>
-
-              {/* Danh sách chip kích thước hiện tại */}
-              <div className="flex flex-wrap gap-2 mb-3 min-h-[36px] p-2.5 rounded-xl bg-[#fffdfa] border border-[#eedfca]">
-                {variantsSize.length > 0 ? (
-                  variantsSize.map((size) => (
-                    <span
-                      key={size}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-[#f7efe5] text-[#b58636] border border-[#eedfca] shadow-2xs"
-                    >
-                      <span>{size}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveSize(size)}
-                        className="text-[#72675f] hover:text-red-500 font-bold ml-1 transition-colors cursor-pointer"
-                        title="Xóa kích thước này"
-                      >
-                        ✕
-                      </button>
-                    </span>
-                  ))
-                ) : (
-                  <span className="text-xs text-[#a4998f] italic py-0.5">
-                    Chưa có kích thước nào. Thêm bằng ô nhập hoặc nút gợi ý bên dưới.
+            {/* 2 cột chọn nhóm biến thể gọn gàng */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Cột 1: Kích thước / Công suất */}
+              <div className="p-4 rounded-xl bg-[#fffdfa] border border-[#eedfca] space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-[#2b251f]">
+                    1. Kích thước / Công suất
+                  </label>
+                  <span className="text-[11px] font-semibold text-[#b58636]">
+                    {variantsSize.length} mục
                   </span>
-                )}
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 min-h-[34px]">
+                  {variantsSize.length > 0 ? (
+                    variantsSize.map((size) => (
+                      <span
+                        key={size}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#f7efe5] text-[#9f7228] border border-[#e6d1b1]"
+                      >
+                        <span>{size}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveSize(size)}
+                          className="text-[#72675f] hover:text-rose-600 font-bold transition-colors cursor-pointer"
+                          title="Xóa kích thước này"
+                        >
+                          ✕
+                        </button>
+                      </span>
+                    ))
+                  ) : (
+                    <span className="text-xs text-[#a4998f] italic py-0.5">Chưa có kích thước</span>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 pt-1 border-t border-[#f2e7d7]">
+                  {['12W (Ø30cm)', '24W (Ø40cm)', '36W (Ø50cm)', '48W (Ø60cm)', 'Bàn nhỏ (6W)', 'Bàn lớn (9W)'].map(
+                    (preset) => {
+                      const already = variantsSize.includes(preset);
+                      return (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => !already && handleAddSize(preset)}
+                          disabled={already}
+                          className={`px-2 py-0.5 rounded-md text-[11px] border transition-colors ${
+                            already
+                              ? 'bg-[#f7efe5] text-[#b58636] border-[#d6a963] cursor-default font-semibold'
+                              : 'bg-white text-[#72675f] border-[#eedfca] hover:border-[#d6a963] hover:text-[#b58636] cursor-pointer'
+                          }`}
+                        >
+                          {already ? '✓ ' : '+ '}{preset}
+                        </button>
+                      );
+                    }
+                  )}
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    placeholder="Thêm mới (VD: 30W Ø45cm)..."
+                    value={newSizeInput}
+                    onChange={(e) => setNewSizeInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddSize(newSizeInput);
+                      }
+                    }}
+                    className="flex-1 px-3 py-1.5 rounded-lg bg-white border border-[#eedfca] text-[#2b251f] placeholder-[#a4998f] text-xs focus:outline-none focus:border-[#d6a963]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleAddSize(newSizeInput)}
+                    className="px-3 py-1.5 rounded-lg bg-[#f7efe5] hover:bg-[#eedfca] text-[#2b251f] font-bold text-xs border border-[#eedfca] cursor-pointer whitespace-nowrap"
+                  >
+                    + Thêm
+                  </button>
+                </div>
               </div>
 
-              {/* Gợi ý nhanh kích thước */}
-              <div className="flex items-center gap-2 flex-wrap mb-2.5 text-xs text-[#72675f]">
-                <span className="text-[11px] font-medium text-[#a4998f]">Gợi ý nhanh:</span>
-                {['12W (Ø30cm)', '24W (Ø40cm)', '36W (Ø50cm)', '48W (Ø60cm)', 'Bàn nhỏ (6W)', 'Bàn lớn (9W)'].map(
-                  (preset) => {
-                    const already = variantsSize.includes(preset);
+              {/* Cột 2: Màu sắc / Ánh sáng */}
+              <div className="p-4 rounded-xl bg-[#fffdfa] border border-[#eedfca] space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-[#2b251f]">
+                    2. Màu sắc / Ánh sáng
+                  </label>
+                  <span className="text-[11px] font-semibold text-[#72675f]">
+                    {variantsColor.length} mục
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 min-h-[34px]">
+                  {variantsColor.length > 0 ? (
+                    variantsColor.map((color) => (
+                      <span
+                        key={color}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-[#2b251f] border border-[#dfd2c0]"
+                      >
+                        <span>{color}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveColor(color)}
+                          className="text-[#72675f] hover:text-rose-600 font-bold transition-colors cursor-pointer"
+                          title="Xóa màu này"
+                        >
+                          ✕
+                        </button>
+                      </span>
+                    ))
+                  ) : (
+                    <span className="text-xs text-[#a4998f] italic py-0.5">Chưa có màu sắc</span>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 pt-1 border-t border-[#f2e7d7]">
+                  {[
+                    'Vàng ấm (3000K)',
+                    'Trung tính (4000K)',
+                    'Trắng sáng (6500K)',
+                    'Đổi màu 3 chế độ',
+                    'Vàng đồng',
+                    'Đen mờ',
+                  ].map((preset) => {
+                    const already = variantsColor.includes(preset);
                     return (
                       <button
                         key={preset}
                         type="button"
-                        onClick={() => !already && handleAddSize(preset)}
+                        onClick={() => !already && handleAddColor(preset)}
                         disabled={already}
-                        title={already ? 'Đã thêm vào danh sách' : `Thêm "${preset}"`}
                         className={`px-2 py-0.5 rounded-md text-[11px] border transition-colors ${
                           already
-                            ? 'bg-[#f7efe5] text-[#d6a963] border-[#d6a963] cursor-default font-semibold'
+                            ? 'bg-[#f7efe5] text-[#b58636] border-[#d6a963] cursor-default font-semibold'
                             : 'bg-white text-[#72675f] border-[#eedfca] hover:border-[#d6a963] hover:text-[#b58636] cursor-pointer'
                         }`}
                       >
                         {already ? '✓ ' : '+ '}{preset}
                       </button>
                     );
-                  }
-                )}
-              </div>
+                  })}
+                </div>
 
-              {/* Ô nhập kích thước tùy chỉnh */}
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  placeholder="Gõ kích thước / công suất mới (VD: 30W Ø45cm)..."
-                  value={newSizeInput}
-                  onChange={(e) => setNewSizeInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      handleAddSize(newSizeInput);
-                    }
-                  }}
-                  className="flex-1 px-3.5 py-2 rounded-xl bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] placeholder-[#a4998f] text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
-                />
-                <button
-                  type="button"
-                  onClick={() => handleAddSize(newSizeInput)}
-                  className="px-4 py-2 rounded-xl bg-[#f7efe5] hover:bg-[#eedfca] text-[#2b251f] font-bold text-xs border border-[#eedfca] transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  + Thêm kích thước
-                </button>
-              </div>
-            </div>
-
-            {/* 2. Biến thể Màu sắc / Nhiệt độ ánh sáng */}
-            <div className="pt-4 border-t border-[#f2e7d7]">
-              <label className="block text-xs font-bold text-[#2b251f] mb-1.5 flex items-center justify-between">
-                <span>2. Màu sắc & Nhiệt độ ánh sáng (Variants Color)</span>
-                <span className="text-[11px] font-normal text-[#a4998f]">
-                  (VD: Vàng ấm 3000K, Trung tính 4000K, Vàng đồng, Đen mờ...)
-                </span>
-              </label>
-
-              {/* Danh sách chip màu sắc hiện tại */}
-              <div className="flex flex-wrap gap-2 mb-3 min-h-[36px] p-2.5 rounded-xl bg-[#fffdfa] border border-[#eedfca]">
-                {variantsColor.length > 0 ? (
-                  variantsColor.map((color) => (
-                    <span
-                      key={color}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-[#fbf7f1] text-[#2b251f] border border-[#eedfca] shadow-2xs"
-                    >
-                      <span>{color}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveColor(color)}
-                        className="text-[#72675f] hover:text-red-500 font-bold ml-1 transition-colors cursor-pointer"
-                        title="Xóa màu này"
-                      >
-                        ✕
-                      </button>
-                    </span>
-                  ))
-                ) : (
-                  <span className="text-xs text-[#a4998f] italic py-0.5">
-                    Chưa có màu sắc nào. Thêm bằng ô nhập hoặc nút gợi ý bên dưới.
-                  </span>
-                )}
-              </div>
-
-              {/* Gợi ý nhanh màu sắc */}
-              <div className="flex items-center gap-2 flex-wrap mb-2.5 text-xs text-[#72675f]">
-                <span className="text-[11px] font-medium text-[#a4998f]">Gợi ý nhanh:</span>
-                {[
-                  'Vàng ấm (3000K)',
-                  'Trung tính (4000K)',
-                  'Trắng sáng (6500K)',
-                  'Đổi màu 3 chế độ',
-                  'Vàng đồng',
-                  'Đen mờ',
-                  'Trắng tinh tế',
-                ].map((preset) => {
-                  const already = variantsColor.includes(preset);
-                  return (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => !already && handleAddColor(preset)}
-                      disabled={already}
-                      title={already ? 'Đã thêm vào danh sách' : `Thêm "${preset}"`}
-                      className={`px-2 py-0.5 rounded-md text-[11px] border transition-colors ${
-                        already
-                          ? 'bg-[#f7efe5] text-[#d6a963] border-[#d6a963] cursor-default font-semibold'
-                          : 'bg-white text-[#72675f] border-[#eedfca] hover:border-[#d6a963] hover:text-[#b58636] cursor-pointer'
-                      }`}
-                    >
-                      {already ? '✓ ' : '+ '}{preset}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Ô nhập màu sắc tùy chỉnh */}
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  placeholder="Gõ màu sắc / ánh sáng mới (VD: Hổ phách, Xám khói)..."
-                  value={newColorInput}
-                  onChange={(e) => setNewColorInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      handleAddColor(newColorInput);
-                    }
-                  }}
-                  className="flex-1 px-3.5 py-2 rounded-xl bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] placeholder-[#a4998f] text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
-                />
-                <button
-                  type="button"
-                  onClick={() => handleAddColor(newColorInput)}
-                  className="px-4 py-2 rounded-xl bg-[#f7efe5] hover:bg-[#eedfca] text-[#2b251f] font-bold text-xs border border-[#eedfca] transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  + Thêm màu sắc
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    placeholder="Thêm mới (VD: Hổ phách)..."
+                    value={newColorInput}
+                    onChange={(e) => setNewColorInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddColor(newColorInput);
+                      }
+                    }}
+                    className="flex-1 px-3 py-1.5 rounded-lg bg-white border border-[#eedfca] text-[#2b251f] placeholder-[#a4998f] text-xs focus:outline-none focus:border-[#d6a963]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleAddColor(newColorInput)}
+                    className="px-3 py-1.5 rounded-lg bg-[#f7efe5] hover:bg-[#eedfca] text-[#2b251f] font-bold text-xs border border-[#eedfca] cursor-pointer whitespace-nowrap"
+                  >
+                    + Thêm
+                  </button>
+                </div>
               </div>
             </div>
 
+            {/* Bảng giá chi tiết cho từng biến thể */}
+            <div className="pt-2 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-xs font-bold text-[#2b251f] uppercase tracking-wider">
+                    3. Bảng giá theo từng biến thể (bắt buộc giá khác nhau)
+                  </h3>
+                  {duplicatePriceKeys.size > 0 && (
+                    <p className="text-[11px] font-semibold text-rose-600 mt-0.5">
+                      ⚠ Có {duplicatePriceKeys.size} biến thể đang bị trùng giá. Vui lòng nhập giá riêng cho từng dòng!
+                    </p>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={handleAutoStepPrices}
+                    className="px-3 py-1.5 rounded-lg bg-[#f7efe5] hover:bg-[#eedfca] text-[#9f7228] font-bold text-[11px] border border-[#e6d1b1] transition-colors cursor-pointer"
+                  >
+                    ⚡ Tự động chia giá khác nhau
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSyncMinPrice}
+                    className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#fbf7f1] text-[#72675f] font-semibold text-[11px] border border-[#eedfca] transition-colors cursor-pointer"
+                  >
+                    Đồng bộ giá thấp nhất
+                  </button>
+                </div>
+              </div>
 
+              <div className="overflow-x-auto rounded-xl border border-[#eedfca]">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-[#fbf7f1] border-b border-[#eedfca] text-[11px] font-bold text-[#72675f] uppercase tracking-wider">
+                      <th className="py-2.5 px-3 w-10 text-center">#</th>
+                      <th className="py-2.5 px-3">Kích thước / Công suất</th>
+                      <th className="py-2.5 px-3">Màu sắc / Ánh sáng</th>
+                      <th className="py-2.5 px-3 w-48">Giá bán riêng (VNĐ)</th>
+                      <th className="py-2.5 px-3 w-36 text-right">Trạng thái</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#f2e7d7] text-xs">
+                    {variantCombinations.map((combo, index) => {
+                      const rawVal = variantPrices[combo.key] ?? '';
+                      const numVal = Number(rawVal);
+                      const baseNum = Number(formData.price) || 0;
+                      const diff = baseNum > 0 && numVal > 0 ? numVal - baseNum : 0;
+                      const isDup = duplicatePriceKeys.has(combo.key);
+                      const isInvalid = !numVal || numVal <= 0;
+
+                      return (
+                        <tr
+                          key={combo.key}
+                          className={
+                            isDup || isInvalid
+                              ? 'bg-rose-50/60'
+                              : 'bg-white hover:bg-[#fffdfa] transition-colors'
+                          }
+                        >
+                          <td className="py-2.5 px-3 text-center text-[11px] font-semibold text-[#a4998f]">
+                            {index + 1}
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <span className="inline-block px-2.5 py-1 rounded-md bg-[#f7efe5] text-[#9f7228] font-semibold text-xs border border-[#eedfca]">
+                              {combo.size}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <span className="inline-block px-2.5 py-1 rounded-md bg-[#faf8f5] text-[#2b251f] font-medium text-xs border border-[#e7dfd3]">
+                              {combo.color}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <div className="relative">
+                              <input
+                                type="number"
+                                min="1000"
+                                step="10000"
+                                value={rawVal}
+                                onChange={(e) => handleVariantPriceChange(combo.key, e.target.value)}
+                                placeholder="Nhập giá..."
+                                className={`w-full px-3 py-1.5 pr-9 rounded-lg text-xs font-bold focus:outline-none focus:ring-2 ${
+                                  isDup || isInvalid
+                                    ? 'bg-white border border-rose-400 text-rose-700 focus:border-rose-500 focus:ring-rose-200'
+                                    : 'bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] focus:border-[#d6a963] focus:ring-[#d6a963]/20'
+                                }`}
+                              />
+                              <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-[#a4998f]">
+                                ₫
+                              </span>
+                            </div>
+                          </td>
+                          <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                            {isInvalid ? (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">
+                                Chưa nhập giá
+                              </span>
+                            ) : isDup ? (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">
+                                Trùng giá!
+                              </span>
+                            ) : (
+                              <span className="text-[11px] font-semibold text-emerald-700">
+                                {formatCurrency(numVal)}
+                                {diff !== 0 && (
+                                  <span className="block text-[10px] font-normal text-[#72675f]">
+                                    ({diff > 0 ? '+' : ''}{formatCurrency(diff)})
+                                  </span>
+                                )}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
 
           {/* Card 4: Mô tả chi tiết & Thông số đèn */}
