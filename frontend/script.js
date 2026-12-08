@@ -1,6 +1,7 @@
 (function () {
   window.LuniHomeScriptAuthForms = true;
-  const pageName = window.location.pathname.split('/').pop() || 'index.html';
+  const rawPageName = window.location.pathname.split('/').filter(Boolean).pop() || 'index.html';
+  const pageName = rawPageName.endsWith('.html') ? rawPageName : `${rawPageName}.html`;
 
   // Tự động kích hoạt LuniAI Chatbot trên toàn bộ website
   if (!document.querySelector('script[src*="ai-chat.js"]')) {
