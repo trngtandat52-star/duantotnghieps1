@@ -1940,8 +1940,9 @@ document.addEventListener('DOMContentLoaded', function () {
               window.currentVariantPrices = parsedSpecs._variant_prices;
               const activeSizeEl = document.querySelector('#sizeVariantOptions .variant-btn.active');
               const activeColorEl = document.querySelector('#colorVariantOptions .variant-btn.active');
-              const initialKey = `${activeSizeEl?.dataset.value || ''}|${activeColorEl?.dataset.value || ''}`;
-              const initialCustomPrice = Number(parsedSpecs._variant_prices[initialKey]);
+              const activeSizeVal = activeSizeEl?.dataset.value || '';
+              const initialKey = `${activeSizeVal}|${activeColorEl?.dataset.value || ''}`;
+              const initialCustomPrice = Number(parsedSpecs._variant_prices[activeSizeVal] ?? parsedSpecs._variant_prices[initialKey]);
               if (priceEl && initialCustomPrice > 0) {
                 priceEl.textContent = initialCustomPrice.toLocaleString('vi-VN') + 'đ';
               }

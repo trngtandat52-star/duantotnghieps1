@@ -290,7 +290,7 @@
         const activeColorVal = activeColorBtn ? (activeColorBtn.dataset.value || activeColorBtn.textContent.trim()) : '';
         const variantMap = window.currentVariantPrices || {};
         const customKey = `${activeSizeVal}|${activeColorVal}`;
-        const customPrice = Number(variantMap[customKey]);
+        const customPrice = Number(variantMap[activeSizeVal] ?? variantMap[customKey]);
 
         if (customPrice && customPrice > 0) {
           productPrice.textContent = formatCurrency(customPrice);
@@ -774,8 +774,9 @@
       // Nạp bảng giá riêng theo từng biến thể (nếu sản phẩm có cài đặt)
       if (specs && typeof specs._variant_prices === 'object' && specs._variant_prices !== null) {
         window.currentVariantPrices = specs._variant_prices;
-        const firstKey = `${sizeOptions[0] || ''}|${colorOptions[0] || ''}`;
-        const firstCustomPrice = Number(specs._variant_prices[firstKey]);
+        const firstSize = sizeOptions[0] || '';
+        const firstKey = `${firstSize}|${colorOptions[0] || ''}`;
+        const firstCustomPrice = Number(specs._variant_prices[firstSize] ?? specs._variant_prices[firstKey]);
         if (priceNode && firstCustomPrice > 0) {
           priceNode.textContent = formatCurrency(firstCustomPrice);
         }

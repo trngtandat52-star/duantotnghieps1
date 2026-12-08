@@ -74,59 +74,51 @@ function ProductFormContent() {
   const [existingSpecs, setExistingSpecs] = useState<Record<string, any>>({});
   const [variantPrices, setVariantPrices] = useState<Record<string, string>>({});
 
-  const variantCombinations = useMemo(() => {
-    const sizes = variantsSize.length > 0 ? variantsSize : ['Tiêu chuẩn'];
-    const colors = variantsColor.length > 0 ? variantsColor : ['Mặc định'];
-    const combos: Array<{ key: string; size: string; color: string }> = [];
-    sizes.forEach((size) => {
-      colors.forEach((color) => {
-        combos.push({ key: `${size}|${color}`, size, color });
-      });
-    });
-    return combos;
-  }, [variantsSize, variantsColor]);
+  const variantRows = useMemo(() => {
+    return variantsSize.length > 0 ? variantsSize : ['Tiêu chuẩn'];
+  }, [variantsSize]);
 
-  // Tự động điền giá mặc định khác nhau cho các biến thể mới thêm
+  // Tự động điền giá mặc định khác nhau cho các biến thể kích thước mới thêm
   useEffect(() => {
     setVariantPrices((prev) => {
       const next: Record<string, string> = {};
       const usedPrices = new Set<number>();
-      variantCombinations.forEach((combo) => {
-        if (prev[combo.key] !== undefined && prev[combo.key] !== '') {
-          next[combo.key] = prev[combo.key];
-          const num = Number(prev[combo.key]);
+      variantRows.forEach((size) => {
+        if (prev[size] !== undefined && prev[size] !== '') {
+          next[size] = prev[size];
+          const num = Number(prev[size]);
           if (num > 0) usedPrices.add(num);
         }
       });
 
       const base = Number(formData.price) > 0 ? Number(formData.price) : 500000;
       let stepIndex = 0;
-      variantCombinations.forEach((combo) => {
-        if (next[combo.key] === undefined) {
+      variantRows.forEach((size) => {
+        if (next[size] === undefined) {
           let candidate = base + stepIndex * 100000;
           while (usedPrices.has(candidate)) {
             stepIndex += 1;
             candidate = base + stepIndex * 100000;
           }
-          next[combo.key] = String(candidate);
+          next[size] = String(candidate);
           usedPrices.add(candidate);
           stepIndex += 1;
         }
       });
       return next;
     });
-  }, [variantCombinations, formData.price]);
+  }, [variantRows, formData.price]);
 
   // Phát hiện biến thể bị trùng giá
   const duplicatePriceKeys = useMemo(() => {
     const duplicates = new Set<string>();
-    if (variantCombinations.length <= 1) return duplicates;
+    if (variantRows.length <= 1) return duplicates;
     const priceToKeys = new Map<number, string[]>();
-    variantCombinations.forEach((combo) => {
-      const num = Number(variantPrices[combo.key]);
+    variantRows.forEach((size) => {
+      const num = Number(variantPrices[size]);
       if (num > 0) {
         const list = priceToKeys.get(num) || [];
-        list.push(combo.key);
+        list.push(size);
         priceToKeys.set(num, list);
       }
     });
@@ -136,7 +128,7 @@ function ProductFormContent() {
       }
     });
     return duplicates;
-  }, [variantCombinations, variantPrices]);
+  }, [variantRows, variantPrices]);
 
   const handleVariantPriceChange = (key: string, value: string) => {
     setVariantPrices((prev) => ({ ...prev, [key]: value }));
@@ -145,16 +137,16 @@ function ProductFormContent() {
   const handleAutoStepPrices = () => {
     const base = Number(formData.price) > 0 ? Number(formData.price) : 500000;
     const next: Record<string, string> = {};
-    variantCombinations.forEach((combo, idx) => {
-      next[combo.key] = String(base + idx * 100000);
+    variantRows.forEach((size, idx) => {
+      next[size] = String(base + idx * 100000);
     });
     setVariantPrices(next);
     showToast('Đã tự động chia giá khác nhau (+100.000đ mỗi biến thể)', 'success');
   };
 
   const handleSyncMinPrice = () => {
-    const nums = variantCombinations
-      .map((c) => Number(variantPrices[c.key]))
+    const nums = variantRows
+      .map((size) => Number(variantPrices[size]))
       .filter((n) => !isNaN(n) && n > 0);
     if (nums.length > 0) {
       const minPrice = Math.min(...nums);
@@ -217,7 +209,10 @@ function ProductFormContent() {
               if (parsedSpecs._variant_prices && typeof parsedSpecs._variant_prices === 'object') {
                 const loadedPrices: Record<string, string> = {};
                 Object.entries(parsedSpecs._variant_prices).forEach(([k, v]) => {
-                  loadedPrices[k] = String(v);
+                  const sizeKey = k.includes('|') ? k.split('|')[0] : k;
+                  if (loadedPrices[sizeKey] === undefined) {
+                    loadedPrices[sizeKey] = String(v);
+                  }
                 });
                 setVariantPrices(loadedPrices);
               }
@@ -279,18 +274,18 @@ function ProductFormContent() {
       return;
     }
 
-    // Kiểm tra giá của từng biến thể (phải > 0 và khác nhau)
+    // Kiểm tra giá của từng biến thể kích thước (phải > 0 và khác nhau)
     const numericVariantPrices: Record<string, number> = {};
-    for (const combo of variantCombinations) {
-      const val = Number(variantPrices[combo.key]);
+    for (const size of variantRows) {
+      const val = Number(variantPrices[size]);
       if (!val || val <= 0) {
-        showToast(`Vui lòng nhập giá hợp lệ (> 0đ) cho biến thể "${combo.size} • ${combo.color}"`, 'warning');
+        showToast(`Vui lòng nhập giá hợp lệ (> 0đ) cho biến thể "${size}"`, 'warning');
         return;
       }
-      numericVariantPrices[combo.key] = val;
+      numericVariantPrices[size] = val;
     }
 
-    if (variantCombinations.length > 1 && duplicatePriceKeys.size > 0) {
+    if (variantRows.length > 1 && duplicatePriceKeys.size > 0) {
       showToast(
         'Mỗi biến thể phải có một mức giá khác nhau! Hãy chỉnh các dòng báo "Trùng giá" hoặc bấm "Tự động chia giá khác nhau".',
         'warning'
@@ -536,7 +531,7 @@ function ProductFormContent() {
                   <span className="w-2.5 h-2.5 rounded-full bg-[#d6a963]"></span>
                   <span>Biến thể sản phẩm & Bảng giá riêng</span>
                   <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#f7efe5] text-[#b58636] border border-[#eedfca]">
-                    {variantCombinations.length} biến thể
+                    {variantRows.length} mức giá
                   </span>
                 </h2>
                 <p className="text-[11px] text-[#72675f] mt-0.5">
@@ -750,25 +745,24 @@ function ProductFormContent() {
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="bg-[#fbf7f1] border-b border-[#eedfca] text-[11px] font-bold text-[#72675f] uppercase tracking-wider">
-                      <th className="py-2.5 px-3 w-10 text-center">#</th>
-                      <th className="py-2.5 px-3">Kích thước / Công suất</th>
-                      <th className="py-2.5 px-3">Màu sắc / Ánh sáng</th>
-                      <th className="py-2.5 px-3 w-48">Giá bán riêng (VNĐ)</th>
-                      <th className="py-2.5 px-3 w-36 text-right">Trạng thái</th>
+                      <th className="py-2.5 px-3 w-12 text-center">#</th>
+                      <th className="py-2.5 px-3">Biến thể (Kích thước / Công suất)</th>
+                      <th className="py-2.5 px-3 w-52">Giá bán riêng (VNĐ)</th>
+                      <th className="py-2.5 px-3 w-40 text-right">Trạng thái</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#f2e7d7] text-xs">
-                    {variantCombinations.map((combo, index) => {
-                      const rawVal = variantPrices[combo.key] ?? '';
+                    {variantRows.map((size, index) => {
+                      const rawVal = variantPrices[size] ?? '';
                       const numVal = Number(rawVal);
                       const baseNum = Number(formData.price) || 0;
                       const diff = baseNum > 0 && numVal > 0 ? numVal - baseNum : 0;
-                      const isDup = duplicatePriceKeys.has(combo.key);
+                      const isDup = duplicatePriceKeys.has(size);
                       const isInvalid = !numVal || numVal <= 0;
 
                       return (
                         <tr
-                          key={combo.key}
+                          key={size}
                           className={
                             isDup || isInvalid
                               ? 'bg-rose-50/60'
@@ -779,13 +773,8 @@ function ProductFormContent() {
                             {index + 1}
                           </td>
                           <td className="py-2.5 px-3">
-                            <span className="inline-block px-2.5 py-1 rounded-md bg-[#f7efe5] text-[#9f7228] font-semibold text-xs border border-[#eedfca]">
-                              {combo.size}
-                            </span>
-                          </td>
-                          <td className="py-2.5 px-3">
-                            <span className="inline-block px-2.5 py-1 rounded-md bg-[#faf8f5] text-[#2b251f] font-medium text-xs border border-[#e7dfd3]">
-                              {combo.color}
+                            <span className="inline-block px-3 py-1 rounded-lg bg-[#f7efe5] text-[#9f7228] font-semibold text-xs border border-[#eedfca]">
+                              {size}
                             </span>
                           </td>
                           <td className="py-2.5 px-3">
@@ -795,7 +784,7 @@ function ProductFormContent() {
                                 min="1000"
                                 step="10000"
                                 value={rawVal}
-                                onChange={(e) => handleVariantPriceChange(combo.key, e.target.value)}
+                                onChange={(e) => handleVariantPriceChange(size, e.target.value)}
                                 placeholder="Nhập giá..."
                                 className={`w-full px-3 py-1.5 pr-9 rounded-lg text-xs font-bold focus:outline-none focus:ring-2 ${
                                   isDup || isInvalid
