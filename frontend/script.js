@@ -860,8 +860,16 @@
 
         const res = await window.LunihomeAPI.auth.login(email, password);
         if (res.success) {
-          const redirect = new URLSearchParams(window.location.search).get('redirect') || 'index.html';
-          window.location.href = redirect;
+          const redirectParam = new URLSearchParams(window.location.search).get('redirect');
+          const loggedInUser = res.user || (res.data && res.data.user) || window.LunihomeAPI.auth.getUser();
+          if (redirectParam) {
+            window.location.href = redirectParam;
+          } else if (loggedInUser && loggedInUser.role === 'admin') {
+            const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+            window.location.href = isLocal ? 'http://localhost:3001' : 'https://lunihome-admin.vercel.app';
+          } else {
+            window.location.href = 'index.html';
+          }
         } else {
           alert(res.message || 'Đăng nhập thất bại.');
         }
