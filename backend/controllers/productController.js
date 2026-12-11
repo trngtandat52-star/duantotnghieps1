@@ -1,5 +1,51 @@
 const pool = require('../config/db');
 
+let variantsTableReadyPromise = null;
+async function ensureVariantsTable() {
+  if (!variantsTableReadyPromise) {
+    variantsTableReadyPromise = pool.query(`
+      CREATE TABLE IF NOT EXISTS bien_the_san_pham (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        san_pham_id INT NOT NULL,
+        ma_sku VARCHAR(80) DEFAULT NULL,
+        mau_sac VARCHAR(100) NOT NULL,
+        kich_thuoc VARCHAR(100) NOT NULL,
+        gia DECIMAL(12,2) NOT NULL DEFAULT 0,
+        so_luong_ton INT NOT NULL DEFAULT 0,
+        trang_thai ENUM('hien', 'an') NOT NULL DEFAULT 'hien',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        KEY idx_bien_the_san_pham_id (san_pham_id),
+        CONSTRAINT fk_bien_the_san_pham FOREIGN KEY (san_pham_id) REFERENCES products (id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `).catch((err) => {
+      variantsTableReadyPromise = null;
+      throw err;
+    });
+  }
+  return variantsTableReadyPromise;
+}
+
+async function syncProductVariants(productId, variants) {
+  if (!Array.isArray(variants)) return;
+  await ensureVariantsTable();
+  await pool.query('DELETE FROM bien_the_san_pham WHERE san_pham_id = ?', [productId]);
+  for (const v of variants) {
+    if (!v || typeof v !== 'object') continue;
+    const maSku = v.ma_sku ? String(v.ma_sku).trim().slice(0, 80) : null;
+    const mauSac = String(v.mau_sac || 'Mặc định').trim().slice(0, 100);
+    const kichThuoc = String(v.kich_thuoc || 'Tiêu chuẩn').trim().slice(0, 100);
+    const gia = Number(v.gia) || 0;
+    const soLuongTon = Math.max(0, parseInt(v.so_luong_ton, 10) || 0);
+    const trangThai = v.trang_thai === 'an' ? 'an' : 'hien';
+    await pool.query(
+      `INSERT INTO bien_the_san_pham (san_pham_id, ma_sku, mau_sac, kich_thuoc, gia, so_luong_ton, trang_thai)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [productId, maSku, mauSac, kichThuoc, gia, soLuongTon, trangThai]
+    );
+  }
+}
+
 // Helper parse JSON an toàn
 function safeJsonParse(data, fallback = null) {
   if (!data) return fallback;
@@ -242,6 +288,25 @@ exports.getProductDetail = async (req, res) => {
     product.specifications = safeJsonParse(product.specifications, {});
     product.images = safeJsonParse(product.images, [product.thumbnail]);
 
+    try {
+      await ensureVariantsTable();
+      const [variantRows] = await pool.query(
+        `SELECT id, san_pham_id, ma_sku, mau_sac, kich_thuoc, gia, so_luong_ton, trang_thai, created_at, updated_at
+         FROM bien_the_san_pham
+         WHERE san_pham_id = ?
+         ORDER BY id ASC`,
+        [product.id]
+      );
+      product.variants = variantRows.map((v) => ({
+        ...v,
+        gia: Number(v.gia) || 0,
+        so_luong_ton: Number(v.so_luong_ton) || 0
+      }));
+    } catch (variantErr) {
+      console.error('Lỗi tải bien_the_san_pham:', variantErr.message);
+      product.variants = [];
+    }
+
     // Lấy đánh giá của sản phẩm này
     const [reviews] = await pool.query(
       `SELECT id, user_name, rating, comment, created_at 
@@ -362,6 +427,7 @@ exports.createProduct = async (req, res) => {
       description,
       variants_size,
       variants_color,
+      variants,
       specifications,
       is_featured,
       is_hot,
@@ -414,6 +480,10 @@ exports.createProduct = async (req, res) => {
       ]
     );
 
+    if (Array.isArray(variants) && variants.length > 0) {
+      await syncProductVariants(result.insertId, variants);
+    }
+
     return res.status(201).json({
       success: true,
       message: 'Thêm sản phẩm mới thành công!',
@@ -447,6 +517,7 @@ exports.updateProduct = async (req, res) => {
       images,
       variants_size,
       variants_color,
+      variants,
       specifications,
       short_description,
       description,
@@ -518,6 +589,10 @@ exports.updateProduct = async (req, res) => {
         productId
       ]
     );
+
+    if (Array.isArray(variants)) {
+      await syncProductVariants(productId, variants);
+    }
 
     return res.json({
       success: true,

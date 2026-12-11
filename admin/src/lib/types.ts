@@ -19,6 +19,19 @@ export interface Category {
   created_at?: string;
 }
 
+export interface ProductVariant {
+  id?: number;
+  san_pham_id?: number;
+  ma_sku?: string | null;
+  mau_sac: string;
+  kich_thuoc: string;
+  gia: number;
+  so_luong_ton: number;
+  trang_thai: 'hien' | 'an';
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface Product {
   id: number;
   name: string;
@@ -33,6 +46,7 @@ export interface Product {
   images?: string | null;
   variants_size?: string | string[] | null;
   variants_color?: string | string[] | null;
+  variants?: ProductVariant[];
   specifications?: Record<string, any> | string | null;
   short_description?: string | null;
   description?: string | null;

@@ -4,7 +4,7 @@ import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { api, formatCurrency } from '@/lib/api';
-import { Category, Product } from '@/lib/types';
+import { Category, Product, ProductVariant } from '@/lib/types';
 import { Icons } from '@/components/Icons';
 import { CustomSelect } from '@/components/CustomSelect';
 import { useToast } from '@/context/ToastContext';
@@ -58,134 +58,105 @@ function ProductFormContent() {
     is_hot: false,
   });
 
-  // Biến thể sản phẩm
-  const [variantsSize, setVariantsSize] = useState<string[]>([
-    '24W (Ø40cm)',
-    '36W (Ø50cm)',
-    '48W (Ø60cm)',
+  // Biến thể sản phẩm theo đúng bảng ERD bien_the_san_pham
+  type VariantDraft = {
+    ma_sku: string;
+    kich_thuoc: string;
+    mau_sac: string;
+    gia: string;
+    so_luong_ton: string;
+    trang_thai: 'hien' | 'an';
+  };
+
+  const [variants, setVariants] = useState<VariantDraft[]>([
+    { ma_sku: 'LH-24W-VA', kich_thuoc: '24W (Ø40cm)', mau_sac: 'Vàng ấm (3000K)', gia: '500000', so_luong_ton: '10', trang_thai: 'hien' },
+    { ma_sku: 'LH-36W-TT', kich_thuoc: '36W (Ø50cm)', mau_sac: 'Trung tính (4000K)', gia: '600000', so_luong_ton: '10', trang_thai: 'hien' },
+    { ma_sku: 'LH-48W-TS', kich_thuoc: '48W (Ø60cm)', mau_sac: 'Trắng sáng (6500K)', gia: '700000', so_luong_ton: '10', trang_thai: 'hien' },
   ]);
-  const [variantsColor, setVariantsColor] = useState<string[]>([
-    'Vàng ấm (3000K)',
-    'Trung tính (4000K)',
-    'Trắng sáng (6500K)',
-  ]);
-  const [newSizeInput, setNewSizeInput] = useState('');
-  const [newColorInput, setNewColorInput] = useState('');
   const [existingSpecs, setExistingSpecs] = useState<Record<string, any>>({});
-  const [variantPrices, setVariantPrices] = useState<Record<string, string>>({});
 
-  const variantRows = useMemo(() => {
-    return variantsSize.length > 0 ? variantsSize : ['Tiêu chuẩn'];
-  }, [variantsSize]);
-
-  // Tự động điền giá mặc định khác nhau cho các biến thể kích thước mới thêm
-  useEffect(() => {
-    setVariantPrices((prev) => {
-      const next: Record<string, string> = {};
-      const usedPrices = new Set<number>();
-      variantRows.forEach((size) => {
-        if (prev[size] !== undefined && prev[size] !== '') {
-          next[size] = prev[size];
-          const num = Number(prev[size]);
-          if (num > 0) usedPrices.add(num);
-        }
-      });
-
-      const base = Number(formData.price) > 0 ? Number(formData.price) : 500000;
-      let stepIndex = 0;
-      variantRows.forEach((size) => {
-        if (next[size] === undefined) {
-          let candidate = base + stepIndex * 100000;
-          while (usedPrices.has(candidate)) {
-            stepIndex += 1;
-            candidate = base + stepIndex * 100000;
-          }
-          next[size] = String(candidate);
-          usedPrices.add(candidate);
-          stepIndex += 1;
-        }
-      });
-      return next;
-    });
-  }, [variantRows, formData.price]);
-
-  // Phát hiện biến thể bị trùng giá
-  const duplicatePriceKeys = useMemo(() => {
-    const duplicates = new Set<string>();
-    if (variantRows.length <= 1) return duplicates;
-    const priceToKeys = new Map<number, string[]>();
-    variantRows.forEach((size) => {
-      const num = Number(variantPrices[size]);
+  // Phát hiện dòng biến thể bị trùng giá
+  const duplicatePriceIndices = useMemo(() => {
+    const duplicates = new Set<number>();
+    if (variants.length <= 1) return duplicates;
+    const priceToIdx = new Map<number, number[]>();
+    variants.forEach((v, idx) => {
+      const num = Number(v.gia);
       if (num > 0) {
-        const list = priceToKeys.get(num) || [];
-        list.push(size);
-        priceToKeys.set(num, list);
+        const list = priceToIdx.get(num) || [];
+        list.push(idx);
+        priceToIdx.set(num, list);
       }
     });
-    priceToKeys.forEach((keys) => {
-      if (keys.length > 1) {
-        keys.forEach((k) => duplicates.add(k));
+    priceToIdx.forEach((indices) => {
+      if (indices.length > 1) {
+        indices.forEach((i) => duplicates.add(i));
       }
     });
     return duplicates;
-  }, [variantRows, variantPrices]);
+  }, [variants]);
 
-  const handleVariantPriceChange = (key: string, value: string) => {
-    setVariantPrices((prev) => ({ ...prev, [key]: value }));
+  const handleVariantFieldChange = (index: number, field: keyof VariantDraft, value: string) => {
+    setVariants((prev) =>
+      prev.map((item, idx) => (idx === index ? { ...item, [field]: value } : item))
+    );
+  };
+
+  const handleToggleVariantStatus = (index: number) => {
+    setVariants((prev) =>
+      prev.map((item, idx) =>
+        idx === index ? { ...item, trang_thai: item.trang_thai === 'hien' ? 'an' : 'hien' } : item
+      )
+    );
+  };
+
+  const handleAddVariantRow = () => {
+    const base = Number(formData.price) > 0 ? Number(formData.price) : 500000;
+    const maxPrice = variants.reduce((m, v) => Math.max(m, Number(v.gia) || 0), base - 100000);
+    const nextPrice = maxPrice + 100000;
+    const nextIdx = variants.length + 1;
+    const prefix = (formData.sku || 'LH').trim().toUpperCase().slice(0, 12);
+    setVariants((prev) => [
+      ...prev,
+      {
+        ma_sku: `${prefix}-BT${nextIdx}`,
+        kich_thuoc: `${12 * nextIdx}W`,
+        mau_sac: 'Vàng ấm (3000K)',
+        gia: String(nextPrice),
+        so_luong_ton: '10',
+        trang_thai: 'hien',
+      },
+    ]);
+  };
+
+  const handleRemoveVariantRow = (index: number) => {
+    if (variants.length <= 1) return;
+    setVariants((prev) => prev.filter((_, idx) => idx !== index));
   };
 
   const handleAutoStepPrices = () => {
     const base = Number(formData.price) > 0 ? Number(formData.price) : 500000;
-    const next: Record<string, string> = {};
-    variantRows.forEach((size, idx) => {
-      next[size] = String(base + idx * 100000);
-    });
-    setVariantPrices(next);
+    setVariants((prev) =>
+      prev.map((item, idx) => ({
+        ...item,
+        gia: String(base + idx * 100000),
+      }))
+    );
     showToast('Đã tự động chia giá khác nhau (+100.000đ mỗi biến thể)', 'success');
   };
 
-  const handleRenameSize = (index: number, newVal: string) => {
-    const oldName = variantsSize[index];
-    const updated = [...variantsSize];
-    updated[index] = newVal;
-    setVariantsSize(updated);
-    if (oldName !== newVal) {
-      setVariantPrices((prev) => {
-        const next = { ...prev };
-        if (prev[oldName] !== undefined) {
-          next[newVal] = prev[oldName];
-          delete next[oldName];
-        }
-        return next;
-      });
-    }
-  };
-
-  const handleAddEmptyVariantRow = () => {
-    const suggestions = ['12W (Ø30cm)', '24W (Ø40cm)', '36W (Ø50cm)', '48W (Ø60cm)', '60W (Ø70cm)', 'Bàn nhỏ (6W)', 'Bàn lớn (9W)'];
-    const nextLabel = suggestions.find((s) => !variantsSize.includes(s)) || `Biến thể ${variantsSize.length + 1}`;
-    setVariantsSize([...variantsSize, nextLabel]);
-  };
-
-  const handleToggleColor = (color: string) => {
-    if (variantsColor.includes(color)) {
-      if (variantsColor.length > 1) {
-        setVariantsColor(variantsColor.filter((c) => c !== color));
-      }
-    } else {
-      setVariantsColor([...variantsColor, color]);
-    }
-  };
-
-  const handleSyncMinPrice = () => {
-    const nums = variantRows
-      .map((size) => Number(variantPrices[size]))
-      .filter((n) => !isNaN(n) && n > 0);
-    if (nums.length > 0) {
-      const minPrice = Math.min(...nums);
-      setFormData((prev) => ({ ...prev, price: String(minPrice) }));
-      showToast(`Đã cập nhật giá cơ bản thành ${formatCurrency(minPrice)}`, 'success');
-    }
+  const handleSyncPriceAndStock = () => {
+    const active = variants.filter((v) => v.trang_thai === 'hien');
+    const source = active.length > 0 ? active : variants;
+    const prices = source.map((v) => Number(v.gia)).filter((n) => !isNaN(n) && n > 0);
+    const totalStock = source.reduce((sum, v) => sum + (Math.max(0, Number(v.so_luong_ton) || 0)), 0);
+    const minPrice = prices.length > 0 ? Math.min(...prices) : Number(formData.price) || 0;
+    setFormData((prev) => ({
+      ...prev,
+      price: minPrice > 0 ? String(minPrice) : prev.price,
+      stock: String(totalStock),
+    }));
+    showToast(`Đã đồng bộ giá thấp nhất (${formatCurrency(minPrice)}) & tổng tồn kho (${totalStock})`, 'success');
   };
 
   // Tải danh mục & dữ liệu sản phẩm nếu đang ở chế độ chỉnh sửa
@@ -219,17 +190,9 @@ function ProductFormContent() {
               is_hot: Boolean(p.is_hot),
             });
 
-            // Tải biến thể kích thước & màu sắc từ sản phẩm
-            if (p.variants_size) {
-              setVariantsSize(parseVariants(p.variants_size, ['24W (Ø40cm)', '36W (Ø50cm)']));
-            }
-            if (p.variants_color) {
-              setVariantsColor(parseVariants(p.variants_color, ['Vàng ấm (3000K)', 'Trung tính (4000K)']));
-            }
-
-            // Tải bảng giá biến thể & thông số kỹ thuật hiện có
+            // Tải thông số kỹ thuật hiện có
+            let parsedSpecs: Record<string, any> = {};
             if (p.specifications) {
-              let parsedSpecs: Record<string, any> = {};
               if (typeof p.specifications === 'string') {
                 try {
                   parsedSpecs = JSON.parse(p.specifications);
@@ -239,19 +202,45 @@ function ProductFormContent() {
               } else if (typeof p.specifications === 'object') {
                 parsedSpecs = { ...p.specifications };
               }
-              if (parsedSpecs._variant_prices && typeof parsedSpecs._variant_prices === 'object') {
-                const loadedPrices: Record<string, string> = {};
-                Object.entries(parsedSpecs._variant_prices).forEach(([k, v]) => {
-                  const sizeKey = k.includes('|') ? k.split('|')[0] : k;
-                  if (loadedPrices[sizeKey] === undefined) {
-                    loadedPrices[sizeKey] = String(v);
-                  }
-                });
-                setVariantPrices(loadedPrices);
-              }
               const restSpecs = { ...parsedSpecs };
               delete restSpecs._variant_prices;
               setExistingSpecs(restSpecs);
+            }
+
+            // Ưu tiên nạp biến thể từ bảng bien_the_san_pham (p.variants)
+            if (Array.isArray(p.variants) && p.variants.length > 0) {
+              setVariants(
+                p.variants.map((v, idx) => ({
+                  ma_sku: v.ma_sku || `${(p.sku || 'LH').toUpperCase()}-BT${idx + 1}`,
+                  kich_thuoc: v.kich_thuoc || 'Tiêu chuẩn',
+                  mau_sac: v.mau_sac || 'Mặc định',
+                  gia: String(Number(v.gia) || Number(p.price) || 0),
+                  so_luong_ton: String(Number(v.so_luong_ton) ?? 10),
+                  trang_thai: v.trang_thai === 'an' ? 'an' : 'hien',
+                }))
+              );
+            } else {
+              const sizes = parseVariants(p.variants_size, ['24W (Ø40cm)', '36W (Ø50cm)', '48W (Ø60cm)']);
+              const colors = parseVariants(p.variants_color, ['Vàng ấm (3000K)', 'Trung tính (4000K)', 'Trắng sáng (6500K)']);
+              const savedPrices = parsedSpecs._variant_prices && typeof parsedSpecs._variant_prices === 'object'
+                ? parsedSpecs._variant_prices
+                : {};
+              const basePrice = Number(p.price) || 500000;
+              const prefix = (p.sku || 'LH').toUpperCase();
+              setVariants(
+                sizes.map((sz, idx) => {
+                  const col = colors[idx % colors.length] || 'Vàng ấm (3000K)';
+                  const savedVal = savedPrices[sz] ?? savedPrices[`${sz}|${col}`];
+                  return {
+                    ma_sku: `${prefix}-BT${idx + 1}`,
+                    kich_thuoc: sz,
+                    mau_sac: col,
+                    gia: String(savedVal ? Number(savedVal) : basePrice + idx * 100000),
+                    so_luong_ton: String(Math.max(1, Math.round((Number(p.stock) || 10) / Math.max(1, sizes.length)))),
+                    trang_thai: 'hien',
+                  };
+                })
+              );
             }
           } else {
             showToast('Không tìm thấy thông tin sản phẩm', 'error');
@@ -268,32 +257,6 @@ function ProductFormContent() {
     initData();
   }, [editId]);
 
-  // Thao tác với Biến thể Kích thước
-  const handleAddSize = (val: string) => {
-    const trimmed = val.trim();
-    if (trimmed && !variantsSize.includes(trimmed)) {
-      setVariantsSize([...variantsSize, trimmed]);
-      setNewSizeInput('');
-    }
-  };
-
-  const handleRemoveSize = (val: string) => {
-    setVariantsSize(variantsSize.filter((s) => s !== val));
-  };
-
-  // Thao tác với Biến thể Màu sắc
-  const handleAddColor = (val: string) => {
-    const trimmed = val.trim();
-    if (trimmed && !variantsColor.includes(trimmed)) {
-      setVariantsColor([...variantsColor, trimmed]);
-      setNewColorInput('');
-    }
-  };
-
-  const handleRemoveColor = (val: string) => {
-    setVariantsColor(variantsColor.filter((c) => c !== val));
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -307,24 +270,56 @@ function ProductFormContent() {
       return;
     }
 
-    // Kiểm tra giá của từng biến thể kích thước (phải > 0 và khác nhau)
-    const numericVariantPrices: Record<string, number> = {};
-    for (const size of variantRows) {
-      const val = Number(variantPrices[size]);
-      if (!val || val <= 0) {
-        showToast(`Vui lòng nhập giá hợp lệ (> 0đ) cho biến thể "${size}"`, 'warning');
-        return;
-      }
-      numericVariantPrices[size] = val;
+    // Kiểm tra từng biến thể theo chuẩn bảng bien_the_san_pham
+    if (variants.length === 0) {
+      showToast('Vui lòng thêm ít nhất 1 biến thể sản phẩm', 'warning');
+      return;
     }
 
-    if (variantRows.length > 1 && duplicatePriceKeys.size > 0) {
+    const formattedVariants: ProductVariant[] = [];
+    const numericVariantPrices: Record<string, number> = {};
+    for (let i = 0; i < variants.length; i++) {
+      const v = variants[i];
+      const kichThuoc = v.kich_thuoc.trim();
+      const mauSac = v.mau_sac.trim();
+      const gia = Number(v.gia);
+      const soLuongTon = Math.max(0, parseInt(v.so_luong_ton, 10) || 0);
+
+      if (!kichThuoc || !mauSac) {
+        showToast(`Vui lòng nhập đầy đủ kích thước và màu sắc cho biến thể #${i + 1}`, 'warning');
+        return;
+      }
+      if (!gia || gia <= 0) {
+        showToast(`Vui lòng nhập giá hợp lệ (> 0đ) cho biến thể #${i + 1} (${kichThuoc})`, 'warning');
+        return;
+      }
+
+      formattedVariants.push({
+        ma_sku: v.ma_sku.trim() || `${(formData.sku || 'LH').trim().toUpperCase()}-BT${i + 1}`,
+        mau_sac: mauSac,
+        kich_thuoc: kichThuoc,
+        gia,
+        so_luong_ton: soLuongTon,
+        trang_thai: v.trang_thai === 'an' ? 'an' : 'hien',
+      });
+      numericVariantPrices[`${kichThuoc}|${mauSac}`] = gia;
+      if (numericVariantPrices[kichThuoc] === undefined) {
+        numericVariantPrices[kichThuoc] = gia;
+      }
+    }
+
+    if (variants.length > 1 && duplicatePriceIndices.size > 0) {
       showToast(
-        'Mỗi biến thể phải có một mức giá khác nhau! Hãy chỉnh các dòng báo "Trùng giá" hoặc bấm "Tự động chia giá khác nhau".',
+        'Mỗi biến thể phải có một mức giá khác nhau! Hãy chỉnh các dòng báo "Trùng giá" hoặc bấm "Tự chia giá khác nhau".',
         'warning'
       );
       return;
     }
+
+    const activeVariants = formattedVariants.filter((v) => v.trang_thai === 'hien');
+    const displayVariants = activeVariants.length > 0 ? activeVariants : formattedVariants;
+    const uniqueSizes = Array.from(new Set(displayVariants.map((v) => v.kich_thuoc)));
+    const uniqueColors = Array.from(new Set(displayVariants.map((v) => v.mau_sac)));
 
     setSaving(true);
     try {
@@ -337,8 +332,9 @@ function ProductFormContent() {
         stock: Number(formData.stock) || 0,
         thumbnail: formData.thumbnail.trim(),
         short_description: formData.short_description.trim() || undefined,
-        variants_size: JSON.stringify(variantsSize.length > 0 ? variantsSize : ['Tiêu chuẩn']),
-        variants_color: JSON.stringify(variantsColor.length > 0 ? variantsColor : ['Mặc định']),
+        variants_size: JSON.stringify(uniqueSizes.length > 0 ? uniqueSizes : ['Tiêu chuẩn']),
+        variants_color: JSON.stringify(uniqueColors.length > 0 ? uniqueColors : ['Mặc định']),
+        variants: formattedVariants,
         specifications: {
           ...existingSpecs,
           _variant_prices: numericVariantPrices,
@@ -556,19 +552,19 @@ function ProductFormContent() {
             </div>
           </div>
 
-          {/* Card 3: Biến thể sản phẩm & Giá riêng (gọn gàng, dễ thao tác - mặc định 3 dòng) */}
-          <div className="bg-white border border-[#eedfca] rounded-2xl p-6 shadow-sm space-y-5">
+          {/* Card 3: Biến thể sản phẩm theo đúng bảng ERD bien_the_san_pham */}
+          <div className="bg-white border border-[#eedfca] rounded-2xl p-6 shadow-sm space-y-4">
             <div className="pb-3 border-b border-[#f2e7d7] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h2 className="text-base font-bold text-[#2b251f] flex items-center gap-2">
+                <h2 className="text-base font-bold text-[#2b251f] flex items-center gap-2 flex-wrap">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#d6a963]"></span>
-                  <span>Biến thể & Giá bán riêng</span>
+                  <span>Biến thể sản phẩm</span>
                   <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#f7efe5] text-[#b58636] border border-[#eedfca]">
-                    {variantRows.length} biến thể
+                    {variants.length} biến thể
                   </span>
                 </h2>
                 <p className="text-[11px] text-[#72675f] mt-0.5">
-                  Sửa trực tiếp tên kích thước/công suất và nhập <strong>giá khác nhau</strong> cho từng biến thể ngay trên cùng 1 bảng.
+                  Đầy đủ các trường ERD (<code>ma_sku</code>, <code>mau_sac</code>, <code>kich_thuoc</code>, <code>gia</code>, <code>so_luong_ton</code>, <code>trang_thai</code>) — mỗi biến thể có giá khác nhau.
                 </p>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
@@ -581,37 +577,39 @@ function ProductFormContent() {
                 </button>
                 <button
                   type="button"
-                  onClick={handleSyncMinPrice}
+                  onClick={handleSyncPriceAndStock}
                   className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#fbf7f1] text-[#72675f] font-semibold text-[11px] border border-[#eedfca] transition-colors cursor-pointer"
                 >
-                  Đồng bộ giá thấp nhất
+                  Đồng bộ giá & tổng tồn
                 </button>
               </div>
             </div>
 
-            {duplicatePriceKeys.size > 0 && (
+            {duplicatePriceIndices.size > 0 && (
               <div className="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
-                ⚠ Có {duplicatePriceKeys.size} biến thể đang bị trùng giá. Vui lòng nhập giá riêng cho từng dòng hoặc bấm &quot;Tự chia giá khác nhau&quot;.
+                ⚠ Có {duplicatePriceIndices.size} biến thể đang bị trùng giá. Vui lòng nhập giá riêng cho từng dòng hoặc bấm &quot;Tự chia giá khác nhau&quot;.
               </div>
             )}
 
-            {/* Bảng gộp trực tiếp: Tên biến thể + Giá bán riêng (hiển thị gọn 3 dòng) */}
+            {/* Bảng biến thể đúng chuẩn ERD bien_the_san_pham */}
             <div className="overflow-x-auto rounded-xl border border-[#eedfca]">
-              <table className="w-full text-left border-collapse">
+              <table className="w-full text-left border-collapse min-w-[680px]">
                 <thead>
                   <tr className="bg-[#fbf7f1] border-b border-[#eedfca] text-[11px] font-bold text-[#72675f] uppercase tracking-wider">
-                    <th className="py-2.5 px-3 w-10 text-center">#</th>
-                    <th className="py-2.5 px-3">Kích thước / Công suất</th>
-                    <th className="py-2.5 px-3 w-48">Giá bán riêng (VNĐ)</th>
-                    <th className="py-2.5 px-3 w-36 text-right">Hiển thị</th>
-                    <th className="py-2.5 px-2 w-10 text-center"></th>
+                    <th className="py-2.5 px-2.5 w-8 text-center">#</th>
+                    <th className="py-2.5 px-2.5 w-32">Mã SKU</th>
+                    <th className="py-2.5 px-2.5">Kích thước</th>
+                    <th className="py-2.5 px-2.5">Màu sắc</th>
+                    <th className="py-2.5 px-2.5 w-36">Giá bán (VNĐ)</th>
+                    <th className="py-2.5 px-2.5 w-24">Tồn kho</th>
+                    <th className="py-2.5 px-2.5 w-24 text-center">Trạng thái</th>
+                    <th className="py-2.5 px-2 w-9 text-center"></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#f2e7d7] text-xs">
-                  {variantRows.map((size, index) => {
-                    const rawVal = variantPrices[size] ?? '';
-                    const numVal = Number(rawVal);
-                    const isDup = duplicatePriceKeys.has(size);
+                  {variants.map((v, index) => {
+                    const numVal = Number(v.gia);
+                    const isDup = duplicatePriceIndices.has(index);
                     const isInvalid = !numVal || numVal <= 0;
 
                     return (
@@ -620,62 +618,94 @@ function ProductFormContent() {
                         className={
                           isDup || isInvalid
                             ? 'bg-rose-50/60'
-                            : 'bg-white hover:bg-[#fffdfa] transition-colors'
+                            : v.trang_thai === 'an'
+                              ? 'bg-[#faf7f2] opacity-75'
+                              : 'bg-white hover:bg-[#fffdfa] transition-colors'
                         }
                       >
-                        <td className="py-2.5 px-3 text-center text-[11px] font-bold text-[#a4998f]">
+                        <td className="py-2.5 px-2.5 text-center text-[11px] font-bold text-[#a4998f]">
                           {index + 1}
                         </td>
-                        <td className="py-2.5 px-3">
+                        <td className="py-2.5 px-2.5">
                           <input
                             type="text"
-                            value={size}
-                            onChange={(e) => handleRenameSize(index, e.target.value)}
-                            placeholder="VD: 24W (Ø40cm)"
-                            className="w-full px-3 py-1.5 rounded-lg bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] font-semibold text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
+                            value={v.ma_sku}
+                            onChange={(e) => handleVariantFieldChange(index, 'ma_sku', e.target.value)}
+                            placeholder="VD: LH-24W-VA"
+                            className="w-full px-2.5 py-1.5 rounded-lg bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] font-mono text-xs focus:outline-none focus:border-[#d6a963]"
                           />
                         </td>
-                        <td className="py-2.5 px-3">
+                        <td className="py-2.5 px-2.5">
+                          <input
+                            type="text"
+                            value={v.kich_thuoc}
+                            onChange={(e) => handleVariantFieldChange(index, 'kich_thuoc', e.target.value)}
+                            placeholder="VD: 24W (Ø40cm)"
+                            className="w-full px-2.5 py-1.5 rounded-lg bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] font-semibold text-xs focus:outline-none focus:border-[#d6a963]"
+                          />
+                        </td>
+                        <td className="py-2.5 px-2.5">
+                          <input
+                            type="text"
+                            value={v.mau_sac}
+                            onChange={(e) => handleVariantFieldChange(index, 'mau_sac', e.target.value)}
+                            placeholder="VD: Vàng ấm (3000K)"
+                            className="w-full px-2.5 py-1.5 rounded-lg bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] text-xs focus:outline-none focus:border-[#d6a963]"
+                          />
+                        </td>
+                        <td className="py-2.5 px-2.5">
                           <div className="relative">
                             <input
                               type="number"
                               min="1000"
                               step="10000"
-                              value={rawVal}
-                              onChange={(e) => handleVariantPriceChange(size, e.target.value)}
-                              placeholder="Nhập giá..."
-                              className={`w-full px-3 py-1.5 pr-8 rounded-lg text-xs font-bold focus:outline-none focus:ring-2 ${
+                              value={v.gia}
+                              onChange={(e) => handleVariantFieldChange(index, 'gia', e.target.value)}
+                              placeholder="Giá..."
+                              className={`w-full px-2.5 py-1.5 pr-6 rounded-lg text-xs font-bold focus:outline-none focus:ring-2 ${
                                 isDup || isInvalid
                                   ? 'bg-white border border-rose-400 text-rose-700 focus:border-rose-500 focus:ring-rose-200'
                                   : 'bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] focus:border-[#d6a963] focus:ring-[#d6a963]/20'
                               }`}
                             />
-                            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-[#a4998f]">
+                            <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-[#a4998f]">
                               ₫
                             </span>
                           </div>
-                        </td>
-                        <td className="py-2.5 px-3 text-right whitespace-nowrap">
-                          {isInvalid ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">
-                              Chưa có giá
-                            </span>
-                          ) : isDup ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">
-                              Trùng giá!
-                            </span>
-                          ) : (
-                            <span className="text-xs font-bold text-emerald-700">
-                              {formatCurrency(numVal)}
-                            </span>
+                          {isDup && (
+                            <span className="block text-[10px] font-bold text-rose-600 mt-0.5">Trùng giá!</span>
                           )}
+                        </td>
+                        <td className="py-2.5 px-2.5">
+                          <input
+                            type="number"
+                            min="0"
+                            value={v.so_luong_ton}
+                            onChange={(e) => handleVariantFieldChange(index, 'so_luong_ton', e.target.value)}
+                            placeholder="10"
+                            className="w-full px-2.5 py-1.5 rounded-lg bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] font-semibold text-xs text-center focus:outline-none focus:border-[#d6a963]"
+                          />
+                        </td>
+                        <td className="py-2.5 px-2.5 text-center">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleVariantStatus(index)}
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
+                              v.trang_thai === 'hien'
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                                : 'bg-stone-100 text-stone-500 border-stone-200 hover:bg-stone-200'
+                            }`}
+                            title="Bấm để đổi trạng thái Hiện / Ẩn"
+                          >
+                            {v.trang_thai === 'hien' ? 'Hiển thị' : 'Đang ẩn'}
+                          </button>
                         </td>
                         <td className="py-2.5 px-2 text-center">
                           <button
                             type="button"
-                            onClick={() => variantsSize.length > 1 && handleRemoveSize(size)}
-                            disabled={variantsSize.length <= 1}
-                            title={variantsSize.length <= 1 ? 'Cần giữ lại ít nhất 1 biến thể' : 'Xóa biến thể này'}
+                            onClick={() => handleRemoveVariantRow(index)}
+                            disabled={variants.length <= 1}
+                            title={variants.length <= 1 ? 'Cần giữ lại ít nhất 1 biến thể' : 'Xóa biến thể này'}
                             className="w-7 h-7 rounded-lg text-[#a4998f] hover:text-rose-600 hover:bg-rose-50 disabled:opacity-30 transition-colors cursor-pointer"
                           >
                             ✕
@@ -688,89 +718,23 @@ function ProductFormContent() {
               </table>
             </div>
 
-            {/* Nút thêm biến thể nhanh */}
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <button
                 type="button"
-                onClick={handleAddEmptyVariantRow}
+                onClick={handleAddVariantRow}
                 className="px-3.5 py-1.5 rounded-lg bg-[#fffdfa] hover:bg-[#f7efe5] text-[#9f7228] font-bold text-xs border border-dashed border-[#d6a963] transition-colors cursor-pointer"
               >
                 + Thêm biến thể mới
               </button>
               <span className="text-[11px] text-[#a4998f]">
-                Mặc định hiển thị 3 biến thể phổ biến — bạn có thể sửa tên hoặc thêm/xóa tùy ý.
+                Tổng tồn kho biến thể đang hiện:{' '}
+                <strong className="text-[#2b251f]">
+                  {variants
+                    .filter((v) => v.trang_thai === 'hien')
+                    .reduce((sum, v) => sum + (Math.max(0, Number(v.so_luong_ton) || 0)), 0)}
+                </strong>{' '}
+                sản phẩm
               </span>
-            </div>
-
-            {/* Màu ánh sáng gọn trong 1 hàng duy nhất */}
-            <div className="pt-4 border-t border-[#f2e7d7] space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#2b251f]">
-                  Màu sắc / Nhiệt độ ánh sáng (bấm để bật/tắt):
-                </span>
-                <span className="text-[11px] text-[#72675f]">
-                  Đã chọn {variantsColor.length} màu
-                </span>
-              </div>
-              <div className="flex items-center gap-2 flex-wrap">
-                {['Vàng ấm (3000K)', 'Trung tính (4000K)', 'Trắng sáng (6500K)', 'Đổi màu 3 chế độ', 'Vàng đồng', 'Đen mờ'].map(
-                  (preset) => {
-                    const active = variantsColor.includes(preset);
-                    return (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() => handleToggleColor(preset)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-[#f7efe5] text-[#9f7228] border-[#d6a963]'
-                            : 'bg-white text-[#72675f] border-[#eedfca] hover:border-[#d6a963]'
-                        }`}
-                      >
-                        {active ? '✓ ' : '+ '}{preset}
-                      </button>
-                    );
-                  }
-                )}
-                {/* Hiển thị màu tùy chỉnh ngoài danh sách gợi ý nếu có */}
-                {variantsColor
-                  .filter(
-                    (c) =>
-                      !['Vàng ấm (3000K)', 'Trung tính (4000K)', 'Trắng sáng (6500K)', 'Đổi màu 3 chế độ', 'Vàng đồng', 'Đen mờ'].includes(c)
-                  )
-                  .map((customColor) => (
-                    <button
-                      key={customColor}
-                      type="button"
-                      onClick={() => handleToggleColor(customColor)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#f7efe5] text-[#9f7228] border border-[#d6a963] cursor-pointer"
-                    >
-                      ✓ {customColor} ✕
-                    </button>
-                  ))}
-              </div>
-              <div className="flex items-center gap-2 max-w-sm">
-                <input
-                  type="text"
-                  placeholder="Thêm màu khác (VD: Hổ phách)..."
-                  value={newColorInput}
-                  onChange={(e) => setNewColorInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      handleAddColor(newColorInput);
-                    }
-                  }}
-                  className="flex-1 px-3 py-1.5 rounded-lg bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] placeholder-[#a4998f] text-xs focus:outline-none focus:border-[#d6a963]"
-                />
-                <button
-                  type="button"
-                  onClick={() => handleAddColor(newColorInput)}
-                  className="px-3 py-1.5 rounded-lg bg-[#f7efe5] hover:bg-[#eedfca] text-[#2b251f] font-bold text-xs border border-[#eedfca] cursor-pointer whitespace-nowrap"
-                >
-                  + Thêm màu
-                </button>
-              </div>
             </div>
           </div>
 

@@ -92,6 +92,21 @@ async function initDatabase() {
         CONSTRAINT fk_product_brand FOREIGN KEY (brand_id) REFERENCES brands (id) ON DELETE SET NULL
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
 
+      `CREATE TABLE IF NOT EXISTS bien_the_san_pham (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        san_pham_id INT NOT NULL,
+        ma_sku VARCHAR(80) DEFAULT NULL,
+        mau_sac VARCHAR(100) NOT NULL,
+        kich_thuoc VARCHAR(100) NOT NULL,
+        gia DECIMAL(12,2) NOT NULL DEFAULT 0,
+        so_luong_ton INT NOT NULL DEFAULT 0,
+        trang_thai ENUM('hien', 'an') NOT NULL DEFAULT 'hien',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        KEY idx_bien_the_san_pham_id (san_pham_id),
+        CONSTRAINT fk_bien_the_san_pham FOREIGN KEY (san_pham_id) REFERENCES products (id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+
       `CREATE TABLE IF NOT EXISTS product_reviews (
         id INT AUTO_INCREMENT PRIMARY KEY,
         product_id INT NOT NULL,
