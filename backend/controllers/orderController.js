@@ -439,6 +439,18 @@ exports.updateOrderStatus = async (req, res) => {
     let finalOrderStatus = orderStatus || currentStatus;
     let finalPaymentStatus = paymentStatus || currentOrder.payment_status;
 
+    // Quy tắc bảo vệ thanh toán: Đơn đã thanh toán (đặc biệt qua Stripe) KHÔNG được chuyển ngược về chưa thanh toán
+    if (
+      currentOrder.payment_status === 'paid' &&
+      paymentStatus &&
+      !['paid', 'refunded'].includes(paymentStatus)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Đơn hàng đã thanh toán thành công, không thể chuyển ngược về trạng thái chưa thanh toán!'
+      });
+    }
+
     // Logic nghiệp vụ: Nếu đơn hàng hoàn thành (completed) -> Bắt buộc trạng thái thanh toán là Đã thanh toán (paid)
     if (finalOrderStatus === 'completed') {
       finalPaymentStatus = 'paid';

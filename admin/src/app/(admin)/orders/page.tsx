@@ -452,10 +452,17 @@ function OrdersContent() {
                       onChange={(e) => setNewPaymentStatus(e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#eedfca] text-[#2b251f] text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
                     >
-                      <option value="unpaid">Chưa thanh toán (Unpaid)</option>
+                      {selectedOrder.payment_status !== 'paid' && (
+                        <option value="unpaid">Chưa thanh toán (Unpaid)</option>
+                      )}
                       <option value="paid">Đã thanh toán (Paid)</option>
                       <option value="refunded">Đã hoàn tiền (Refunded)</option>
                     </select>
+                    {selectedOrder.payment_status === 'paid' && (
+                      <p className="text-[11px] text-emerald-700 mt-1">
+                        ✓ Đơn đã thanh toán ({selectedOrder.payment_method || 'Online'}) — không thể chuyển ngược về Chưa thanh toán.
+                      </p>
+                    )}
                   </div>
                 </div>
 
