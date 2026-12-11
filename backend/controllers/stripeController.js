@@ -21,8 +21,14 @@ function generateOrderCode() {
   return `LUNI-${date}-${suffix}`;
 }
 
-function getFrontendUrl() {
-  return (process.env.FRONTEND_BASE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+function getFrontendUrl(req) {
+  const origin = req && req.headers && typeof req.headers.origin === 'string'
+    ? req.headers.origin.trim()
+    : '';
+  if (/^https?:\/\/[^/\s]+$/i.test(origin)) {
+    return origin.replace(/\/+$/, '');
+  }
+  return (process.env.FRONTEND_BASE_URL || 'https://lumihome.ap.vn').replace(/\/+$/, '');
 }
 
 async function markOrderPaid(orderCode) {
@@ -175,7 +181,7 @@ exports.createCheckoutSession = async (req, res) => {
       let product = inventory.get(item.productId);
       if (!product) {
         const [products] = await connection.query(
-          'SELECT id, name, price, stock, thumbnail, variants_size FROM products WHERE id = ? FOR UPDATE',
+          'SELECT id, name, price, stock, thumbnail, variants_size, specifications FROM products WHERE id = ? FOR UPDATE',
           [item.productId]
         );
         if (products.length === 0) {
@@ -200,7 +206,25 @@ exports.createCheckoutSession = async (req, res) => {
         throw new Error(`Giá sản phẩm "${product.name}" không hợp lệ.`);
       }
 
-      const price = getVariantPrice(basePrice, product.variants_size, item.variantSize);
+      let customVariantPrice = null;
+      if (product.specifications) {
+        try {
+          const specs = typeof product.specifications === 'string'
+            ? JSON.parse(product.specifications)
+            : product.specifications;
+          const map = specs && specs._variant_prices;
+          if (map && typeof map === 'object') {
+            const candidate = Number(map[item.variantSize] ?? map[`${item.variantSize}|${item.variantColor}`]);
+            if (Number.isFinite(candidate) && candidate > 0) {
+              customVariantPrice = candidate;
+            }
+          }
+        } catch (e) {}
+      }
+
+      const price = customVariantPrice !== null
+        ? customVariantPrice
+        : getVariantPrice(basePrice, product.variants_size, item.variantSize);
       const total = price * item.quantity;
       subtotal += total;
       validatedItems.push({
@@ -286,7 +310,7 @@ exports.createCheckoutSession = async (req, res) => {
       );
     }
 
-    const frontendUrl = getFrontendUrl();
+    const frontendUrl = getFrontendUrl(req);
     checkoutSession = await stripe.checkout.sessions.create({
       mode: 'payment',
       line_items: [{
