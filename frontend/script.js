@@ -1,6 +1,7 @@
 (function () {
   window.LuniHomeScriptAuthForms = true;
-  const pageName = window.location.pathname.split('/').pop() || 'index.html';
+  const rawPageName = window.location.pathname.split('/').filter(Boolean).pop() || 'index.html';
+  const pageName = rawPageName.endsWith('.html') ? rawPageName : `${rawPageName}.html`;
   const isLocalHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
   const apiBaseUrl = isLocalHost
     ? 'http://localhost:5000/api'
@@ -14,9 +15,26 @@
 
   const waitForMySQL = async function () {
     try {
-      const response = await fetch(`${apiBaseUrl}/health`, { cache: 'no-store' });
-      const health = await response.json();
-      if (!response.ok || !health.success || health.database !== 'connected') {
+      let connected = false;
+      try {
+        const response = await fetch(`${apiBaseUrl}/health`, { cache: 'no-store' });
+        if (response.ok) {
+          const health = await response.json();
+          if (health && health.success && health.database === 'connected') {
+            connected = true;
+          }
+        }
+      } catch (e) {}
+
+      if (!connected) {
+        const fallbackRes = await fetch(`${apiBaseUrl}/products?limit=1`, { cache: 'no-store' });
+        const fallbackData = await fallbackRes.json();
+        if (fallbackRes.ok && fallbackData && fallbackData.success) {
+          connected = true;
+        }
+      }
+
+      if (!connected) {
         throw new Error('MySQL chưa sẵn sàng');
       }
 

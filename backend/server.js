@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
 const dotenv = require('dotenv');
+const pool = require('./config/db');
 
 dotenv.config();
 
@@ -63,6 +64,14 @@ const getApiDocs = (req, res) => {
 
 app.get('/', getApiDocs);
 app.get('/api', getApiDocs);
+app.get('/api/health', async (req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    return res.json({ success: true, database: 'connected' });
+  } catch (error) {
+    return res.status(500).json({ success: false, database: 'disconnected', message: error.message });
+  }
+});
 
 // Gắn các Routes API
 app.use('/api/admin', adminRoutes);
