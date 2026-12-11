@@ -135,7 +135,8 @@ function ProductFormContent() {
   };
 
   const handleAutoStepPrices = () => {
-    const base = Number(formData.price) > 0 ? Number(formData.price) : 500000;
+    const firstPrice = Number(variants[0]?.gia);
+    const base = firstPrice > 0 ? firstPrice : (Number(formData.price) > 0 ? Number(formData.price) : 500000);
     setVariants((prev) =>
       prev.map((item, idx) => ({
         ...item,
@@ -143,20 +144,6 @@ function ProductFormContent() {
       }))
     );
     showToast('Đã tự động chia giá khác nhau (+100.000đ mỗi biến thể)', 'success');
-  };
-
-  const handleSyncPriceAndStock = () => {
-    const active = variants.filter((v) => v.trang_thai === 'hien');
-    const source = active.length > 0 ? active : variants;
-    const prices = source.map((v) => Number(v.gia)).filter((n) => !isNaN(n) && n > 0);
-    const totalStock = source.reduce((sum, v) => sum + (Math.max(0, Number(v.so_luong_ton) || 0)), 0);
-    const minPrice = prices.length > 0 ? Math.min(...prices) : Number(formData.price) || 0;
-    setFormData((prev) => ({
-      ...prev,
-      price: minPrice > 0 ? String(minPrice) : prev.price,
-      stock: String(totalStock),
-    }));
-    showToast(`Đã đồng bộ giá thấp nhất (${formatCurrency(minPrice)}) & tổng tồn kho (${totalStock})`, 'success');
   };
 
   // Tải danh mục & dữ liệu sản phẩm nếu đang ở chế độ chỉnh sửa
@@ -265,11 +252,6 @@ function ProductFormContent() {
       return;
     }
 
-    if (!formData.price || Number(formData.price) <= 0) {
-      showToast('Vui lòng nhập giá bán hợp lệ (> 0 VNĐ)', 'warning');
-      return;
-    }
-
     // Kiểm tra từng biến thể theo chuẩn bảng bien_the_san_pham
     if (variants.length === 0) {
       showToast('Vui lòng thêm ít nhất 1 biến thể sản phẩm', 'warning');
@@ -320,6 +302,8 @@ function ProductFormContent() {
     const displayVariants = activeVariants.length > 0 ? activeVariants : formattedVariants;
     const uniqueSizes = Array.from(new Set(displayVariants.map((v) => v.kich_thuoc)));
     const uniqueColors = Array.from(new Set(displayVariants.map((v) => v.mau_sac)));
+    const derivedPrice = Math.min(...displayVariants.map((v) => v.gia));
+    const derivedStock = displayVariants.reduce((sum, v) => sum + v.so_luong_ton, 0);
 
     setSaving(true);
     try {
@@ -327,9 +311,9 @@ function ProductFormContent() {
         name: formData.name.trim(),
         sku: formData.sku.trim() || undefined,
         category_id: formData.category_id ? Number(formData.category_id) : undefined,
-        price: Number(formData.price),
+        price: derivedPrice,
         original_price: formData.original_price ? Number(formData.original_price) : undefined,
-        stock: Number(formData.stock) || 0,
+        stock: derivedStock,
         thumbnail: formData.thumbnail.trim(),
         short_description: formData.short_description.trim() || undefined,
         variants_size: JSON.stringify(uniqueSizes.length > 0 ? uniqueSizes : ['Tiêu chuẩn']),
@@ -485,86 +469,19 @@ function ProductFormContent() {
 
           </div>
 
-          {/* Card 2: Giá & Quản lý kho */}
-          <div className="bg-white border border-[#eedfca] rounded-2xl p-6 shadow-sm space-y-4">
-            <h2 className="text-base font-bold text-[#2b251f] pb-3 border-b border-[#f2e7d7] flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#d6a963]"></span>
-              Giá bán & Kho hàng
-            </h2>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {/* Giá bán */}
-              <div>
-                <label className="block text-xs font-bold text-[#2b251f] mb-1.5">
-                  Giá bán thực tế (VNĐ) <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="number"
-                  required
-                  min="0"
-                  step="1"
-                  value={formData.price}
-                  onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                  placeholder="1290000"
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] font-semibold text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
-                />
-                <p className="text-[11px] text-[#a4998f] mt-1 font-mono">
-                  {formData.price ? formatCurrency(Number(formData.price)) : 'Chưa nhập giá'}
-                </p>
-              </div>
-
-              {/* Giá niêm yết gốc */}
-              <div>
-                <label className="block text-xs font-bold text-[#2b251f] mb-1.5">
-                  Giá gốc niêm yết (VNĐ)
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={formData.original_price}
-                  onChange={(e) => setFormData({ ...formData, original_price: e.target.value })}
-                  placeholder="1590000"
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
-                />
-                <p className="text-[11px] text-[#a4998f] mt-1 font-mono line-through">
-                  {formData.original_price ? formatCurrency(Number(formData.original_price)) : 'Không có giá gạch'}
-                </p>
-              </div>
-
-              {/* Tồn kho */}
-              <div>
-                <label className="block text-xs font-bold text-[#2b251f] mb-1.5">
-                  Số lượng trong kho
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  value={formData.stock}
-                  onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
-                  placeholder="10"
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
-                />
-                <p className="text-[11px] text-[#72675f] mt-1">
-                  {Number(formData.stock) > 0 ? `Còn hàng (${formData.stock} sp)` : 'Đang hết hàng'}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 3: Biến thể sản phẩm theo đúng bảng ERD bien_the_san_pham */}
+          {/* Card 2: Biến thể sản phẩm theo đúng bảng ERD bien_the_san_pham */}
           <div className="bg-white border border-[#eedfca] rounded-2xl p-6 shadow-sm space-y-4">
             <div className="pb-3 border-b border-[#f2e7d7] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h2 className="text-base font-bold text-[#2b251f] flex items-center gap-2 flex-wrap">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#d6a963]"></span>
-                  <span>Biến thể sản phẩm</span>
+                  <span>Biến thể sản phẩm (Giá & Kho hàng)</span>
                   <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#f7efe5] text-[#b58636] border border-[#eedfca]">
                     {variants.length} biến thể
                   </span>
                 </h2>
                 <p className="text-[11px] text-[#72675f] mt-0.5">
-                  Đầy đủ các trường ERD (<code>ma_sku</code>, <code>mau_sac</code>, <code>kich_thuoc</code>, <code>gia</code>, <code>so_luong_ton</code>, <code>trang_thai</code>) — mỗi biến thể có giá khác nhau.
+                  Giá hiển thị và tổng tồn kho sản phẩm sẽ tự động tính từ các biến thể bên dưới — mỗi biến thể có giá khác nhau.
                 </p>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
@@ -574,13 +491,6 @@ function ProductFormContent() {
                   className="px-3 py-1.5 rounded-lg bg-[#f7efe5] hover:bg-[#eedfca] text-[#9f7228] font-bold text-[11px] border border-[#e6d1b1] transition-colors cursor-pointer"
                 >
                   ⚡ Tự chia giá khác nhau
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSyncPriceAndStock}
-                  className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#fbf7f1] text-[#72675f] font-semibold text-[11px] border border-[#eedfca] transition-colors cursor-pointer"
-                >
-                  Đồng bộ giá & tổng tồn
                 </button>
               </div>
             </div>
