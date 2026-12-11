@@ -70,8 +70,6 @@ function ProductFormContent() {
 
   const [variants, setVariants] = useState<VariantDraft[]>([
     { ma_sku: 'LH-24W-VA', kich_thuoc: '24W (Ø40cm)', mau_sac: 'Vàng ấm (3000K)', gia: '500000', so_luong_ton: '10', trang_thai: 'hien' },
-    { ma_sku: 'LH-36W-TT', kich_thuoc: '36W (Ø50cm)', mau_sac: 'Trung tính (4000K)', gia: '600000', so_luong_ton: '10', trang_thai: 'hien' },
-    { ma_sku: 'LH-48W-TS', kich_thuoc: '48W (Ø60cm)', mau_sac: 'Trắng sáng (6500K)', gia: '700000', so_luong_ton: '10', trang_thai: 'hien' },
   ]);
   const [existingSpecs, setExistingSpecs] = useState<Record<string, any>>({});
 
