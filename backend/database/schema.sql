@@ -73,6 +73,22 @@ CREATE TABLE IF NOT EXISTS `products` (
   CONSTRAINT `fk_product_brand` FOREIGN KEY (`brand_id`) REFERENCES `brands` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 4.1 BẢNG BIẾN THỂ SẢN PHẨM (BIEN_THE_SAN_PHAM)
+CREATE TABLE IF NOT EXISTS `bien_the_san_pham` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `san_pham_id` INT NOT NULL,
+  `ma_sku` VARCHAR(80) DEFAULT NULL,
+  `mau_sac` VARCHAR(100) NOT NULL,
+  `kich_thuoc` VARCHAR(100) NOT NULL,
+  `gia` DECIMAL(12,2) NOT NULL DEFAULT 0,
+  `so_luong_ton` INT NOT NULL DEFAULT 0,
+  `trang_thai` ENUM('hien', 'an') NOT NULL DEFAULT 'hien',
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY `idx_bien_the_san_pham_id` (`san_pham_id`),
+  CONSTRAINT `fk_bien_the_san_pham` FOREIGN KEY (`san_pham_id`) REFERENCES `products` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- 5. BẢNG ĐÁNH GIÁ SẢN PHẨM (PRODUCT_REVIEWS)
 CREATE TABLE IF NOT EXISTS `product_reviews` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
@@ -93,6 +109,8 @@ CREATE TABLE IF NOT EXISTS `coupons` (
   `discount_type` ENUM('fixed', 'percent') DEFAULT 'fixed',
   `discount_value` DECIMAL(12,2) NOT NULL,
   `min_order_value` DECIMAL(12,2) DEFAULT 0,
+  `start_date` DATETIME DEFAULT NULL,
+  `end_date` DATETIME DEFAULT NULL,
   `is_active` TINYINT(1) DEFAULT 1,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
