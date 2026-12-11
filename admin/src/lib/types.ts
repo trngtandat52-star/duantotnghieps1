@@ -96,9 +96,12 @@ export interface Coupon {
   discount_type: 'percent' | 'fixed';
   discount_value: number;
   min_order_amount?: number;
+  min_order_value?: number;
   max_discount?: number;
   usage_limit?: number;
   used_count?: number;
+  start_date?: string | null;
+  end_date?: string | null;
   is_active: number | boolean;
   expires_at?: string | null;
   created_at?: string;

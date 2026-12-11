@@ -125,6 +125,8 @@ async function initDatabase() {
         discount_type ENUM('fixed', 'percent') DEFAULT 'fixed',
         discount_value DECIMAL(12,2) NOT NULL,
         min_order_value DECIMAL(12,2) DEFAULT 0,
+        start_date DATETIME DEFAULT NULL,
+        end_date DATETIME DEFAULT NULL,
         is_active TINYINT(1) DEFAULT 1,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,

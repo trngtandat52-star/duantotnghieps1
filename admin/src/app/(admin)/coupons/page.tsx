@@ -13,11 +13,28 @@ export default function CouponsPage() {
   // Modal Add / Edit
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCoupon, setEditingCoupon] = useState<Coupon | null>(null);
+  const toDateInput = (value?: string | null) => {
+    if (!value) return '';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return String(value).slice(0, 10);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  };
+
+  const formatDateVN = (value?: string | null) => {
+    if (!value) return '';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return String(value);
+    return d.toLocaleDateString('vi-VN');
+  };
+
   const [formData, setFormData] = useState({
     code: '',
     discount_type: 'fixed' as 'fixed' | 'percent',
     discount_value: '',
     min_order_amount: '0',
+    start_date: '',
+    end_date: '',
     is_active: true,
   });
   const [saving, setSaving] = useState(false);
@@ -46,11 +63,14 @@ export default function CouponsPage() {
 
   const openAddModal = () => {
     setEditingCoupon(null);
+    const today = toDateInput(new Date().toISOString());
     setFormData({
       code: '',
       discount_type: 'fixed',
       discount_value: '',
       min_order_amount: '0',
+      start_date: today,
+      end_date: '',
       is_active: true,
     });
     setIsModalOpen(true);
@@ -62,7 +82,9 @@ export default function CouponsPage() {
       code: coupon.code,
       discount_type: coupon.discount_type || 'fixed',
       discount_value: String(coupon.discount_value),
-      min_order_amount: String(coupon.min_order_amount || 0),
+      min_order_amount: String(coupon.min_order_value ?? coupon.min_order_amount ?? 0),
+      start_date: toDateInput(coupon.start_date),
+      end_date: toDateInput(coupon.end_date || coupon.expires_at),
       is_active: Boolean(coupon.is_active),
     });
     setIsModalOpen(true);
@@ -75,12 +97,20 @@ export default function CouponsPage() {
       return;
     }
 
+    if (formData.start_date && formData.end_date && formData.end_date < formData.start_date) {
+      showToast('Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu.', 'warning');
+      return;
+    }
+
     setSaving(true);
     const payload = {
       code: formData.code.toUpperCase().trim(),
       discount_type: formData.discount_type,
       discount_value: Number(formData.discount_value),
+      min_order_value: Number(formData.min_order_amount) || 0,
       min_order_amount: Number(formData.min_order_amount) || 0,
+      start_date: formData.start_date || null,
+      end_date: formData.end_date || null,
       is_active: formData.is_active ? 1 : 0,
     };
 
@@ -161,6 +191,7 @@ export default function CouponsPage() {
                 <th className="py-3.5 px-3">Loại giảm</th>
                 <th className="py-3.5 px-3">Mức giảm</th>
                 <th className="py-3.5 px-3">Đơn tối thiểu</th>
+                <th className="py-3.5 px-3">Thời gian áp dụng</th>
                 <th className="py-3.5 px-3">Trạng thái</th>
                 <th className="py-3.5 px-4 text-right">Thao tác</th>
               </tr>
@@ -168,13 +199,21 @@ export default function CouponsPage() {
             <tbody className="divide-y divide-[#f2e7d7]">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-[#72675f]">
+                  <td colSpan={7} className="py-12 text-center text-[#72675f]">
                     <Icons.Refresh className="w-5 h-5 animate-spin mx-auto text-[#d6a963] mb-2" />
                     <span>Đang tải mã giảm giá...</span>
                   </td>
                 </tr>
               ) : coupons.length > 0 ? (
-                coupons.map((c) => (
+                coupons.map((c) => {
+                  const minOrder = Number(c.min_order_value ?? c.min_order_amount ?? 0);
+                  const now = new Date();
+                  const startDateObj = c.start_date ? new Date(c.start_date) : null;
+                  const endDateObj = c.end_date ? new Date(c.end_date) : null;
+                  const isUpcoming = Boolean(c.is_active && startDateObj && now < startDateObj);
+                  const isExpired = Boolean(c.is_active && endDateObj && now > endDateObj);
+
+                  return (
                   <tr key={c.id} className="hover:bg-[#fffdfa] transition-colors">
                     <td className="py-3 px-4">
                       <span className="px-3 py-1 rounded-lg font-mono font-bold text-sm bg-[#f7efe5] text-[#b58636] border border-[#eedfca] tracking-wider">
@@ -190,16 +229,40 @@ export default function CouponsPage() {
                         : formatCurrency(c.discount_value)}
                     </td>
                     <td className="py-3 px-3 font-mono text-[#72675f]">
-                      {c.min_order_amount ? formatCurrency(c.min_order_amount) : 'Không giới hạn'}
+                      {minOrder > 0 ? formatCurrency(minOrder) : 'Không giới hạn'}
+                    </td>
+                    <td className="py-3 px-3 text-[#72675f]">
+                      {c.start_date || c.end_date ? (
+                        <div className="space-y-0.5 text-[11px]">
+                          <div>
+                            <span className="text-[#a4998f]">Từ:</span>{' '}
+                            <strong className="text-[#2b251f]">{c.start_date ? formatDateVN(c.start_date) : 'Ngay lập tức'}</strong>
+                          </div>
+                          <div>
+                            <span className="text-[#a4998f]">Đến:</span>{' '}
+                            <strong className="text-[#2b251f]">{c.end_date ? formatDateVN(c.end_date) : 'Không giới hạn'}</strong>
+                          </div>
+                        </div>
+                      ) : (
+                        <span className="text-[#a4998f]">Không giới hạn</span>
+                      )}
                     </td>
                     <td className="py-3 px-3">
-                      {c.is_active ? (
-                        <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          Đang hoạt động
-                        </span>
-                      ) : (
+                      {!c.is_active ? (
                         <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#f7efe5] text-[#72675f] border border-[#eedfca]">
                           Tạm dừng
+                        </span>
+                      ) : isExpired ? (
+                        <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                          Đã hết hạn
+                        </span>
+                      ) : isUpcoming ? (
+                        <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                          Chưa bắt đầu
+                        </span>
+                      ) : (
+                        <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          Đang hoạt động
                         </span>
                       )}
                     </td>
@@ -222,10 +285,11 @@ export default function CouponsPage() {
                       </div>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               ) : (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-[#72675f]">
+                  <td colSpan={7} className="py-10 text-center text-[#72675f]">
                     Chưa có mã giảm giá nào
                   </td>
                 </tr>
@@ -303,11 +367,40 @@ export default function CouponsPage() {
                 </label>
                 <input
                   type="number"
+                  min="0"
+                  step="1"
                   placeholder="0 nếu không yêu cầu"
                   value={formData.min_order_amount}
                   onChange={(e) => setFormData({ ...formData, min_order_amount: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
                 />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#2b251f] mb-1">
+                    Ngày bắt đầu
+                  </label>
+                  <input
+                    type="date"
+                    value={formData.start_date}
+                    onChange={(e) => setFormData({ ...formData, start_date: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#2b251f] mb-1">
+                    Ngày kết thúc
+                  </label>
+                  <input
+                    type="date"
+                    min={formData.start_date || undefined}
+                    value={formData.end_date}
+                    onChange={(e) => setFormData({ ...formData, end_date: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
+                  />
+                </div>
               </div>
 
               <div>
