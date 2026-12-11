@@ -588,31 +588,28 @@ function ProductFormContent() {
                         <label className="block text-[11px] font-bold text-[#72675f]">
                           Kích thước / Công suất
                         </label>
-                        <select
+                        <CustomSelect
                           value={isCustomSize ? '__custom__' : v.kich_thuoc}
-                          onChange={(e) => {
-                            if (e.target.value === '__custom__') {
+                          onChange={(val) => {
+                            if (val === '__custom__') {
                               handleVariantFieldChange(index, 'kich_thuoc', '');
                             } else {
-                              handleVariantFieldChange(index, 'kich_thuoc', e.target.value);
+                              handleVariantFieldChange(index, 'kich_thuoc', val);
                             }
                           }}
-                          className="w-full px-3 py-2 rounded-lg bg-white border border-[#eedfca] text-[#2b251f] font-semibold text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20 cursor-pointer"
-                        >
-                          {SIZE_PRESETS.map((sizeOpt) => (
-                            <option key={sizeOpt} value={sizeOpt}>
-                              {sizeOpt}
-                            </option>
-                          ))}
-                          <option value="__custom__">+ Tự nhập kích thước khác...</option>
-                        </select>
+                          placeholder="Chọn kích thước..."
+                          options={[
+                            ...SIZE_PRESETS.map((sizeOpt) => ({ value: sizeOpt, label: sizeOpt })),
+                            { value: '__custom__', label: '+ Tự nhập kích thước khác...' },
+                          ]}
+                        />
                         {isCustomSize && (
                           <input
                             type="text"
                             value={v.kich_thuoc}
                             onChange={(e) => handleVariantFieldChange(index, 'kich_thuoc', e.target.value)}
                             placeholder="Nhập kích thước / công suất..."
-                            className="w-full px-3 py-1.5 rounded-lg bg-white border border-[#d6a963] text-[#2b251f] font-semibold text-xs focus:outline-none focus:ring-2 focus:ring-[#d6a963]/20"
+                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#d6a963] text-[#2b251f] font-semibold text-xs focus:outline-none focus:ring-2 focus:ring-[#d6a963]/20"
                           />
                         )}
                       </div>
@@ -621,31 +618,28 @@ function ProductFormContent() {
                         <label className="block text-[11px] font-bold text-[#72675f]">
                           Màu sắc / Ánh sáng
                         </label>
-                        <select
+                        <CustomSelect
                           value={isCustomColor ? '__custom__' : v.mau_sac}
-                          onChange={(e) => {
-                            if (e.target.value === '__custom__') {
+                          onChange={(val) => {
+                            if (val === '__custom__') {
                               handleVariantFieldChange(index, 'mau_sac', '');
                             } else {
-                              handleVariantFieldChange(index, 'mau_sac', e.target.value);
+                              handleVariantFieldChange(index, 'mau_sac', val);
                             }
                           }}
-                          className="w-full px-3 py-2 rounded-lg bg-white border border-[#eedfca] text-[#2b251f] text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20 cursor-pointer"
-                        >
-                          {COLOR_PRESETS.map((colorOpt) => (
-                            <option key={colorOpt} value={colorOpt}>
-                              {colorOpt}
-                            </option>
-                          ))}
-                          <option value="__custom__">+ Tự nhập màu khác...</option>
-                        </select>
+                          placeholder="Chọn màu sắc..."
+                          options={[
+                            ...COLOR_PRESETS.map((colorOpt) => ({ value: colorOpt, label: colorOpt })),
+                            { value: '__custom__', label: '+ Tự nhập màu khác...' },
+                          ]}
+                        />
                         {isCustomColor && (
                           <input
                             type="text"
                             value={v.mau_sac}
                             onChange={(e) => handleVariantFieldChange(index, 'mau_sac', e.target.value)}
                             placeholder="Nhập màu sắc / ánh sáng..."
-                            className="w-full px-3 py-1.5 rounded-lg bg-white border border-[#d6a963] text-[#2b251f] text-xs focus:outline-none focus:ring-2 focus:ring-[#d6a963]/20"
+                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#d6a963] text-[#2b251f] text-xs focus:outline-none focus:ring-2 focus:ring-[#d6a963]/20"
                           />
                         )}
                       </div>
