@@ -591,131 +591,189 @@ function ProductFormContent() {
               </div>
             )}
 
-            {/* Bảng biến thể đúng chuẩn ERD bien_the_san_pham */}
-            <div className="overflow-x-auto rounded-xl border border-[#eedfca]">
-              <table className="w-full text-left border-collapse min-w-[680px]">
-                <thead>
-                  <tr className="bg-[#fbf7f1] border-b border-[#eedfca] text-[11px] font-bold text-[#72675f] uppercase tracking-wider">
-                    <th className="py-2.5 px-2.5 w-8 text-center">#</th>
-                    <th className="py-2.5 px-2.5 w-32">Mã SKU</th>
-                    <th className="py-2.5 px-2.5">Kích thước</th>
-                    <th className="py-2.5 px-2.5">Màu sắc</th>
-                    <th className="py-2.5 px-2.5 w-36">Giá bán (VNĐ)</th>
-                    <th className="py-2.5 px-2.5 w-24">Tồn kho</th>
-                    <th className="py-2.5 px-2.5 w-24 text-center">Trạng thái</th>
-                    <th className="py-2.5 px-2 w-9 text-center"></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#f2e7d7] text-xs">
-                  {variants.map((v, index) => {
-                    const numVal = Number(v.gia);
-                    const isDup = duplicatePriceIndices.has(index);
-                    const isInvalid = !numVal || numVal <= 0;
+            {/* Gợi ý chọn nhanh cho Kích thước & Màu sắc */}
+            <datalist id="variant-size-presets">
+              <option value="12W (Ø30cm)" />
+              <option value="24W (Ø40cm)" />
+              <option value="36W (Ø50cm)" />
+              <option value="48W (Ø60cm)" />
+              <option value="60W (Ø80cm)" />
+            </datalist>
+            <datalist id="variant-color-presets">
+              <option value="Vàng ấm (3000K)" />
+              <option value="Trung tính (4000K)" />
+              <option value="Trắng sáng (6500K)" />
+              <option value="Đổi màu 3 chế độ" />
+              <option value="Vàng đồng" />
+              <option value="Đen mờ" />
+            </datalist>
 
-                    return (
-                      <tr
-                        key={index}
-                        className={
-                          isDup || isInvalid
-                            ? 'bg-rose-50/60'
-                            : v.trang_thai === 'an'
-                              ? 'bg-[#faf7f2] opacity-75'
-                              : 'bg-white hover:bg-[#fffdfa] transition-colors'
-                        }
-                      >
-                        <td className="py-2.5 px-2.5 text-center text-[11px] font-bold text-[#a4998f]">
-                          {index + 1}
-                        </td>
-                        <td className="py-2.5 px-2.5">
+            {/* Danh sách thẻ biến thể (dễ nhìn, không cần cuộn ngang, đầy đủ cột ERD) */}
+            <div className="space-y-3">
+              {variants.map((v, index) => {
+                const numVal = Number(v.gia);
+                const stockVal = Math.max(0, Number(v.so_luong_ton) || 0);
+                const isDup = duplicatePriceIndices.has(index);
+                const isInvalid = !numVal || numVal <= 0;
+
+                return (
+                  <div
+                    key={index}
+                    className={`rounded-xl border p-4 transition-all space-y-3 ${
+                      isDup || isInvalid
+                        ? 'bg-rose-50/50 border-rose-300'
+                        : v.trang_thai === 'an'
+                          ? 'bg-[#faf7f2] border-[#eedfca] opacity-80'
+                          : 'bg-[#fffdfa] border-[#eedfca] hover:border-[#d6a963]'
+                    }`}
+                  >
+                    {/* Thanh tiêu đề từng biến thể */}
+                    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#f2e7d7] flex-wrap">
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-[#f7efe5] text-[#9f7228] font-bold text-xs border border-[#e6d1b1]">
+                          Biến thể #{index + 1}
+                        </span>
+                        {numVal > 0 && !isDup ? (
+                          <span className="text-sm font-extrabold text-emerald-700">
+                            {formatCurrency(numVal)}
+                          </span>
+                        ) : (
+                          <span className="text-xs font-bold text-rose-600">
+                            {isDup ? '⚠ Trùng giá với biến thể khác' : '⚠ Chưa nhập giá'}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleVariantStatus(index)}
+                          className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
+                            v.trang_thai === 'hien'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                              : 'bg-stone-100 text-stone-500 border-stone-200 hover:bg-stone-200'
+                          }`}
+                          title="Bấm để đổi trạng thái Hiển thị / Đang ẩn"
+                        >
+                          {v.trang_thai === 'hien' ? '● Hiển thị' : '○ Đang ẩn'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveVariantRow(index)}
+                          disabled={variants.length <= 1}
+                          title={variants.length <= 1 ? 'Cần giữ lại ít nhất 1 biến thể' : 'Xóa biến thể này'}
+                          className="px-2.5 py-1 rounded-lg text-xs font-semibold text-[#a4998f] hover:text-rose-600 hover:bg-rose-50 disabled:opacity-30 transition-colors cursor-pointer"
+                        >
+                          Xóa ✕
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Hàng 1: Kích thước, Màu sắc, Mã SKU */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#72675f] mb-1">
+                          Kích thước / Công suất
+                        </label>
+                        <input
+                          type="text"
+                          list="variant-size-presets"
+                          value={v.kich_thuoc}
+                          onChange={(e) => handleVariantFieldChange(index, 'kich_thuoc', e.target.value)}
+                          placeholder="VD: 24W (Ø40cm)"
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-[#eedfca] text-[#2b251f] font-semibold text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#72675f] mb-1">
+                          Màu sắc / Ánh sáng
+                        </label>
+                        <input
+                          type="text"
+                          list="variant-color-presets"
+                          value={v.mau_sac}
+                          onChange={(e) => handleVariantFieldChange(index, 'mau_sac', e.target.value)}
+                          placeholder="VD: Vàng ấm (3000K)"
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-[#eedfca] text-[#2b251f] text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#72675f] mb-1">
+                          Mã SKU
+                        </label>
+                        <input
+                          type="text"
+                          value={v.ma_sku}
+                          onChange={(e) => handleVariantFieldChange(index, 'ma_sku', e.target.value)}
+                          placeholder="VD: LH-24W-VA"
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-[#eedfca] text-[#2b251f] font-mono text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Hàng 2: Giá bán & Tồn kho */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#72675f] mb-1">
+                          Giá bán riêng (VNĐ) <span className="text-red-500">*</span>
+                        </label>
+                        <div className="relative">
                           <input
-                            type="text"
-                            value={v.ma_sku}
-                            onChange={(e) => handleVariantFieldChange(index, 'ma_sku', e.target.value)}
-                            placeholder="VD: LH-24W-VA"
-                            className="w-full px-2.5 py-1.5 rounded-lg bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] font-mono text-xs focus:outline-none focus:border-[#d6a963]"
+                            type="number"
+                            min="1000"
+                            step="10000"
+                            value={v.gia}
+                            onChange={(e) => handleVariantFieldChange(index, 'gia', e.target.value)}
+                            placeholder="Nhập giá biến thể..."
+                            className={`w-full px-3 py-2 pr-8 rounded-lg text-sm font-bold focus:outline-none focus:ring-2 ${
+                              isDup || isInvalid
+                                ? 'bg-white border border-rose-400 text-rose-700 focus:border-rose-500 focus:ring-rose-200'
+                                : 'bg-white border border-[#eedfca] text-[#2b251f] focus:border-[#d6a963] focus:ring-[#d6a963]/20'
+                            }`}
                           />
-                        </td>
-                        <td className="py-2.5 px-2.5">
-                          <input
-                            type="text"
-                            value={v.kich_thuoc}
-                            onChange={(e) => handleVariantFieldChange(index, 'kich_thuoc', e.target.value)}
-                            placeholder="VD: 24W (Ø40cm)"
-                            className="w-full px-2.5 py-1.5 rounded-lg bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] font-semibold text-xs focus:outline-none focus:border-[#d6a963]"
-                          />
-                        </td>
-                        <td className="py-2.5 px-2.5">
-                          <input
-                            type="text"
-                            value={v.mau_sac}
-                            onChange={(e) => handleVariantFieldChange(index, 'mau_sac', e.target.value)}
-                            placeholder="VD: Vàng ấm (3000K)"
-                            className="w-full px-2.5 py-1.5 rounded-lg bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] text-xs focus:outline-none focus:border-[#d6a963]"
-                          />
-                        </td>
-                        <td className="py-2.5 px-2.5">
-                          <div className="relative">
-                            <input
-                              type="number"
-                              min="1000"
-                              step="10000"
-                              value={v.gia}
-                              onChange={(e) => handleVariantFieldChange(index, 'gia', e.target.value)}
-                              placeholder="Giá..."
-                              className={`w-full px-2.5 py-1.5 pr-6 rounded-lg text-xs font-bold focus:outline-none focus:ring-2 ${
-                                isDup || isInvalid
-                                  ? 'bg-white border border-rose-400 text-rose-700 focus:border-rose-500 focus:ring-rose-200'
-                                  : 'bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] focus:border-[#d6a963] focus:ring-[#d6a963]/20'
-                              }`}
-                            />
-                            <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-[#a4998f]">
-                              ₫
-                            </span>
-                          </div>
-                          {isDup && (
-                            <span className="block text-[10px] font-bold text-rose-600 mt-0.5">Trùng giá!</span>
-                          )}
-                        </td>
-                        <td className="py-2.5 px-2.5">
+                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#a4998f]">
+                            ₫
+                          </span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#72675f] mb-1">
+                          Số lượng tồn kho
+                        </label>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleVariantFieldChange(index, 'so_luong_ton', String(Math.max(0, stockVal - 1)))}
+                            className="w-9 h-9 rounded-lg bg-white border border-[#eedfca] hover:bg-[#f7efe5] text-[#2b251f] font-bold text-sm cursor-pointer"
+                            title="Giảm 1"
+                          >
+                            −
+                          </button>
                           <input
                             type="number"
                             min="0"
                             value={v.so_luong_ton}
                             onChange={(e) => handleVariantFieldChange(index, 'so_luong_ton', e.target.value)}
                             placeholder="10"
-                            className="w-full px-2.5 py-1.5 rounded-lg bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] font-semibold text-xs text-center focus:outline-none focus:border-[#d6a963]"
+                            className="w-full px-3 py-2 rounded-lg bg-white border border-[#eedfca] text-[#2b251f] font-bold text-sm text-center focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
                           />
-                        </td>
-                        <td className="py-2.5 px-2.5 text-center">
                           <button
                             type="button"
-                            onClick={() => handleToggleVariantStatus(index)}
-                            className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
-                              v.trang_thai === 'hien'
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                                : 'bg-stone-100 text-stone-500 border-stone-200 hover:bg-stone-200'
-                            }`}
-                            title="Bấm để đổi trạng thái Hiện / Ẩn"
+                            onClick={() => handleVariantFieldChange(index, 'so_luong_ton', String(stockVal + 1))}
+                            className="w-9 h-9 rounded-lg bg-white border border-[#eedfca] hover:bg-[#f7efe5] text-[#2b251f] font-bold text-sm cursor-pointer"
+                            title="Tăng 1"
                           >
-                            {v.trang_thai === 'hien' ? 'Hiển thị' : 'Đang ẩn'}
+                            +
                           </button>
-                        </td>
-                        <td className="py-2.5 px-2 text-center">
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveVariantRow(index)}
-                            disabled={variants.length <= 1}
-                            title={variants.length <= 1 ? 'Cần giữ lại ít nhất 1 biến thể' : 'Xóa biến thể này'}
-                            className="w-7 h-7 rounded-lg text-[#a4998f] hover:text-rose-600 hover:bg-rose-50 disabled:opacity-30 transition-colors cursor-pointer"
-                          >
-                            ✕
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
             <div className="flex items-center justify-between gap-2 flex-wrap">
