@@ -1100,7 +1100,10 @@
 
         const res = await window.LunihomeAPI.auth.login(email, password);
         if (res.success) {
-          const redirect = new URLSearchParams(window.location.search).get('redirect') || 'index.html';
+          const isAdmin = res.user && res.user.role === 'admin';
+          const redirect = isAdmin
+            ? 'index.html'
+            : (new URLSearchParams(window.location.search).get('redirect') || 'index.html');
           window.location.href = redirect;
         } else {
           alert(res.message || 'Đăng nhập thất bại.');

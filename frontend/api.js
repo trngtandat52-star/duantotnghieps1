@@ -1313,7 +1313,8 @@ document.addEventListener('DOMContentLoaded', function () {
           const res = await LunihomeAPI.auth.login(emailInput.value, passInput.value);
           if (res.success) {
             alert('Đăng nhập thành công! Chào mừng ' + (res.user.name || 'bạn'));
-            const redirectParam = new URLSearchParams(window.location.search).get('redirect');
+            const isAdmin = res.user && res.user.role === 'admin';
+            const redirectParam = isAdmin ? null : new URLSearchParams(window.location.search).get('redirect');
             let targetUrl = 'index.html';
             if (redirectParam) {
               try {
