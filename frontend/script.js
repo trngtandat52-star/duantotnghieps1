@@ -1,7 +1,6 @@
 (function () {
   window.LuniHomeScriptAuthForms = true;
-  const rawPageName = window.location.pathname.split('/').filter(Boolean).pop() || 'index.html';
-  const pageName = rawPageName.endsWith('.html') ? rawPageName : `${rawPageName}.html`;
+  const pageName = window.location.pathname.split('/').pop() || 'index.html';
   const isLocalHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
   const apiBaseUrl = isLocalHost
     ? 'http://localhost:5000/api'
@@ -15,26 +14,9 @@
 
   const waitForMySQL = async function () {
     try {
-      let connected = false;
-      try {
-        const response = await fetch(`${apiBaseUrl}/health`, { cache: 'no-store' });
-        if (response.ok) {
-          const health = await response.json();
-          if (health && health.success && health.database === 'connected') {
-            connected = true;
-          }
-        }
-      } catch (e) {}
-
-      if (!connected) {
-        const fallbackRes = await fetch(`${apiBaseUrl}/products?limit=1`, { cache: 'no-store' });
-        const fallbackData = await fallbackRes.json();
-        if (fallbackRes.ok && fallbackData && fallbackData.success) {
-          connected = true;
-        }
-      }
-
-      if (!connected) {
+      const response = await fetch(`${apiBaseUrl}/health`, { cache: 'no-store' });
+      const health = await response.json();
+      if (!response.ok || !health.success || health.database !== 'connected') {
         throw new Error('MySQL chưa sẵn sàng');
       }
 
@@ -100,13 +82,8 @@
 
     const accountMenu = document.querySelector('.account-menu');
     if (accountMenu) {
-      const adminUrl = isLocalHost ? 'http://localhost:3001' : 'https://lunihome-admin.vercel.app';
-      const adminMenuItem = user && user.role === 'admin'
-        ? `<a href="${adminUrl}" class="admin-panel-link" target="_blank" rel="noopener noreferrer" style="color:#b58636;font-weight:700;"><i class="fa-solid fa-gauge-high"></i>Trang Quản trị (Admin)</a>`
-        : '';
       accountMenu.innerHTML = user
-        ? `${adminMenuItem}
-           <a href="cap-nhat-tai-khoan.html"><i class="fa-solid fa-user-pen"></i>Cập nhật tài khoản</a>
+        ? `<a href="cap-nhat-tai-khoan.html"><i class="fa-solid fa-user-pen"></i>Cập nhật tài khoản</a>
            <a href="doi-pass.html"><i class="fa-solid fa-key"></i>Đổi mật khẩu</a>
            <a href="lich-su-don-hang.html"><i class="fa-solid fa-receipt"></i>Lịch sử đơn hàng</a>
            <a href="yeu-thich.html"><i class="fa-regular fa-heart"></i>Sản phẩm yêu thích</a>
@@ -381,87 +358,6 @@
     });
   };
 
-  const applyActiveVariantSelection = function () {
-    const productPrice = document.getElementById('productPrice');
-    if (!productPrice) return;
-
-    const activeSizeBtn = document.querySelector('#sizeVariantOptions .variant-btn.active');
-    const activeColorBtn = document.querySelector('#colorVariantOptions .variant-btn.active');
-    const activeSize = activeSizeBtn ? (activeSizeBtn.dataset.value || activeSizeBtn.textContent.trim()) : '';
-    const activeColor = activeColorBtn ? (activeColorBtn.dataset.value || activeColorBtn.textContent.trim()) : '';
-
-    const variants = Array.isArray(window.currentProductVariants) ? window.currentProductVariants : [];
-    let matchedVariant = null;
-    if (variants.length > 0) {
-      matchedVariant =
-        variants.find(function (v) {
-          return String(v.kich_thuoc || '').trim() === activeSize && String(v.mau_sac || '').trim() === activeColor;
-        }) ||
-        variants.find(function (v) {
-          return activeSize && String(v.kich_thuoc || '').trim() === activeSize;
-        }) ||
-        variants.find(function (v) {
-          return activeColor && String(v.mau_sac || '').trim() === activeColor;
-        }) ||
-        variants[0];
-    }
-
-    if (matchedVariant) {
-      const variantPrice = Number(matchedVariant.gia || 0);
-      if (variantPrice > 0) {
-        productPrice.textContent = formatCurrency(variantPrice);
-      }
-      const variantStock = Math.max(0, Number(matchedVariant.so_luong_ton ?? 0));
-      const skuText = matchedVariant.ma_sku ? ` • SKU: <strong>${escapeHtml(matchedVariant.ma_sku)}</strong>` : '';
-      const stockNode = document.getElementById('productStock');
-      if (stockNode) {
-        stockNode.innerHTML = variantStock > 0
-          ? `<span class="rating"><i class="fa-solid fa-boxes-stacked"></i> Còn ${variantStock} sản phẩm${skuText}</span>`
-          : `<span style="color:#e11d48;font-weight:700;"><i class="fa-solid fa-circle-xmark"></i> Biến thể này tạm hết hàng${skuText}</span>`;
-      }
-      const qtyInput = document.querySelector('.qty-input');
-      if (qtyInput) {
-        qtyInput.max = String(Math.max(1, variantStock));
-        qtyInput.dataset.max = String(Math.max(1, variantStock));
-        qtyInput.dataset.stock = String(variantStock);
-        if (Number(qtyInput.value) > variantStock && variantStock > 0) {
-          qtyInput.value = String(variantStock);
-        }
-      }
-      document.querySelectorAll('.product-detail .add-to-cart-btn, .product-detail .buy-now-btn').forEach(function (actionBtn) {
-        actionBtn.dataset.stock = String(variantStock);
-        actionBtn.disabled = variantStock <= 0;
-      });
-      return;
-    }
-
-    const variantPrices = window.currentVariantPrices && typeof window.currentVariantPrices === 'object'
-      ? window.currentVariantPrices
-      : {};
-    if (activeSize && Number(variantPrices[activeSize]) > 0) {
-      productPrice.textContent = formatCurrency(Number(variantPrices[activeSize]));
-      return;
-    }
-
-    let basePrice = Number(productPrice.dataset.basePrice || 0);
-    if (!basePrice) {
-      const cleanPrice = Number(String(productPrice.textContent || '').replace(/[^\d]/g, '')) || 0;
-      basePrice = cleanPrice;
-      productPrice.dataset.basePrice = String(basePrice);
-    }
-
-    const sizeButtons = Array.from(document.querySelectorAll('#sizeVariantOptions .variant-btn'));
-    const activeSizeIndex = sizeButtons.findIndex(function (item) {
-      return item.classList.contains('active');
-    });
-    let multiplier = 1;
-    if (activeSizeIndex === 1) multiplier = 1.15;
-    else if (activeSizeIndex === 2) multiplier = 1.35;
-
-    const newPrice = Math.round((basePrice * multiplier) / 10000) * 10000;
-    productPrice.textContent = formatCurrency(newPrice);
-  };
-
   const bindVariantButtons = function () {
     document.addEventListener('click', function (e) {
       const btn = e.target.closest('.variant-btn');
@@ -472,7 +368,27 @@
         item.classList.remove('active');
       });
       btn.classList.add('active');
-      applyActiveVariantSelection();
+
+      const productPrice = document.getElementById('productPrice');
+      if (productPrice) {
+        let basePrice = Number(productPrice.dataset.basePrice || 0);
+        if (!basePrice) {
+          const cleanPrice = Number(String(productPrice.textContent || '').replace(/[^\d]/g, '')) || 0;
+          basePrice = cleanPrice;
+          productPrice.dataset.basePrice = String(basePrice);
+        }
+
+        const sizeButtons = Array.from(document.querySelectorAll('#sizeVariantOptions .variant-btn'));
+        const activeSizeIndex = sizeButtons.findIndex(function (item) {
+          return item.classList.contains('active');
+        });
+        let multiplier = 1;
+        if (activeSizeIndex === 1) multiplier = 1.15;
+        else if (activeSizeIndex === 2) multiplier = 1.35;
+
+        const newPrice = Math.round((basePrice * multiplier) / 10000) * 10000;
+        productPrice.textContent = formatCurrency(newPrice);
+      }
     });
   };
 
@@ -907,22 +823,8 @@
       if (!images.length && product.thumbnail) images.push(product.thumbnail);
       if (!images.length) images.push(fallbackImage);
       const specs = product.specifications && typeof product.specifications === 'object' ? product.specifications : {};
-      const activeVariants = Array.isArray(product.variants)
-        ? product.variants.filter((v) => v && v.trang_thai !== 'an')
-        : [];
-      window.currentProductVariants = activeVariants;
-      window.currentVariantPrices = specs._variant_prices && typeof specs._variant_prices === 'object'
-        ? specs._variant_prices
-        : {};
-
-      const erdSizes = Array.from(new Set(activeVariants.map((v) => String(v.kich_thuoc || '').trim()).filter(Boolean)));
-      const erdColors = Array.from(new Set(activeVariants.map((v) => String(v.mau_sac || '').trim()).filter(Boolean)));
-      const sizeOptions = erdSizes.length
-        ? erdSizes
-        : (Array.isArray(product.variants_size) && product.variants_size.length ? product.variants_size : ['12W', '24W', '36W']);
-      const colorOptions = erdColors.length
-        ? erdColors
-        : (Array.isArray(product.variants_color) && product.variants_color.length ? product.variants_color : ['Ánh sáng Vàng 3000K', 'Trung tính 4000K', 'Trắng sáng 6500K']);
+      const sizeOptions = Array.isArray(product.variants_size) ? product.variants_size : ['12W', '24W', '36W'];
+      const colorOptions = Array.isArray(product.variants_color) ? product.variants_color : ['Ánh sáng Vàng 3000K', 'Trung tính 4000K', 'Trắng sáng 6500K'];
       const price = Number(product.price || 0);
 
       document.title = `${product.name} | Lunihome`;
@@ -1003,11 +905,9 @@
         qtyInput.value = '1';
       }
 
-      applyActiveVariantSelection();
-
       const specTable = document.querySelector('.spec-table');
       if (specTable) {
-        const entries = Object.entries(specs).filter(([key]) => !String(key).startsWith('_'));
+        const entries = Object.entries(specs);
         const rows = entries.length
           ? entries.map(([key, value]) => `<tr><th>${escapeHtml(key)}</th><td>${escapeHtml(value)}</td></tr>`).join('')
           : `<tr><th>Mô tả</th><td>${escapeHtml(product.short_description || product.description || 'Sản phẩm đang được cập nhật chi tiết.')}</td></tr>`;
@@ -1100,10 +1000,7 @@
 
         const res = await window.LunihomeAPI.auth.login(email, password);
         if (res.success) {
-          const isAdmin = res.user && res.user.role === 'admin';
-          const redirect = isAdmin
-            ? 'index.html'
-            : (new URLSearchParams(window.location.search).get('redirect') || 'index.html');
+          const redirect = new URLSearchParams(window.location.search).get('redirect') || 'index.html';
           window.location.href = redirect;
         } else {
           alert(res.message || 'Đăng nhập thất bại.');
