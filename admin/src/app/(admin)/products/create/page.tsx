@@ -68,6 +68,26 @@ function ProductFormContent() {
     trang_thai: 'hien' | 'an';
   };
 
+  const SIZE_PRESETS = [
+    '12W (Ø30cm)',
+    '24W (Ø40cm)',
+    '36W (Ø50cm)',
+    '48W (Ø60cm)',
+    '60W (Ø80cm)',
+    '9W (Chống cận)',
+    '5W (Đèn ngủ)',
+  ];
+
+  const COLOR_PRESETS = [
+    'Vàng ấm (3000K)',
+    'Trung tính (4000K)',
+    'Trắng sáng (6500K)',
+    'Đổi màu 3 chế độ',
+    'Vàng đồng',
+    'Đen mờ',
+    'Trắng tinh tế',
+  ];
+
   const [variants, setVariants] = useState<VariantDraft[]>([
     { ma_sku: 'LH-24W-VA', kich_thuoc: '24W (Ø40cm)', mau_sac: 'Vàng ấm (3000K)', gia: '500000', so_luong_ton: '10', trang_thai: 'hien' },
   ]);
@@ -499,23 +519,6 @@ function ProductFormContent() {
               </div>
             )}
 
-            {/* Gợi ý chọn nhanh cho Kích thước & Màu sắc */}
-            <datalist id="variant-size-presets">
-              <option value="12W (Ø30cm)" />
-              <option value="24W (Ø40cm)" />
-              <option value="36W (Ø50cm)" />
-              <option value="48W (Ø60cm)" />
-              <option value="60W (Ø80cm)" />
-            </datalist>
-            <datalist id="variant-color-presets">
-              <option value="Vàng ấm (3000K)" />
-              <option value="Trung tính (4000K)" />
-              <option value="Trắng sáng (6500K)" />
-              <option value="Đổi màu 3 chế độ" />
-              <option value="Vàng đồng" />
-              <option value="Đen mờ" />
-            </datalist>
-
             {/* Danh sách thẻ biến thể (dễ nhìn, không cần cuộn ngang, đầy đủ cột ERD) */}
             <div className="space-y-3">
               {variants.map((v, index) => {
@@ -523,6 +526,8 @@ function ProductFormContent() {
                 const stockVal = Math.max(0, Number(v.so_luong_ton) || 0);
                 const isDup = duplicatePriceIndices.has(index);
                 const isInvalid = !numVal || numVal <= 0;
+                const isCustomSize = !SIZE_PRESETS.includes(v.kich_thuoc);
+                const isCustomColor = !COLOR_PRESETS.includes(v.mau_sac);
 
                 return (
                   <div
@@ -579,32 +584,70 @@ function ProductFormContent() {
 
                     {/* Hàng 1: Kích thước, Màu sắc, Mã SKU */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-bold text-[#72675f] mb-1">
+                      <div className="space-y-1.5">
+                        <label className="block text-[11px] font-bold text-[#72675f]">
                           Kích thước / Công suất
                         </label>
-                        <input
-                          type="text"
-                          list="variant-size-presets"
-                          value={v.kich_thuoc}
-                          onChange={(e) => handleVariantFieldChange(index, 'kich_thuoc', e.target.value)}
-                          placeholder="VD: 24W (Ø40cm)"
-                          className="w-full px-3 py-2 rounded-lg bg-white border border-[#eedfca] text-[#2b251f] font-semibold text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
-                        />
+                        <select
+                          value={isCustomSize ? '__custom__' : v.kich_thuoc}
+                          onChange={(e) => {
+                            if (e.target.value === '__custom__') {
+                              handleVariantFieldChange(index, 'kich_thuoc', '');
+                            } else {
+                              handleVariantFieldChange(index, 'kich_thuoc', e.target.value);
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-[#eedfca] text-[#2b251f] font-semibold text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20 cursor-pointer"
+                        >
+                          {SIZE_PRESETS.map((sizeOpt) => (
+                            <option key={sizeOpt} value={sizeOpt}>
+                              {sizeOpt}
+                            </option>
+                          ))}
+                          <option value="__custom__">+ Tự nhập kích thước khác...</option>
+                        </select>
+                        {isCustomSize && (
+                          <input
+                            type="text"
+                            value={v.kich_thuoc}
+                            onChange={(e) => handleVariantFieldChange(index, 'kich_thuoc', e.target.value)}
+                            placeholder="Nhập kích thước / công suất..."
+                            className="w-full px-3 py-1.5 rounded-lg bg-white border border-[#d6a963] text-[#2b251f] font-semibold text-xs focus:outline-none focus:ring-2 focus:ring-[#d6a963]/20"
+                          />
+                        )}
                       </div>
 
-                      <div>
-                        <label className="block text-[11px] font-bold text-[#72675f] mb-1">
+                      <div className="space-y-1.5">
+                        <label className="block text-[11px] font-bold text-[#72675f]">
                           Màu sắc / Ánh sáng
                         </label>
-                        <input
-                          type="text"
-                          list="variant-color-presets"
-                          value={v.mau_sac}
-                          onChange={(e) => handleVariantFieldChange(index, 'mau_sac', e.target.value)}
-                          placeholder="VD: Vàng ấm (3000K)"
-                          className="w-full px-3 py-2 rounded-lg bg-white border border-[#eedfca] text-[#2b251f] text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
-                        />
+                        <select
+                          value={isCustomColor ? '__custom__' : v.mau_sac}
+                          onChange={(e) => {
+                            if (e.target.value === '__custom__') {
+                              handleVariantFieldChange(index, 'mau_sac', '');
+                            } else {
+                              handleVariantFieldChange(index, 'mau_sac', e.target.value);
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-[#eedfca] text-[#2b251f] text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20 cursor-pointer"
+                        >
+                          {COLOR_PRESETS.map((colorOpt) => (
+                            <option key={colorOpt} value={colorOpt}>
+                              {colorOpt}
+                            </option>
+                          ))}
+                          <option value="__custom__">+ Tự nhập màu khác...</option>
+                        </select>
+                        {isCustomColor && (
+                          <input
+                            type="text"
+                            value={v.mau_sac}
+                            onChange={(e) => handleVariantFieldChange(index, 'mau_sac', e.target.value)}
+                            placeholder="Nhập màu sắc / ánh sáng..."
+                            className="w-full px-3 py-1.5 rounded-lg bg-white border border-[#d6a963] text-[#2b251f] text-xs focus:outline-none focus:ring-2 focus:ring-[#d6a963]/20"
+                          />
+                        )}
                       </div>
 
                       <div>
