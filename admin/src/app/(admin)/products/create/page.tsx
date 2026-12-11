@@ -502,7 +502,7 @@ function ProductFormContent() {
                   type="number"
                   required
                   min="0"
-                  step="1000"
+                  step="1"
                   value={formData.price}
                   onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                   placeholder="1290000"
@@ -521,7 +521,7 @@ function ProductFormContent() {
                 <input
                   type="number"
                   min="0"
-                  step="1000"
+                  step="1"
                   value={formData.original_price}
                   onChange={(e) => setFormData({ ...formData, original_price: e.target.value })}
                   placeholder="1590000"
@@ -722,8 +722,8 @@ function ProductFormContent() {
                         <div className="relative">
                           <input
                             type="number"
-                            min="1000"
-                            step="10000"
+                            min="1"
+                            step="1"
                             value={v.gia}
                             onChange={(e) => handleVariantFieldChange(index, 'gia', e.target.value)}
                             placeholder="Nhập giá biến thể..."
