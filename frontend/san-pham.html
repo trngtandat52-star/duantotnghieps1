@@ -44,11 +44,13 @@
     </div>
 
     <div class="container section">
-      <div class="layout-grid">
+      <div class="layout-grid catalog-layout">
         <div>
           <div class="product-toolbar">
             <div><strong>120 sản phẩm</strong></div>
-            <div class="sort-box"><select aria-label="Sắp xếp"><option>Đề xuất</option><option>Giá tăng dần</option><option>Giá giảm dần</option><option>Mới nhất</option></select></div>
+            <label class="sort-box">Sắp xếp
+              <select aria-label="Sắp xếp sản phẩm"><option value="Mới nhất" selected>Mới nhất</option><option value="Giá tăng dần">Giá tăng dần</option><option value="Giá giảm dần">Giá giảm dần</option><option value="Phổ biến">Phổ biến</option></select>
+            </label>
           </div>
           <div class="product-grid">
             <article class="product-card"><a class="product-image" href="chi-tiet-san-pham.html?slug=den-tran-hien-dai-lumihome-aurora"><span class="badge">Mới</span><button class="favorite" type="button"><i class="fa-regular fa-heart"></i></button><img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80" alt="Đèn trần hiện đại"></a><div class="product-info"><span class="product-brand">LumiHome</span><a class="product-name" href="chi-tiet-san-pham.html?slug=den-tran-hien-dai-lumihome-aurora">Đèn trần hiện đại LumiHome Aurora</a><div class="product-meta"><span class="rating">★★★★★</span><span>48 đánh giá</span></div><div class="product-bottom"><span class="price">1.290.000đ</span><button class="cart-btn add-to-cart-btn" data-name="Đèn trần hiện đại LumiHome Aurora" type="button"><i class="fa-solid fa-cart-plus"></i></button></div></div></article>
@@ -68,7 +70,7 @@
             <article class="product-card"><a class="product-image" href="chi-tiet-san-pham.html?slug=den-ban-panasonic-study-pro"><button class="favorite" type="button"><i class="fa-regular fa-heart"></i></button><img src="https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=900&q=80" alt="Đèn bàn Panasonic"></a><div class="product-info"><span class="product-brand">Panasonic</span><a class="product-name" href="chi-tiet-san-pham.html?slug=den-ban-panasonic-study-pro">Đèn bàn Panasonic Study Pro</a><div class="product-meta"><span class="rating">★★★★★</span><span>33 đánh giá</span></div><div class="product-bottom"><span class="price">459.000đ</span><button class="cart-btn add-to-cart-btn" data-name="Đèn bàn Panasonic Study Pro" type="button"><i class="fa-solid fa-cart-plus"></i></button></div></div></article>
           </div>
 
-          <div class="paging"><a href="#">1</a><a class="active" href="#">2</a><a href="#">3</a><a href="#">4</a></div>
+          <div class="paging" aria-label="Phân trang sản phẩm"></div>
         </div>
 
         <aside class="filter-panel">

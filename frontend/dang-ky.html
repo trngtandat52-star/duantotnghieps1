@@ -30,18 +30,18 @@
         </aside>
         <div class="auth-card">
           <h1>Đăng ký</h1>
-          <p class="subtext">Sau khi đăng ký, hãy xác thực qua liên kết gửi đến email trước khi đăng nhập.</p>
-          <form>
+          <p class="subtext">Sau khi đăng ký, nhập mã 6 chữ số gửi đến email để kích hoạt tài khoản trước khi đăng nhập.</p>
+          <form class="register-form">
             <div class="form-row">
-              <div class="form-control"><label>Email</label><input class="input-field" type="email" placeholder="email@example.com"></div>
-              <div class="form-control"><label>Họ tên</label><input class="input-field" type="text" placeholder="Nguyễn Văn A"></div>
+              <div class="form-control"><label for="registerEmail">Email</label><input id="registerEmail" class="input-field" name="email" type="email" autocomplete="email" required placeholder="email@example.com"></div>
+              <div class="form-control"><label for="registerName">Họ tên</label><input id="registerName" class="input-field" name="name" type="text" autocomplete="name" required placeholder="Nguyễn Văn A"></div>
             </div>
             <div class="form-row">
-              <div class="form-control"><label>Mật khẩu</label><input class="input-field" type="password" placeholder="Nhập mật khẩu"></div>
-              <div class="form-control"><label>Nhập lại mật khẩu</label><input class="input-field" type="password" placeholder="Nhập lại mật khẩu"></div>
+              <div class="form-control"><label for="registerPassword">Mật khẩu</label><input id="registerPassword" class="input-field" name="password" type="password" autocomplete="new-password" minlength="6" required placeholder="Nhập mật khẩu"></div>
+              <div class="form-control"><label for="registerConfirmPassword">Nhập lại mật khẩu</label><input id="registerConfirmPassword" class="input-field" name="confirmPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="Nhập lại mật khẩu"></div>
             </div>
-            <div class="form-control"><label>Địa chỉ</label><input class="input-field" type="text" placeholder="123 đường ..."></div>
-            <div class="form-control"><label>Số điện thoại</label><input class="input-field" type="tel" placeholder="0901 234 567"></div>
+            <div class="form-control"><label for="registerAddress">Địa chỉ</label><input id="registerAddress" class="input-field" name="address" type="text" autocomplete="street-address" placeholder="123 đường ..."></div>
+            <div class="form-control"><label for="registerPhone">Số điện thoại</label><input id="registerPhone" class="input-field" name="phone" type="tel" autocomplete="tel" placeholder="0901 234 567"></div>
             <button class="btn btn-primary" type="submit" style="width:100%">Tạo tài khoản</button>
           </form>
         </div>

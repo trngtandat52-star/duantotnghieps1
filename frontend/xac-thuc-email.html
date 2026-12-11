@@ -11,19 +11,26 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header class="header"><div class="container header-main"><a class="logo" href="index.html"><img src="logo.png" alt="Lunihome" class="logo-img"></a><div class="header-actions"><a class="action-link" href="gio-hang.html" title="Giỏ hàng"><i class="fa-solid fa-cart-shopping"></i></a><button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Mở menu"><i class="fa-solid fa-bars"></i></button></div></div></header>
+  <nav class="nav" id="mainNav"></nav>
   <main>
     <div class="container" style="max-width:640px;padding-top:56px;padding-bottom:56px">
       <section class="auth-card">
         <a class="logo" href="index.html"><img src="logo.png" alt="LuniHome" class="logo-img"></a>
         <h1 style="margin-top:20px">Xác thực email</h1>
-        <p id="emailVerificationMessage" class="subtext" role="status" aria-live="polite">Đang kiểm tra liên kết xác thực...</p>
-        <form id="resendVerificationForm" hidden>
+        <p id="emailVerificationMessage" class="subtext" role="status" aria-live="polite">Nhập mã 6 chữ số đã gửi đến email để kích hoạt tài khoản.</p>
+        <form id="verificationCodeForm">
           <div class="form-control">
             <label for="verificationEmail">Email đăng ký</label>
             <input id="verificationEmail" class="input-field" type="email" autocomplete="email" required placeholder="email@example.com">
           </div>
-          <button class="btn btn-primary" type="submit">Gửi lại liên kết xác thực</button>
+          <div class="form-control">
+            <label for="verificationCode">Mã xác thực</label>
+            <input id="verificationCode" class="input-field" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="Nhập mã 6 chữ số">
+          </div>
+          <button class="btn btn-primary" type="submit">Kích hoạt tài khoản</button>
         </form>
+        <button id="resendVerificationButton" class="btn btn-primary" type="button" style="margin-top:12px">Gửi lại mã xác thực</button>
         <p id="verificationLoginLink" hidden><a class="inline-link" href="dang-nhap.html">Đăng nhập</a></p>
         <p style="margin-top:18px"><a class="inline-link" href="index.html">Quay về trang chủ</a></p>
       </section>

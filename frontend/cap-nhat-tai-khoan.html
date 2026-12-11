@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cập nhật tài khoản | Lunihome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="topbar"><div class="container topbar-inner"><div class="topbar-left"><span><i class="fa-solid fa-truck-fast"></i> Giao hàng toàn quốc</span><span><i class="fa-solid fa-shield-heart"></i> Sản phẩm chính hãng</span></div><div class="topbar-right"><span><i class="fa-solid fa-phone"></i> 0901 234 567</span><span>Hỗ trợ 08:00 - 21:00</span></div></div></div>
+  <header class="header"><div class="container header-main"><a class="logo" href="index.html"><img src="logo.png" alt="Lunihome" class="logo-img"></a><div class="search-box"><form id="searchForm" action="tim-kiem.html" method="get"><input type="search" name="q" id="searchInput" placeholder="Tìm kiếm sản phẩm..." aria-label="Tìm kiếm"><button type="submit"><i class="fa-solid fa-magnifying-glass"></i></button></form></div><div class="header-actions"><a class="action-link" href="gio-hang.html" title="Giỏ hàng"><i class="fa-solid fa-cart-shopping"></i><span class="cart-count" id="cartCount">0</span></a><div class="account-wrap" id="accountWrap"><button class="action-link" id="accountBtn" type="button" aria-expanded="false" title="Tài khoản"><i class="fa-regular fa-user"></i></button><div class="account-menu"></div></div><div class="hello"><small>Xin chào</small><strong>Khách hàng</strong></div><button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Mở menu"><i class="fa-solid fa-bars"></i></button></div></div></header>
+  <nav class="nav" id="mainNav"></nav>
+  <main>
+    <div class="page-banner"><div class="container"><div><div class="breadcrumbs"><a href="index.html">Trang chủ</a> / <span>Cập nhật tài khoản</span></div><h1>Cập nhật tài khoản</h1></div></div></div>
+    <div class="container section">
+      <div class="auth-card" style="max-width:720px;margin:0 auto">
+        <h2>Thông tin cá nhân</h2>
+        <p class="subtext">Cập nhật thông tin liên hệ và địa chỉ nhận hàng của bạn.</p>
+        <form>
+          <div class="form-control"><label for="profileEmail">Email</label><input id="profileEmail" class="input-field" name="email" type="email" readonly></div>
+          <div class="form-control"><label for="profileName">Họ tên</label><input id="profileName" class="input-field" name="name" type="text" autocomplete="name" required></div>
+          <div class="form-control"><label for="profilePhone">Số điện thoại</label><input id="profilePhone" class="input-field" name="phone" type="tel" autocomplete="tel"></div>
+          <div class="form-control"><label for="profileAddress">Địa chỉ</label><input id="profileAddress" class="input-field" name="address" type="text" autocomplete="street-address"></div>
+          <button class="btn btn-primary" type="submit">Lưu thay đổi</button>
+        </form>
+      </div>
+    </div>
+  </main>
+  <footer><div class="container footer-inner"><div><div class="footer-logo"><a href="index.html"><img src="logo.png" alt="Lunihome" class="footer-logo-img"></a></div><p class="footer-desc">Decorative Lighting • Thắp sáng không gian sống</p><div class="footer-contact"><div><i class="fa-solid fa-location-dot"></i> 123 Nguyễn Văn Linh, Quận 7, TP. Hồ Chí Minh</div><div><i class="fa-solid fa-envelope"></i> hello@lunihome.vn</div><div><i class="fa-solid fa-phone"></i> 0901 234 567</div></div></div></div><div class="copyright">© 2026 Lunihome. All rights reserved.</div></footer>
+  <script src="api.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

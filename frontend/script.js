@@ -1,7 +1,35 @@
 (function () {
   window.LuniHomeScriptAuthForms = true;
-  const rawPageName = window.location.pathname.split('/').filter(Boolean).pop() || 'index.html';
-  const pageName = rawPageName.endsWith('.html') ? rawPageName : `${rawPageName}.html`;
+  const pageName = window.location.pathname.split('/').pop() || 'index.html';
+  const isLocalHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+  const apiBaseUrl = isLocalHost
+    ? 'http://localhost:5000/api'
+    : 'https://duantotnghieps1-production.up.railway.app/api';
+  const mysqlGate = document.createElement('div');
+  mysqlGate.id = 'mysql-connection-gate';
+  mysqlGate.setAttribute('role', 'status');
+  mysqlGate.setAttribute('aria-live', 'polite');
+  mysqlGate.innerHTML = '<div><h1>Đang kiểm tra kết nối MySQL</h1><p>Vui lòng chờ trong giây lát...</p></div>';
+  document.body.appendChild(mysqlGate);
+
+  const waitForMySQL = async function () {
+    try {
+      const response = await fetch(`${apiBaseUrl}/health`, { cache: 'no-store' });
+      const health = await response.json();
+      if (!response.ok || !health.success || health.database !== 'connected') {
+        throw new Error('MySQL chưa sẵn sàng');
+      }
+
+      document.documentElement.classList.add('mysql-ready');
+      mysqlGate.remove();
+    } catch (error) {
+      mysqlGate.querySelector('p').textContent =
+        'Chưa kết nối được MySQL. Bật MySQL trong XAMPP và chạy backend; trang sẽ tự hiện khi kết nối thành công.';
+      window.setTimeout(waitForMySQL, 3000);
+    }
+  };
+
+  waitForMySQL();
 
   // Tự động kích hoạt LuniAI Chatbot trên toàn bộ website
   if (!document.querySelector('script[src*="ai-chat.js"]')) {
@@ -50,6 +78,33 @@
 
     if (hello) {
       hello.textContent = user && user.name ? user.name.split(' ')[0] : 'Khách hàng';
+    }
+
+    const accountMenu = document.querySelector('.account-menu');
+    if (accountMenu) {
+      accountMenu.innerHTML = user
+        ? `<a href="cap-nhat-tai-khoan.html"><i class="fa-solid fa-user-pen"></i>Cập nhật tài khoản</a>
+           <a href="doi-pass.html"><i class="fa-solid fa-key"></i>Đổi mật khẩu</a>
+           <a href="lich-su-don-hang.html"><i class="fa-solid fa-receipt"></i>Lịch sử đơn hàng</a>
+           <a href="yeu-thich.html"><i class="fa-regular fa-heart"></i>Sản phẩm yêu thích</a>
+           <a href="#" data-logout><i class="fa-solid fa-right-from-bracket"></i>Đăng xuất</a>`
+        : `<a href="dang-nhap.html"><i class="fa-solid fa-right-to-bracket"></i>Đăng nhập</a>
+           <a href="dang-ky.html"><i class="fa-solid fa-user-plus"></i>Đăng ký</a>
+           <a href="lich-su-don-hang.html"><i class="fa-solid fa-receipt"></i>Lịch sử đơn hàng</a>
+           <a href="yeu-thich.html"><i class="fa-regular fa-heart"></i>Sản phẩm yêu thích</a>`;
+      const logoutLink = accountMenu.querySelector('[data-logout]');
+      if (logoutLink) {
+        logoutLink.addEventListener('click', function (event) {
+          event.preventDefault();
+          if (window.LunihomeAPI && window.LunihomeAPI.auth) {
+            window.LunihomeAPI.auth.logout();
+          } else {
+            localStorage.removeItem('lunihome_token');
+            localStorage.removeItem('lunihome_user');
+            window.location.href = 'dang-nhap.html';
+          }
+        });
+      }
     }
 
     const cartCount = document.getElementById('cartCount');
@@ -126,13 +181,52 @@
         <div class="nav-item"><a class="nav-link" href="#" data-mobile-dropdown>Danh mục <i class="fa-solid fa-chevron-down"></i></a><div class="dropdown"><a href="danh-muc.html?slug=den-tran">Đèn trần</a><a href="danh-muc.html?slug=den-tha">Đèn thả</a><a href="danh-muc.html?slug=den-ban">Đèn bàn</a><a href="danh-muc.html?slug=den-tuong">Đèn tường</a><a href="danh-muc.html?slug=den-ngu">Đèn ngủ</a><a href="danh-muc.html?slug=den-decor">Đèn decor</a></div></div>
         <div class="nav-item${isActive(blogPages)}"><a class="nav-link" href="bai-viet.html">Bài viết <i class="fa-solid fa-chevron-down"></i></a><div class="dropdown"><a href="bai-viet.html?danh_muc=tu-van">Tư vấn chiếu sáng</a><a href="bai-viet.html?danh_muc=trang-tri">Trang trí nhà</a><a href="bai-viet.html?danh_muc=xu-huong">Xu hướng đèn</a><a href="bai-viet.html?danh_muc=meo-hay">Mẹo hay</a></div></div>
         <div class="nav-item${isActive(['gioi-thieu.html'])}"><a class="nav-link" href="gioi-thieu.html">Giới thiệu</a></div>
-        <div class="nav-item${isActive(['lien-he.html'])}"><a class="nav-link" href="lien-he.html">Liên hệ</a></div>
         <div class="nav-item${isActive(['he-thong-cua-hang.html'])}"><a class="nav-link" href="he-thong-cua-hang.html">Hệ thống cửa hàng</a></div>
         <div class="nav-item${isActive(['thuong-hieu.html'])}"><a class="nav-link" href="thuong-hieu.html">Thương hiệu</a></div>
-        <div class="nav-item${isActive(['chinh-sach.html'])}"><a class="nav-link" href="chinh-sach.html">Chính sách</a></div>
-        <div class="nav-item${isActive(['huong-dan-mua-hang.html'])}"><a class="nav-link" href="huong-dan-mua-hang.html">Hướng dẫn mua hàng</a></div>
       </div>
     `;
+  };
+
+  const renderFooterNavigation = function () {
+    const footerInner = document.querySelector('.footer-inner');
+    if (!footerInner || footerInner.querySelector('.footer-links')) return;
+
+    const groups = [
+      {
+        title: 'Kết nối',
+        links: [{ label: 'Liên hệ', href: 'lien-he.html' }]
+      },
+      {
+        title: 'Hỗ trợ mua hàng',
+        links: [
+          { label: 'Chính sách', href: 'chinh-sach.html' },
+          { label: 'Hướng dẫn mua hàng', href: 'huong-dan-mua-hang.html' }
+        ]
+      }
+    ];
+    const navigation = document.createElement('nav');
+    navigation.className = 'footer-links';
+    navigation.setAttribute('aria-label', 'Liên hệ và hỗ trợ');
+
+    groups.forEach(function (group) {
+      const column = document.createElement('div');
+      column.className = 'footer-link-group';
+      const heading = document.createElement('h2');
+      heading.textContent = group.title;
+      column.appendChild(heading);
+
+      group.links.forEach(function (item) {
+        const link = document.createElement('a');
+        link.href = item.href;
+        link.textContent = item.label;
+        if (pageName === item.href) link.setAttribute('aria-current', 'page');
+        column.appendChild(link);
+      });
+
+      navigation.appendChild(column);
+    });
+
+    footerInner.appendChild(navigation);
   };
 
   const bindSearchForm = function () {
@@ -284,28 +378,16 @@
           productPrice.dataset.basePrice = String(basePrice);
         }
 
-        const activeSizeBtn = document.querySelector('#sizeVariantOptions .variant-btn.active');
-        const activeColorBtn = document.querySelector('#colorVariantOptions .variant-btn.active');
-        const activeSizeVal = activeSizeBtn ? (activeSizeBtn.dataset.value || activeSizeBtn.textContent.trim()) : '';
-        const activeColorVal = activeColorBtn ? (activeColorBtn.dataset.value || activeColorBtn.textContent.trim()) : '';
-        const variantMap = window.currentVariantPrices || {};
-        const customKey = `${activeSizeVal}|${activeColorVal}`;
-        const customPrice = Number(variantMap[activeSizeVal] ?? variantMap[customKey]);
+        const sizeButtons = Array.from(document.querySelectorAll('#sizeVariantOptions .variant-btn'));
+        const activeSizeIndex = sizeButtons.findIndex(function (item) {
+          return item.classList.contains('active');
+        });
+        let multiplier = 1;
+        if (activeSizeIndex === 1) multiplier = 1.15;
+        else if (activeSizeIndex === 2) multiplier = 1.35;
 
-        if (customPrice && customPrice > 0) {
-          productPrice.textContent = formatCurrency(customPrice);
-        } else {
-          const sizeButtons = Array.from(document.querySelectorAll('#sizeVariantOptions .variant-btn'));
-          const activeSizeIndex = sizeButtons.findIndex(function (item) {
-            return item.classList.contains('active');
-          });
-          let multiplier = 1;
-          if (activeSizeIndex === 1) multiplier = 1.15;
-          else if (activeSizeIndex === 2) multiplier = 1.35;
-
-          const newPrice = Math.round((basePrice * multiplier) / 10000) * 10000;
-          productPrice.textContent = formatCurrency(newPrice);
-        }
+        const newPrice = Math.round((basePrice * multiplier) / 10000) * 10000;
+        productPrice.textContent = formatCurrency(newPrice);
       }
     });
   };
@@ -405,6 +487,7 @@
     const cartLayout = document.querySelector('.cart-layout');
 
     if (!tableBody) return;
+    setStoredCoupon(null);
     if (summaryCard) summaryCard.style.display = 'none';
     if (cartLayout) cartLayout.classList.add('cart-layout-empty');
     if (!window.LunihomeAPI.auth.isLoggedIn()) {
@@ -429,8 +512,7 @@
     }
 
     const items = getCartItems();
-    const activeCoupon = getStoredCoupon();
-    const summary = getCartSummary(items, activeCoupon);
+    const summary = getCartSummary(items, null);
 
     if (!items.length) {
       tableBody.innerHTML = '';
@@ -643,11 +725,14 @@
     container.innerHTML = products.map(renderProductCard).join('');
   };
 
-  const buildPagination = function (page, totalPages, baseUrl) {
+  const buildPagination = function (page, totalPages) {
     const pages = [];
     for (let i = 1; i <= totalPages; i += 1) {
       const active = i === page ? 'active' : '';
-      pages.push(`<a href="${baseUrl}${i === 1 ? '' : '?page=' + i}" class="${active}">${i}</a>`);
+      const url = new URL(window.location.href);
+      if (i === 1) url.searchParams.delete('page');
+      else url.searchParams.set('page', String(i));
+      pages.push(`<a href="${escapeHtml(`${url.pathname}${url.search}`)}" class="${active}"${active ? ' aria-current="page"' : ''}>${i}</a>`);
     }
     return pages.join('');
   };
@@ -656,8 +741,9 @@
     const grid = document.querySelector('.product-grid');
     if (!grid) return;
 
-    const pageQuery = Number(getQueryParam('page')) || 1;
-    const params = { page: pageQuery, limit: 8 };
+    const requestedPage = Number.parseInt(getQueryParam('page'), 10);
+    const pageQuery = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+    const params = { page: pageQuery, limit: 6 };
     const path = pageName;
 
     if (path === 'danh-muc.html') {
@@ -682,13 +768,28 @@
     }
 
     try {
-      const res = await api.products.getAll(params);
+      let res = await api.products.getAll(params);
       if (res && res.success && Array.isArray(res.data)) {
-        renderProductGrid(res.data, grid);
         const paginationContainer = document.querySelector('.paging');
-        if (paginationContainer && res.totalPages > 1) {
-          const baseUrl = path === 'danh-muc.html' ? `danh-muc.html?slug=${encodeURIComponent(getQueryParam('slug') || 'den-tran')}&page=` : path === 'tim-kiem.html' ? `tim-kiem.html?q=${encodeURIComponent(getQueryParam('q') || '')}&page=` : `san-pham.html?page=`;
-          paginationContainer.innerHTML = buildPagination(pageQuery, res.totalPages, baseUrl);
+        const totalPages = Math.max(1, Number(res.totalPages) || 1);
+        const safePage = Math.min(pageQuery, totalPages);
+        if (safePage !== pageQuery) {
+          params.page = safePage;
+          const url = new URL(window.location.href);
+          url.searchParams.set('page', String(safePage));
+          window.history.replaceState({}, '', `${url.pathname}${url.search}`);
+          res = await api.products.getAll(params);
+        }
+        const toolbarCount = document.querySelector('.product-toolbar strong');
+        if (toolbarCount && Number.isFinite(Number(res.total))) {
+          toolbarCount.textContent = `${Number(res.total)} sản phẩm`;
+        }
+        renderProductGrid(res.data, grid);
+        if (paginationContainer) {
+          paginationContainer.innerHTML = totalPages > 1
+            ? buildPagination(safePage, totalPages)
+            : '';
+          paginationContainer.style.display = totalPages > 1 ? 'flex' : 'none';
         }
       } else {
         grid.innerHTML = '<div class="empty-state">Không thể tải danh sách sản phẩm.</div>';
@@ -714,7 +815,13 @@
       }
 
       const product = response.data;
-      const images = Array.isArray(product.images) && product.images.length ? product.images : [product.thumbnail];
+      window.currentDetailProduct = product;
+      const fallbackImage = 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1200&q=80';
+      const images = (Array.isArray(product.images) ? product.images : [])
+        .filter((image) => typeof image === 'string' && image.trim())
+        .map((image) => image.trim());
+      if (!images.length && product.thumbnail) images.push(product.thumbnail);
+      if (!images.length) images.push(fallbackImage);
       const specs = product.specifications && typeof product.specifications === 'object' ? product.specifications : {};
       const sizeOptions = Array.isArray(product.variants_size) ? product.variants_size : ['12W', '24W', '36W'];
       const colorOptions = Array.isArray(product.variants_color) ? product.variants_color : ['Ánh sáng Vàng 3000K', 'Trung tính 4000K', 'Trắng sáng 6500K'];
@@ -752,13 +859,24 @@
       }
 
       const mainImage = document.querySelector('.main-image img');
-      if (mainImage) mainImage.src = images[0];
+      if (mainImage) {
+        mainImage.src = images[0];
+        mainImage.alt = product.name;
+        mainImage.addEventListener('error', function () {
+          if (mainImage.src !== fallbackImage) mainImage.src = fallbackImage;
+        }, { once: true });
+      }
 
       const thumbList = document.querySelector('.thumb-list');
       if (thumbList) {
         thumbList.innerHTML = images.map((img, index) => `
-          <div class="thumb-item ${index === 0 ? 'active' : ''}"><img src="${img}" alt="${escapeHtml(product.name)} ${index + 1}"></div>
+          <button class="thumb-item ${index === 0 ? 'active' : ''}" type="button" aria-label="Xem ảnh ${index + 1} của ${escapeHtml(product.name)}"><img src="${escapeHtml(img)}" alt="${escapeHtml(product.name)} ${index + 1}"></button>
         `).join('');
+        thumbList.querySelectorAll('img').forEach((image) => {
+          image.addEventListener('error', function () {
+            image.closest('.thumb-item').hidden = true;
+          }, { once: true });
+        });
       }
 
       const sizeOptionsNode = document.getElementById('sizeVariantOptions');
@@ -771,20 +889,16 @@
         colorOptionsNode.innerHTML = colorOptions.map((option, index) => `<button class="variant-btn ${index === 0 ? 'active' : ''}" type="button" data-value="${escapeHtml(option)}">${escapeHtml(option)}</button>`).join('');
       }
 
-      // Nạp bảng giá riêng theo từng biến thể (nếu sản phẩm có cài đặt)
-      if (specs && typeof specs._variant_prices === 'object' && specs._variant_prices !== null) {
-        window.currentVariantPrices = specs._variant_prices;
-        const firstSize = sizeOptions[0] || '';
-        const firstKey = `${firstSize}|${colorOptions[0] || ''}`;
-        const firstCustomPrice = Number(specs._variant_prices[firstSize] ?? specs._variant_prices[firstKey]);
-        if (priceNode && firstCustomPrice > 0) {
-          priceNode.textContent = formatCurrency(firstCustomPrice);
-        }
-      } else {
-        window.currentVariantPrices = {};
-      }
-
       const qtyInput = document.querySelector('.qty-input');
+      const addToCartButton = document.querySelector('.product-detail .add-to-cart-btn');
+      const buyNowButton = document.querySelector('.product-detail .buy-now-btn');
+      [addToCartButton, buyNowButton].filter(Boolean).forEach((button) => {
+        button.dataset.id = String(product.id || '');
+        button.dataset.productId = String(product.id || '');
+        button.dataset.stock = String(Number(product.stock) || 0);
+        button.dataset.name = product.name;
+        if (Number(product.stock) <= 0) button.disabled = true;
+      });
       if (qtyInput) {
         qtyInput.max = String(Number(product.stock || 1));
         qtyInput.dataset.max = String(Number(product.stock || 1));
@@ -793,7 +907,7 @@
 
       const specTable = document.querySelector('.spec-table');
       if (specTable) {
-        const entries = Object.entries(specs).filter(([key]) => !key.startsWith('_'));
+        const entries = Object.entries(specs);
         const rows = entries.length
           ? entries.map(([key, value]) => `<tr><th>${escapeHtml(key)}</th><td>${escapeHtml(value)}</td></tr>`).join('')
           : `<tr><th>Mô tả</th><td>${escapeHtml(product.short_description || product.description || 'Sản phẩm đang được cập nhật chi tiết.')}</td></tr>`;
@@ -827,20 +941,20 @@
   const initAuthForms = function () {
     const page = pageName;
     if (page === 'dang-ky.html') {
-      const form = document.querySelector('.auth-card form') || document.querySelector('main form');
+      const form = document.querySelector('.auth-card form');
       if (!form) return;
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
         const fields = {
-          name: form.querySelectorAll('input')[1]?.value || form.querySelectorAll('input')[0]?.value || '',
-          email: form.querySelectorAll('input')[0]?.value || '',
-          password: form.querySelectorAll('input')[2]?.value || '',
-          confirmPassword: form.querySelectorAll('input')[3]?.value || '',
-          address: form.querySelectorAll('input')[4]?.value || '',
-          phone: form.querySelectorAll('input')[5]?.value || ''
+          name: form.querySelector('[name="name"]')?.value.trim() || '',
+          email: form.querySelector('[name="email"]')?.value.trim() || '',
+          password: form.querySelector('[name="password"]')?.value || '',
+          confirmPassword: form.querySelector('[name="confirmPassword"]')?.value || '',
+          address: form.querySelector('[name="address"]')?.value.trim() || '',
+          phone: form.querySelector('[name="phone"]')?.value.trim() || ''
         };
 
-        if (!fields.name || !fields.email || !fields.password) {
+        if (!fields.name || !fields.email || !fields.password || !fields.confirmPassword) {
           alert('Vui lòng nhập đầy đủ thông tin bắt buộc.');
           return;
         }
@@ -860,8 +974,8 @@
           });
 
           if (res.success) {
-            alert(res.message || 'Đăng ký thành công!');
-            window.location.href = res.token ? 'index.html' : 'dang-nhap.html';
+            alert(res.message || 'Đăng ký thành công. Hãy xác thực email trước khi đăng nhập.');
+            window.location.href = `xac-thuc-email.html?email=${encodeURIComponent(fields.email)}`;
           } else {
             alert(res.message || 'Đăng ký thất bại.');
           }
@@ -873,7 +987,7 @@
     }
 
     if (page === 'dang-nhap.html') {
-      const form = document.querySelector('.auth-card form') || document.querySelector('main form');
+      const form = document.querySelector('.auth-card form');
       if (!form) return;
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
@@ -886,16 +1000,8 @@
 
         const res = await window.LunihomeAPI.auth.login(email, password);
         if (res.success) {
-          const redirectParam = new URLSearchParams(window.location.search).get('redirect');
-          const loggedInUser = res.user || (res.data && res.data.user) || window.LunihomeAPI.auth.getUser();
-          if (redirectParam) {
-            window.location.href = redirectParam;
-          } else if (loggedInUser && loggedInUser.role === 'admin') {
-            const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-            window.location.href = isLocal ? 'http://localhost:3001' : 'https://lunihome-admin.vercel.app';
-          } else {
-            window.location.href = 'index.html';
-          }
+          const redirect = new URLSearchParams(window.location.search).get('redirect') || 'index.html';
+          window.location.href = redirect;
         } else {
           alert(res.message || 'Đăng nhập thất bại.');
         }
@@ -903,7 +1009,7 @@
     }
 
     if (page === 'quen-mat-khau.html') {
-      const form = document.querySelector('.auth-card form') || document.querySelector('main form');
+      const form = document.querySelector('.auth-card form');
       if (!form) return;
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
@@ -919,67 +1025,97 @@
 
     if (page === 'xac-thuc-email.html') {
       const message = document.getElementById('emailVerificationMessage');
-      const resendForm = document.getElementById('resendVerificationForm');
+      const verificationForm = document.getElementById('verificationCodeForm');
+      const resendButton = document.getElementById('resendVerificationButton');
       const emailInput = document.getElementById('verificationEmail');
+      const codeInput = document.getElementById('verificationCode');
       const loginLink = document.getElementById('verificationLoginLink');
       const params = new URLSearchParams(window.location.search);
       const token = params.get('token');
       const email = params.get('email') || '';
 
       if (emailInput) emailInput.value = email;
-      if (resendForm) resendForm.hidden = Boolean(token);
 
       if (token) {
         (async function () {
           if (message) message.textContent = 'Đang xác thực email...';
+          if (verificationForm) verificationForm.hidden = true;
+          if (resendButton) resendButton.hidden = true;
           try {
             const result = await window.LunihomeAPI.auth.verifyEmail(token);
             if (message) message.textContent = result.message || 'Không thể xác thực email.';
             if (result.success) {
-              if (resendForm) resendForm.hidden = true;
               if (loginLink) loginLink.hidden = false;
-            } else if (resendForm) {
-              resendForm.hidden = false;
+            } else {
+              if (verificationForm) verificationForm.hidden = false;
+              if (resendButton) resendButton.hidden = false;
             }
           } catch (error) {
             console.error('Lỗi xác thực email:', error);
             if (message) message.textContent = 'Không thể kết nối máy chủ để xác thực email.';
-            if (resendForm) resendForm.hidden = false;
+            if (verificationForm) verificationForm.hidden = false;
+            if (resendButton) resendButton.hidden = false;
           }
         })();
       } else if (message) {
         message.textContent = email
-          ? `Liên kết xác thực đã được gửi đến ${email}. Kiểm tra hộp thư đến và thư rác.`
-          : 'Vui lòng mở liên kết xác thực trong email hoặc nhập email để yêu cầu gửi lại.';
+          ? `Mã xác thực đã được gửi đến ${email}. Kiểm tra hộp thư đến và thư rác.`
+          : 'Nhập email và mã 6 chữ số đã nhận để kích hoạt tài khoản.';
       }
 
-      if (resendForm) {
-        resendForm.addEventListener('submit', async function (event) {
+      if (verificationForm) {
+        verificationForm.addEventListener('submit', async function (event) {
           event.preventDefault();
+          const submitButton = verificationForm.querySelector('button[type="submit"]');
+          if (submitButton) submitButton.disabled = true;
+          try {
+            const result = await window.LunihomeAPI.auth.verifyEmail({
+              email: emailInput ? emailInput.value.trim() : '',
+              code: codeInput ? codeInput.value.trim() : ''
+            });
+            if (message) message.textContent = result.message || 'Không thể xác thực email.';
+            if (result.success) {
+              verificationForm.hidden = true;
+              if (resendButton) resendButton.hidden = true;
+              if (loginLink) loginLink.hidden = false;
+            }
+          } catch (error) {
+            console.error('Lỗi xác thực email:', error);
+            if (message) message.textContent = 'Không thể kết nối máy chủ để xác thực email.';
+          } finally {
+            if (submitButton) submitButton.disabled = false;
+          }
+        });
+      }
+
+      if (resendButton) {
+        resendButton.addEventListener('click', async function () {
           const submittedEmail = emailInput ? emailInput.value.trim() : '';
           if (!submittedEmail) {
-            if (message) message.textContent = 'Vui lòng nhập email.';
+            if (message) message.textContent = 'Vui lòng nhập email trước khi yêu cầu mã mới.';
             return;
           }
 
-          const button = resendForm.querySelector('button[type="submit"]');
-          if (button) button.disabled = true;
+          resendButton.disabled = true;
           try {
             const result = await window.LunihomeAPI.auth.resendVerification(submittedEmail);
-            if (message) message.textContent = result.message || 'Không thể gửi lại email xác thực.';
+            if (message) message.textContent = result.message || 'Không thể gửi lại mã xác thực.';
           } catch (error) {
-            console.error('Lỗi gửi lại email xác thực:', error);
-            if (message) message.textContent = 'Không thể kết nối máy chủ để gửi lại email.';
+            console.error('Lỗi gửi lại mã xác thực:', error);
+            if (message) message.textContent = 'Không thể kết nối máy chủ để gửi lại mã.';
           } finally {
-            if (button) button.disabled = false;
+            resendButton.disabled = false;
           }
         });
       }
     }
 
     if (page === 'doi-pass.html') {
-      const form = document.querySelector('form');
+      const form = document.querySelector('.auth-card form');
       if (!form) return;
+      const emailInput = form.querySelector('input[type="email"]');
+      const user = window.LunihomeAPI.auth.getUser();
+      if (emailInput && user) emailInput.value = user.email || '';
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
         const currentPassword = form.querySelectorAll('input[type="password"]')[0]?.value || '';
@@ -999,9 +1135,69 @@
           window.location.href = 'dang-nhap.html';
           return;
         }
-        const res = await window.LunihomeAPI.auth.changePassword(currentPassword, newPassword);
-        alert(res.message || 'Đổi mật khẩu thành công.');
-        if (res.success) form.reset();
+        try {
+          const res = await window.LunihomeAPI.auth.changePassword(currentPassword, newPassword);
+          if (!res.success) {
+            alert(res.message || 'Không thể đổi mật khẩu.');
+            return;
+          }
+          window.LunihomeAPI.cart.reset();
+          window.LunihomeAPI.auth.clearSession();
+          alert(`${res.message || 'Đổi mật khẩu thành công.'} Vui lòng đăng nhập lại.`);
+          window.location.href = 'dang-nhap.html';
+        } catch (error) {
+          console.error('Lỗi đổi mật khẩu:', error);
+          alert(error.message || 'Không thể kết nối máy chủ để đổi mật khẩu.');
+        }
+      });
+    }
+
+    if (page === 'cap-nhat-tai-khoan.html') {
+      const form = document.querySelector('.auth-card form');
+      if (!form) return;
+      if (!window.LunihomeAPI.auth.isLoggedIn()) {
+        window.location.href = 'dang-nhap.html?redirect=cap-nhat-tai-khoan.html';
+        return;
+      }
+
+      const user = window.LunihomeAPI.auth.getUser() || {};
+      form.querySelector('[name="name"]').value = user.name || '';
+      form.querySelector('[name="phone"]').value = user.phone || '';
+      form.querySelector('[name="address"]').value = user.address || '';
+      const emailInput = form.querySelector('[name="email"]');
+      if (emailInput) emailInput.value = user.email || '';
+
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const nameInput = form.querySelector('[name="name"]');
+        const phoneInput = form.querySelector('[name="phone"]');
+        const addressInput = form.querySelector('[name="address"]');
+        const name = nameInput.value.trim();
+        if (!name) {
+          alert('Vui lòng nhập họ tên.');
+          nameInput.focus();
+          return;
+        }
+        const button = form.querySelector('[type="submit"]');
+        if (button) button.disabled = true;
+        try {
+          const response = await window.LunihomeAPI.auth.updateProfile({
+            name,
+            phone: phoneInput.value.trim(),
+            address: addressInput.value.trim()
+          });
+          if (!response.success || !response.user) {
+            throw new Error(response.message || 'Không thể cập nhật thông tin tài khoản.');
+          }
+          window.LunihomeAPI.auth.setSession(window.LunihomeAPI.auth.getToken(), response.user);
+          updateHeaderUser();
+          alert(response.message || 'Cập nhật thông tin thành công.');
+        } catch (error) {
+          console.error('Lỗi cập nhật thông tin tài khoản:', error);
+          alert(error.message || 'Không thể kết nối máy chủ để cập nhật tài khoản.');
+        } finally {
+          if (button) button.disabled = false;
+        }
       });
     }
   };
@@ -1037,7 +1233,31 @@
     if (customerPhoneInput && user && user.phone) customerPhoneInput.value = user.phone;
     if (shippingAddressInput && user && user.address) shippingAddressInput.value = user.address;
 
-    const selectedCoupon = getStoredCoupon();
+    const storedCoupon = getStoredCoupon();
+    let selectedCoupon = null;
+    if (storedCoupon && storedCoupon.code) {
+      try {
+        const couponResponse = await window.LunihomeAPI.coupons.apply(
+          storedCoupon.code,
+          getCartSummary(items, null).subtotal
+        );
+        if (couponResponse && couponResponse.success) {
+          const coupon = couponResponse.coupon || {};
+          selectedCoupon = {
+            code: String(coupon.code || storedCoupon.code).toUpperCase(),
+            discount_amount: Number(coupon.discount_amount) || 0
+          };
+          setStoredCoupon(selectedCoupon);
+        } else {
+          setStoredCoupon(null);
+          alert(couponResponse && couponResponse.message ? couponResponse.message : 'Mã giảm giá không còn áp dụng được.');
+        }
+      } catch (error) {
+        setStoredCoupon(null);
+        console.error('Không thể xác thực lại mã giảm giá:', error);
+        alert('Không thể xác thực mã giảm giá. Vui lòng nhập lại tại bước thanh toán.');
+      }
+    }
     const couponInput = document.getElementById('couponCode');
     if (couponInput && selectedCoupon) couponInput.value = selectedCoupon.code || '';
 
@@ -1118,7 +1338,7 @@
           shippingAddress: shippingAddress,
           paymentMethod: selectedPayment,
           note: note,
-          couponCode: (getStoredCoupon() && getStoredCoupon().code) || (couponInput ? couponInput.value.trim() : ''),
+          couponCode: (getStoredCoupon() && getStoredCoupon().code) || '',
           items: items.map(function (item) {
             return {
               productId: item.id || null,
@@ -1286,7 +1506,10 @@
 
     try {
       const res = await window.LunihomeAPI.orders.getMyOrders();
-      if (!res || !res.success || !Array.isArray(res.data) || !res.data.length) {
+      if (!res || !res.success || !Array.isArray(res.data)) {
+        throw new Error(res && res.message ? res.message : 'Không thể tải lịch sử đơn hàng.');
+      }
+      if (!res.data.length) {
         list.innerHTML = '<div class="empty-state">Bạn chưa có đơn hàng nào.</div>';
         return;
       }
@@ -1330,12 +1553,13 @@
       }).join('');
     } catch (error) {
       console.error('Lỗi tải lịch sử đơn hàng:', error);
-      list.innerHTML = '<div class="empty-state">Không thể tải lịch sử đơn hàng.</div>';
+      list.innerHTML = `<div class="empty-state">Không thể tải lịch sử đơn hàng: ${escapeHtml(error.message || 'Vui lòng thử lại sau.')}</div>`;
     }
   };
 
   document.addEventListener('DOMContentLoaded', function () {
     renderMainNavigation();
+    renderFooterNavigation();
     bindHeaderDropdown();
     bindSearchForm();
     bindFavorites();
@@ -1373,11 +1597,11 @@
       });
     }
 
-    if (pageName === 'dang-ky.html' || pageName === 'dang-nhap.html' || pageName === 'quen-mat-khau.html' || pageName === 'doi-pass.html' || pageName === 'xac-thuc-email.html') {
+    if (pageName === 'dang-ky.html' || pageName === 'dang-nhap.html' || pageName === 'quen-mat-khau.html' || pageName === 'doi-pass.html' || pageName === 'xac-thuc-email.html' || pageName === 'cap-nhat-tai-khoan.html') {
       initAuthForms();
     }
 
-    if (pageName === 'index.html' || pageName === 'san-pham.html' || pageName === 'danh-muc.html' || pageName === 'tim-kiem.html') {
+    if (pageName === 'index.html' || pageName === 'tim-kiem.html') {
       initProductListPage();
     }
 
