@@ -315,7 +315,7 @@ function OrdersContent() {
             </div>
 
             {/* Body */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            <div className="flex-1 overflow-y-auto p-6 pb-20 space-y-6">
               {/* Customer Info */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-[#fbf7f1] border border-[#eedfca] text-xs">
                 <div>
@@ -423,41 +423,42 @@ function OrdersContent() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#2b251f] mb-1">
+                    <label className="block text-xs font-semibold text-[#2b251f] mb-1.5">
                       Trạng thái đơn hàng
                     </label>
-                    <select
+                    <CustomSelect
                       value={newOrderStatus}
-                      onChange={(e) => {
-                        const st = e.target.value;
+                      onChange={(st) => {
                         setNewOrderStatus(st);
                         if (st === 'completed') setNewPaymentStatus('paid');
                       }}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#eedfca] text-[#2b251f] text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
-                    >
-                      <option value="pending">Chờ xác nhận (Pending)</option>
-                      <option value="processing">Đang đóng gói (Processing)</option>
-                      <option value="shipping">Đang giao hàng (Shipping)</option>
-                      <option value="completed">Đã hoàn thành (Completed)</option>
-                      <option value="cancelled">Đã hủy (Cancelled)</option>
-                    </select>
+                      placeholder="Chọn trạng thái đơn..."
+                      options={[
+                        { value: 'pending', label: 'Chờ xác nhận (Pending)' },
+                        { value: 'processing', label: 'Đang đóng gói (Processing)' },
+                        { value: 'shipping', label: 'Đang giao hàng (Shipping)' },
+                        { value: 'completed', label: 'Đã hoàn thành (Completed)' },
+                        { value: 'cancelled', label: 'Đã hủy (Cancelled)' },
+                      ]}
+                    />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#2b251f] mb-1">
+                    <label className="block text-xs font-semibold text-[#2b251f] mb-1.5">
                       Trạng thái thanh toán
                     </label>
-                    <select
+                    <CustomSelect
                       value={newPaymentStatus}
-                      onChange={(e) => setNewPaymentStatus(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#eedfca] text-[#2b251f] text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
-                    >
-                      {selectedOrder.payment_status !== 'paid' && (
-                        <option value="unpaid">Chưa thanh toán (Unpaid)</option>
-                      )}
-                      <option value="paid">Đã thanh toán (Paid)</option>
-                      <option value="refunded">Đã hoàn tiền (Refunded)</option>
-                    </select>
+                      onChange={(val) => setNewPaymentStatus(val)}
+                      placeholder="Chọn trạng thái thanh toán..."
+                      options={[
+                        ...(selectedOrder.payment_status !== 'paid'
+                          ? [{ value: 'unpaid', label: 'Chưa thanh toán (Unpaid)' }]
+                          : []),
+                        { value: 'paid', label: 'Đã thanh toán (Paid)' },
+                        { value: 'refunded', label: 'Đã hoàn tiền (Refunded)' },
+                      ]}
+                    />
                     {selectedOrder.payment_status === 'paid' && (
                       <p className="text-[11px] text-emerald-700 mt-1">
                         ✓ Đơn đã thanh toán ({selectedOrder.payment_method || 'Online'}) — không thể chuyển ngược về Chưa thanh toán.
