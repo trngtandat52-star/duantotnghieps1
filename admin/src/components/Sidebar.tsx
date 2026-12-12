@@ -186,16 +186,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </a>
           </div>
         </div>
-
-        {/* Footer */}
-        <div className="p-4 border-t border-[#eedfca] bg-[#fbf7f1]">
-          <div className="flex items-center gap-3">
-            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <div className="text-xs text-[#72675f]">
-              API Server: <span className="text-emerald-700 font-mono font-bold">Online</span> (5000)
-            </div>
-          </div>
-        </div>
       </aside>
     </>
   );
