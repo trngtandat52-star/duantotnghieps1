@@ -429,9 +429,12 @@ function OrdersContent() {
                     <CustomSelect
                       value={newOrderStatus}
                       onChange={(st) => {
+                        const isCOD = String(selectedOrder.payment_method || 'COD').toUpperCase() === 'COD';
                         setNewOrderStatus(st);
                         if (st === 'completed') {
                           setNewPaymentStatus('paid');
+                        } else if (isCOD) {
+                          setNewPaymentStatus('unpaid');
                         } else if (st === 'cancelled' && selectedOrder.payment_status === 'paid') {
                           setNewPaymentStatus('refunded');
                         } else if (st !== 'cancelled' && newPaymentStatus === 'refunded') {
@@ -453,21 +456,38 @@ function OrdersContent() {
                     <label className="block text-xs font-semibold text-[#2b251f] mb-1.5">
                       Trạng thái thanh toán
                     </label>
-                    <CustomSelect
-                      value={newPaymentStatus}
-                      onChange={(val) => setNewPaymentStatus(val)}
-                      placeholder="Chọn trạng thái thanh toán..."
-                      options={[
-                        ...(selectedOrder.payment_status !== 'paid' && selectedOrder.payment_status !== 'refunded'
-                          ? [{ value: 'unpaid', label: 'Chưa thanh toán (Unpaid)' }]
-                          : []),
-                        { value: 'paid', label: 'Đã thanh toán (Paid)' },
-                        ...(newOrderStatus === 'cancelled' &&
-                        (selectedOrder.payment_status === 'paid' || selectedOrder.payment_status === 'refunded')
-                          ? [{ value: 'refunded', label: 'Đã hoàn tiền (Refunded)' }]
-                          : []),
-                      ]}
-                    />
+                    {(() => {
+                      const isCOD = String(selectedOrder.payment_method || 'COD').toUpperCase() === 'COD';
+                      const paymentOptions = isCOD
+                        ? (newOrderStatus === 'completed'
+                            ? [{ value: 'paid', label: 'Đã thanh toán (Paid)' }]
+                            : [{ value: 'unpaid', label: 'Chưa thanh toán (Unpaid)' }])
+                        : [
+                            ...(selectedOrder.payment_status !== 'paid' && selectedOrder.payment_status !== 'refunded'
+                              ? [{ value: 'unpaid', label: 'Chưa thanh toán (Unpaid)' }]
+                              : []),
+                            { value: 'paid', label: 'Đã thanh toán (Paid)' },
+                            ...(newOrderStatus === 'cancelled' &&
+                            (selectedOrder.payment_status === 'paid' || selectedOrder.payment_status === 'refunded')
+                              ? [{ value: 'refunded', label: 'Đã hoàn tiền (Refunded)' }]
+                              : []),
+                          ];
+                      return (
+                        <>
+                          <CustomSelect
+                            value={newPaymentStatus}
+                            onChange={(val) => setNewPaymentStatus(val)}
+                            placeholder="Chọn trạng thái thanh toán..."
+                            options={paymentOptions}
+                          />
+                          {isCOD && newOrderStatus !== 'completed' && (
+                            <p className="text-[11px] text-[#72675f] mt-1">
+                              Đơn COD sẽ tự chuyển sang <strong>Đã thanh toán</strong> khi đơn Hoàn thành.
+                            </p>
+                          )}
+                        </>
+                      );
+                    })()}
                     {selectedOrder.payment_status === 'paid' && (
                       <p className="text-[11px] text-emerald-700 mt-1">
                         ✓ Đơn đã thanh toán ({selectedOrder.payment_method || 'Online'}) — không thể chuyển ngược về Chưa thanh toán.

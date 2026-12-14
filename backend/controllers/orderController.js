@@ -451,6 +451,15 @@ exports.updateOrderStatus = async (req, res) => {
       });
     }
 
+    // Quy tắc COD: Đơn thanh toán khi nhận hàng (COD) chỉ được chuyển sang Đã thanh toán khi đơn Hoàn thành
+    const isCOD = String(currentOrder.payment_method || 'COD').toUpperCase() === 'COD';
+    if (isCOD && finalPaymentStatus === 'paid' && finalOrderStatus !== 'completed') {
+      return res.status(400).json({
+        success: false,
+        message: 'Đơn hàng COD (thanh toán khi nhận hàng) chỉ được chuyển sang "Đã thanh toán" khi đơn hàng đã Hoàn thành!'
+      });
+    }
+
     // Quy tắc hoàn tiền: Chỉ được chuyển sang Đã hoàn tiền (refunded) khi đơn ở trạng thái Đã hủy và đã từng thanh toán
     if (finalPaymentStatus === 'refunded') {
       if (finalOrderStatus !== 'cancelled') {
