@@ -416,9 +416,6 @@ function OrdersContent() {
                   <span className="text-xs font-bold text-[#2b251f] uppercase tracking-wider">
                     Tiến trình xử lý đơn hàng
                   </span>
-                  <span className="text-[11px] px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 font-semibold">
-                    Quy trình chuẩn thương mại điện tử
-                  </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
