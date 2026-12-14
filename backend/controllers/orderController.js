@@ -451,6 +451,22 @@ exports.updateOrderStatus = async (req, res) => {
       });
     }
 
+    // Quy tắc hoàn tiền: Chỉ được chuyển sang Đã hoàn tiền (refunded) khi đơn ở trạng thái Đã hủy và đã từng thanh toán
+    if (finalPaymentStatus === 'refunded') {
+      if (finalOrderStatus !== 'cancelled') {
+        return res.status(400).json({
+          success: false,
+          message: 'Chỉ có thể chuyển sang "Đã hoàn tiền" khi đơn hàng ở trạng thái "Đã hủy"!'
+        });
+      }
+      if (currentOrder.payment_status !== 'paid' && currentOrder.payment_status !== 'refunded') {
+        return res.status(400).json({
+          success: false,
+          message: 'Đơn hàng chưa thanh toán nên không thể chuyển sang "Đã hoàn tiền"!'
+        });
+      }
+    }
+
     // Logic nghiệp vụ: Nếu đơn hàng hoàn thành (completed) -> Bắt buộc trạng thái thanh toán là Đã thanh toán (paid)
     if (finalOrderStatus === 'completed') {
       finalPaymentStatus = 'paid';

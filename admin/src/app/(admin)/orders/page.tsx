@@ -430,7 +430,13 @@ function OrdersContent() {
                       value={newOrderStatus}
                       onChange={(st) => {
                         setNewOrderStatus(st);
-                        if (st === 'completed') setNewPaymentStatus('paid');
+                        if (st === 'completed') {
+                          setNewPaymentStatus('paid');
+                        } else if (st === 'cancelled' && selectedOrder.payment_status === 'paid') {
+                          setNewPaymentStatus('refunded');
+                        } else if (st !== 'cancelled' && newPaymentStatus === 'refunded') {
+                          setNewPaymentStatus(selectedOrder.payment_status === 'paid' ? 'paid' : 'unpaid');
+                        }
                       }}
                       placeholder="Chọn trạng thái đơn..."
                       options={[
@@ -452,11 +458,14 @@ function OrdersContent() {
                       onChange={(val) => setNewPaymentStatus(val)}
                       placeholder="Chọn trạng thái thanh toán..."
                       options={[
-                        ...(selectedOrder.payment_status !== 'paid'
+                        ...(selectedOrder.payment_status !== 'paid' && selectedOrder.payment_status !== 'refunded'
                           ? [{ value: 'unpaid', label: 'Chưa thanh toán (Unpaid)' }]
                           : []),
                         { value: 'paid', label: 'Đã thanh toán (Paid)' },
-                        { value: 'refunded', label: 'Đã hoàn tiền (Refunded)' },
+                        ...(newOrderStatus === 'cancelled' &&
+                        (selectedOrder.payment_status === 'paid' || selectedOrder.payment_status === 'refunded')
+                          ? [{ value: 'refunded', label: 'Đã hoàn tiền (Refunded)' }]
+                          : []),
                       ]}
                     />
                     {selectedOrder.payment_status === 'paid' && (
