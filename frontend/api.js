@@ -3,8 +3,12 @@
  * Kết nối giao diện HTML với RESTful API Node.js/Express & MySQL
  */
 
-const API_BASE_URL = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)
-  ? 'http://localhost:5001/api'
+const isLocalHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+const API_BASE_URL = isLocalHost
+  ? 'http://localhost:5000/store-api'
+  : 'https://duantotnghieps1-production.up.railway.app/api';
+const ADMIN_API_BASE_URL = isLocalHost
+  ? 'http://localhost:5000/api'
   : 'https://duantotnghieps1-production.up.railway.app/api';
 
 // Hiệu ứng dấu tích xanh và thông báo Toast sinh động khi thêm vào giỏ hàng
@@ -470,7 +474,7 @@ const LunihomeAPI = {
 
     async create(data) {
       const token = LunihomeAPI.auth.getToken();
-      const res = await fetch(`${API_BASE_URL}/products`, {
+      const res = await fetch(`${ADMIN_API_BASE_URL}/products`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -483,7 +487,7 @@ const LunihomeAPI = {
 
     async update(id, data) {
       const token = LunihomeAPI.auth.getToken();
-      const res = await fetch(`${API_BASE_URL}/products/${id}`, {
+      const res = await fetch(`${ADMIN_API_BASE_URL}/products/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -496,7 +500,7 @@ const LunihomeAPI = {
 
     async toggleVisibility(id, isActive) {
       const token = LunihomeAPI.auth.getToken();
-      const res = await fetch(`${API_BASE_URL}/products/${id}/toggle-status`, {
+      const res = await fetch(`${ADMIN_API_BASE_URL}/products/${id}/toggle-status`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -518,7 +522,7 @@ const LunihomeAPI = {
     async delete(id) {
       // Backend được cấu hình nghiêm ngặt chỉ ẩn sản phẩm (is_active = 0) chứ không xóa khỏi database
       const token = LunihomeAPI.auth.getToken();
-      const res = await fetch(`${API_BASE_URL}/products/${id}`, {
+      const res = await fetch(`${ADMIN_API_BASE_URL}/products/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -538,7 +542,7 @@ const LunihomeAPI = {
     },
     async create(data) {
       const token = LunihomeAPI.auth.getToken();
-      const res = await fetch(`${API_BASE_URL}/categories`, {
+      const res = await fetch(`${ADMIN_API_BASE_URL}/categories`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -550,7 +554,7 @@ const LunihomeAPI = {
     },
     async update(id, data) {
       const token = LunihomeAPI.auth.getToken();
-      const res = await fetch(`${API_BASE_URL}/categories/${id}`, {
+      const res = await fetch(`${ADMIN_API_BASE_URL}/categories/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -562,7 +566,7 @@ const LunihomeAPI = {
     },
     async delete(id) {
       const token = LunihomeAPI.auth.getToken();
-      const res = await fetch(`${API_BASE_URL}/categories/${id}`, {
+      const res = await fetch(`${ADMIN_API_BASE_URL}/categories/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -642,7 +646,7 @@ const LunihomeAPI = {
   orders: {
     async getAll(status) {
       const token = LunihomeAPI.auth.getToken();
-      const url = status ? `${API_BASE_URL}/orders?status=${encodeURIComponent(status)}` : `${API_BASE_URL}/orders`;
+      const url = status ? `${ADMIN_API_BASE_URL}/orders?status=${encodeURIComponent(status)}` : `${ADMIN_API_BASE_URL}/orders`;
       const res = await fetch(url, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -651,7 +655,7 @@ const LunihomeAPI = {
 
     async updateStatus(id, orderStatus, paymentStatus) {
       const token = LunihomeAPI.auth.getToken();
-      const res = await fetch(`${API_BASE_URL}/orders/${id}/status`, {
+      const res = await fetch(`${ADMIN_API_BASE_URL}/orders/${id}/status`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -728,14 +732,14 @@ const LunihomeAPI = {
   coupons: {
     async getAll() {
       const token = LunihomeAPI.auth.getToken();
-      const res = await fetch(`${API_BASE_URL}/coupons`, {
+      const res = await fetch(`${ADMIN_API_BASE_URL}/coupons`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       return await res.json();
     },
     async create(data) {
       const token = LunihomeAPI.auth.getToken();
-      const res = await fetch(`${API_BASE_URL}/coupons`, {
+      const res = await fetch(`${ADMIN_API_BASE_URL}/coupons`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -747,7 +751,7 @@ const LunihomeAPI = {
     },
     async update(id, data) {
       const token = LunihomeAPI.auth.getToken();
-      const res = await fetch(`${API_BASE_URL}/coupons/${id}`, {
+      const res = await fetch(`${ADMIN_API_BASE_URL}/coupons/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -759,7 +763,7 @@ const LunihomeAPI = {
     },
     async delete(id) {
       const token = LunihomeAPI.auth.getToken();
-      const res = await fetch(`${API_BASE_URL}/coupons/${id}`, {
+      const res = await fetch(`${ADMIN_API_BASE_URL}/coupons/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -780,7 +784,7 @@ const LunihomeAPI = {
     async getOverview() {
       const token = LunihomeAPI.auth.getToken();
       try {
-        const res = await fetch(`${API_BASE_URL}/admin/inventory`, {
+        const res = await fetch(`${ADMIN_API_BASE_URL}/admin/inventory`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await res.json();
@@ -846,7 +850,7 @@ const LunihomeAPI = {
     async adjustStock(productId, type, quantity, note) {
       const token = LunihomeAPI.auth.getToken();
       try {
-        const res = await fetch(`${API_BASE_URL}/admin/inventory/adjust`, {
+        const res = await fetch(`${ADMIN_API_BASE_URL}/admin/inventory/adjust`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -876,8 +880,8 @@ const LunihomeAPI = {
       const token = LunihomeAPI.auth.getToken();
       try {
         const url = productId
-          ? `${API_BASE_URL}/admin/inventory/logs?productId=${productId}&limit=${limit}`
-          : `${API_BASE_URL}/admin/inventory/logs?limit=${limit}`;
+          ? `${ADMIN_API_BASE_URL}/admin/inventory/logs?productId=${productId}&limit=${limit}`
+          : `${ADMIN_API_BASE_URL}/admin/inventory/logs?limit=${limit}`;
         const res = await fetch(url, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -1313,8 +1317,7 @@ document.addEventListener('DOMContentLoaded', function () {
           const res = await LunihomeAPI.auth.login(emailInput.value, passInput.value);
           if (res.success) {
             alert('Đăng nhập thành công! Chào mừng ' + (res.user.name || 'bạn'));
-            const isAdmin = res.user && res.user.role === 'admin';
-            const redirectParam = isAdmin ? null : new URLSearchParams(window.location.search).get('redirect');
+            const redirectParam = new URLSearchParams(window.location.search).get('redirect');
             let targetUrl = 'index.html';
             if (redirectParam) {
               try {
@@ -1686,7 +1689,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // 7 & 8. BỘ LỌC TƯƠNG TÁC SẢN PHẨM (san-pham.html & danh-muc.html)
   // Cho phép click chọn Giá, Thương hiệu, Phong cách, v.v. và hiển thị sản phẩm tức thì
   // ============================================================
-  function setupCatalogFiltering(isCategoryPage = false) {
+  async function setupCatalogFiltering(isCategoryPage = false) {
     const urlParams = new URLSearchParams(window.location.search);
     const categorySlug = isCategoryPage ? (urlParams.get('slug') || 'den-tran') : null;
     const queryBrand = urlParams.get('brand') || '';
@@ -1703,6 +1706,58 @@ document.addEventListener('DOMContentLoaded', function () {
     const pagingEl = document.querySelector('.paging');
 
     if (!productGrid || !filterPanel) return;
+
+    async function hydrateCatalogFilters() {
+      try {
+        const [brandResult, categoryResult] = await Promise.all([
+          LunihomeAPI.brands.getAll(),
+          LunihomeAPI.categories.getAll()
+        ]);
+
+        const brandBlock = [...filterPanel.querySelectorAll('.filter-block')]
+          .find(block => block.querySelector('h3')?.textContent.trim().toLowerCase().includes('thương hiệu'));
+        if (brandBlock && brandResult.success && Array.isArray(brandResult.data)) {
+          const visibleBrands = brandResult.data.filter(brand => brand.status !== 'an');
+          if (visibleBrands.length) {
+            const brandList = brandBlock.querySelector('.filter-list');
+            if (brandList) {
+              brandList.replaceChildren(...visibleBrands.map(brand => {
+                const chip = document.createElement('span');
+                chip.className = 'chip';
+                chip.textContent = brand.name || 'Thương hiệu';
+                chip.dataset.slug = brand.slug || '';
+                return chip;
+              }));
+            }
+          }
+        }
+
+        const categoryBlock = [...filterPanel.querySelectorAll('.filter-block')]
+          .find(block => {
+            const title = block.querySelector('h3')?.textContent.trim().toLowerCase() || '';
+            return title.includes('loại đèn');
+          });
+        if (categoryBlock && categoryResult.success && Array.isArray(categoryResult.data)) {
+          const visibleCategories = categoryResult.data.filter(category => category.status !== 'an');
+          if (visibleCategories.length) {
+            const categoryList = categoryBlock.querySelector('.filter-list');
+            if (categoryList) {
+              categoryList.replaceChildren(...visibleCategories.map(category => {
+                const chip = document.createElement('span');
+                chip.className = 'chip';
+                chip.textContent = category.name || 'Loại đèn';
+                chip.dataset.slug = category.slug || '';
+                return chip;
+              }));
+            }
+          }
+        }
+      } catch (error) {
+        console.warn('Không thể cập nhật bộ lọc từ MySQL, giữ bộ lọc tĩnh:', error);
+      }
+    }
+
+    await hydrateCatalogFilters();
 
     // Tạo nút xóa tất cả bộ lọc trong panel
     let resetWrap = filterPanel.querySelector('.filter-reset-wrap');
@@ -2186,27 +2241,6 @@ document.addEventListener('DOMContentLoaded', function () {
       let activeSize = activeSizeBtn ? (activeSizeBtn.dataset.value || activeSizeBtn.textContent.trim()) : '';
       let activeColor = activeColorBtn ? (activeColorBtn.dataset.value || activeColorBtn.textContent.trim()) : '';
 
-      // Nếu thêm nhanh từ danh sách (không có nút variant), tự động gán thông số chuẩn đèn
-      if (!activeSize || !activeColor) {
-        const lowerName = name.toLowerCase();
-        if (lowerName.includes('bàn') || lowerName.includes('học')) {
-          activeSize = activeSize || '9W (Chống cận)';
-          activeColor = activeColor || 'Trắng tinh tế';
-        } else if (lowerName.includes('ngủ')) {
-          activeSize = activeSize || '5W';
-          activeColor = activeColor || 'Vàng ấm dịu mắt';
-        } else if (lowerName.includes('tường')) {
-          activeSize = activeSize || '12W';
-          activeColor = activeColor || 'Vàng đồng';
-        } else if (lowerName.includes('thả')) {
-          activeSize = activeSize || '25W (Ø40cm)';
-          activeColor = activeColor || 'Vàng đồng';
-        } else {
-          activeSize = activeSize || '24W (Ø40cm)';
-          activeColor = activeColor || 'Vàng ấm (3000K)';
-        }
-      }
-
       const prodStock = btn.dataset.stock !== undefined
         ? Number(btn.dataset.stock)
         : (window.currentDetailProduct?.name === name ? Number(window.currentDetailProduct.stock) : 99);
@@ -2252,8 +2286,8 @@ document.addEventListener('DOMContentLoaded', function () {
       // Lấy công suất và màu sắc đã chọn
       const activeSizeBtn = document.querySelector('#sizeVariantOptions .variant-btn.active');
       const activeColorBtn = document.querySelector('#colorVariantOptions .variant-btn.active');
-      let activeSize = activeSizeBtn ? (activeSizeBtn.dataset.value || activeSizeBtn.textContent.trim()) : '24W (Ø40cm)';
-      let activeColor = activeColorBtn ? (activeColorBtn.dataset.value || activeColorBtn.textContent.trim()) : 'Vàng ấm (3000K)';
+      let activeSize = activeSizeBtn ? (activeSizeBtn.dataset.value || activeSizeBtn.textContent.trim()) : '';
+      let activeColor = activeColorBtn ? (activeColorBtn.dataset.value || activeColorBtn.textContent.trim()) : '';
 
       const variant = `${activeSize} • ${activeColor}`;
       const prodStock = buyNowBtn.dataset.stock !== undefined
