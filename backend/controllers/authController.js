@@ -1,9 +1,34 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 const pool = require('../config/db');
+const emailService = require('../utils/emailService');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'lunihome_secret_key_graduation_project_2026';
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
+const EMAIL_VERIFICATION_SECRET = process.env.EMAIL_VERIFICATION_SECRET || JWT_SECRET;
+
+function createEmailVerificationCode() {
+  const code = String(crypto.randomInt(100000, 1000000));
+  return {
+    code,
+    codeHash: crypto.createHmac('sha256', EMAIL_VERIFICATION_SECRET).update(code).digest('hex')
+  };
+}
+
+async function issueEmailVerification(user) {
+  const verification = createEmailVerificationCode();
+  await pool.query(
+    `UPDATE users
+     SET email_verified = 0,
+         email_verification_token = ?,
+         email_verification_expires_at = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 15 MINUTE),
+         email_verification_attempts = 0
+     WHERE id = ?`,
+    [verification.codeHash, user.id]
+  );
+  await emailService.sendVerificationCode(user.email, verification.code);
+}
 
 // Tạo token JWT
 function generateToken(user) {
@@ -17,14 +42,22 @@ function generateToken(user) {
 // [POST] /api/auth/register - Đăng ký tài khoản mới
 exports.register = async (req, res) => {
   try {
-    const name = req.body.name || req.body.fullName || req.body.fullname;
+    const name = String(req.body.name || req.body.fullName || req.body.fullname || '').trim();
     const phone = req.body.phone || req.body.phoneNumber || req.body.sdt || null;
-    const { email, password, address } = req.body;
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const { password, address } = req.body;
 
     if (!name || !email || !password) {
       return res.status(400).json({
         success: false,
         message: 'Vui lòng cung cấp đầy đủ họ tên (name hoặc fullName), email và mật khẩu.'
+      });
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Vui lòng nhập địa chỉ email hợp lệ.'
       });
     }
 
@@ -35,9 +68,35 @@ exports.register = async (req, res) => {
       });
     }
 
+    if (!emailService.isConfigured()) {
+      return res.status(503).json({
+        success: false,
+        message: 'Hệ thống chưa cấu hình gửi email xác thực. Vui lòng liên hệ quản trị viên.'
+      });
+    }
+
     // Kiểm tra email đã tồn tại chưa
-    const [existing] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
+    const [existing] = await pool.query(
+      'SELECT id, name, email, email_verified FROM users WHERE email = ?',
+      [email]
+    );
     if (existing.length > 0) {
+      if (!existing[0].email_verified) {
+        try {
+          await issueEmailVerification(existing[0]);
+          return res.json({
+            success: true,
+            message: 'Tài khoản đang chờ xác thực. Đã gửi mã mới đến email của bạn.'
+          });
+        } catch (error) {
+          console.error('Lỗi gửi lại email xác thực:', error);
+          return res.status(502).json({
+            success: false,
+            message: 'Không gửi được email xác thực. Vui lòng thử lại sau.'
+          });
+        }
+      }
+
       return res.status(400).json({
         success: false,
         message: 'Email này đã được đăng ký tài khoản. Vui lòng sử dụng email khác hoặc đăng nhập.'
@@ -50,8 +109,9 @@ exports.register = async (req, res) => {
 
     // Lưu vào database
     const [result] = await pool.query(
-      `INSERT INTO users (name, email, password, phone, address, role) 
-       VALUES (?, ?, ?, ?, ?, 'customer')`,
+      `INSERT INTO users
+       (name, email, password, phone, address, role, email_verified)
+       VALUES (?, ?, ?, ?, ?, 'customer', 0)`,
       [name, email, hashedPassword, phone || null, address || null]
     );
 
@@ -64,13 +124,19 @@ exports.register = async (req, res) => {
       role: 'customer'
     };
 
-    const token = generateToken(newUser);
+    try {
+      await issueEmailVerification(newUser);
+    } catch (error) {
+      console.error('Lỗi gửi email xác thực:', error);
+      return res.status(502).json({
+        success: false,
+        message: 'Tài khoản đã được tạo nhưng chưa gửi được mã xác thực. Hãy yêu cầu gửi lại mã.'
+      });
+    }
 
     return res.status(201).json({
       success: true,
-      message: 'Đăng ký tài khoản thành công!',
-      token,
-      user: newUser
+      message: 'Đăng ký thành công. Hãy nhập mã xác thực đã gửi đến email trước khi đăng nhập.'
     });
   } catch (error) {
     console.error('Lỗi register:', error);
@@ -82,10 +148,182 @@ exports.register = async (req, res) => {
   }
 };
 
+exports.verifyEmail = async (req, res) => {
+  try {
+    const token = String(req.body.token || '').trim();
+    if (/^[a-f0-9]{64}$/i.test(token)) {
+      const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+      const [result] = await pool.query(
+        `UPDATE users
+         SET email_verified = 1,
+             email_verification_token = NULL,
+             email_verification_expires_at = NULL,
+             email_verification_attempts = 0
+         WHERE email_verification_token = ?
+           AND email_verification_expires_at > UTC_TIMESTAMP()
+           AND email_verified = 0`,
+        [tokenHash]
+      );
+
+      if (!result.affectedRows) {
+        return res.status(400).json({
+          success: false,
+          message: 'Liên kết xác thực cũ không hợp lệ hoặc đã hết hạn. Hãy yêu cầu mã mới.'
+        });
+      }
+
+      return res.json({
+        success: true,
+        message: 'Email đã được xác thực. Bạn có thể đăng nhập.'
+      });
+    }
+
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const code = String(req.body.code || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{6}$/.test(code)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Vui lòng nhập email hợp lệ và mã xác thực gồm 6 chữ số.'
+      });
+    }
+
+    const [users] = await pool.query(
+      `SELECT id, email_verification_token, email_verification_attempts,
+              email_verified, email_verification_expires_at > UTC_TIMESTAMP() AS code_is_valid
+       FROM users
+       WHERE email = ?`,
+      [email]
+    );
+    const user = users[0];
+    if (
+      !user
+      || Number(user.email_verified) === 1
+      || !user.email_verification_token
+      || Number(user.code_is_valid) !== 1
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Mã xác thực không hợp lệ hoặc đã hết hạn. Hãy yêu cầu mã mới.'
+      });
+    }
+
+    const attempts = Number(user.email_verification_attempts || 0);
+    if (attempts >= 5) {
+      return res.status(429).json({
+        success: false,
+        message: 'Bạn đã nhập sai quá số lần cho phép. Hãy yêu cầu gửi mã mới.'
+      });
+    }
+
+    const codeHash = crypto.createHmac('sha256', EMAIL_VERIFICATION_SECRET).update(code).digest('hex');
+    const storedHash = String(user.email_verification_token);
+    const codeMatches = /^[a-f0-9]{64}$/i.test(storedHash)
+      && crypto.timingSafeEqual(Buffer.from(codeHash, 'hex'), Buffer.from(storedHash, 'hex'));
+
+    if (!codeMatches) {
+      const [attemptResult] = await pool.query(
+        `UPDATE users
+         SET email_verification_attempts = email_verification_attempts + 1
+         WHERE id = ?
+           AND email_verification_token = ?
+           AND email_verification_expires_at > UTC_TIMESTAMP()
+           AND email_verified = 0
+           AND email_verification_attempts < 5`,
+        [user.id, storedHash]
+      );
+      if (!attemptResult.affectedRows) {
+        return res.status(429).json({
+          success: false,
+          message: 'Bạn đã nhập sai quá số lần cho phép. Hãy yêu cầu gửi mã mới.'
+        });
+      }
+
+      const remainingAttempts = Math.max(0, 4 - attempts);
+      return res.status(400).json({
+        success: false,
+        message: remainingAttempts
+          ? `Mã xác thực không đúng. Bạn còn ${remainingAttempts} lần thử.`
+          : 'Mã xác thực không đúng. Hãy yêu cầu gửi mã mới.'
+      });
+    }
+
+    const [result] = await pool.query(
+      `UPDATE users
+       SET email_verified = 1,
+           email_verification_token = NULL,
+           email_verification_expires_at = NULL,
+           email_verification_attempts = 0
+       WHERE id = ?
+         AND email_verification_token = ?
+         AND email_verification_expires_at > UTC_TIMESTAMP()
+         AND email_verified = 0
+         AND email_verification_attempts < 5`,
+      [user.id, storedHash]
+    );
+
+    if (!result.affectedRows) {
+      return res.status(400).json({
+        success: false,
+        message: 'Mã xác thực không hợp lệ hoặc đã hết hạn. Hãy yêu cầu mã mới.'
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: 'Email đã được xác thực. Bạn có thể đăng nhập.'
+    });
+  } catch (error) {
+    console.error('Lỗi xác thực email:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Không thể xác thực email lúc này.'
+    });
+  }
+};
+
+exports.resendEmailVerification = async (req, res) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        message: 'Vui lòng nhập email.'
+      });
+    }
+
+    if (!emailService.isConfigured()) {
+      return res.status(503).json({
+        success: false,
+        message: 'Hệ thống chưa cấu hình gửi email xác thực. Vui lòng liên hệ quản trị viên.'
+      });
+    }
+
+    const [rows] = await pool.query(
+      'SELECT id, name, email, email_verified FROM users WHERE email = ?',
+      [email]
+    );
+    if (rows.length && !rows[0].email_verified) {
+      await issueEmailVerification(rows[0]);
+    }
+
+    return res.json({
+      success: true,
+      message: 'Nếu email thuộc tài khoản chưa xác thực, mã mới sẽ được gửi đến hộp thư đó.'
+    });
+  } catch (error) {
+    console.error('Lỗi gửi lại email xác thực:', error);
+    return res.status(502).json({
+      success: false,
+      message: 'Không gửi được email xác thực. Vui lòng thử lại sau.'
+    });
+  }
+};
+
 // [POST] /api/auth/login - Đăng nhập tài khoản
 exports.login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const { password } = req.body;
 
     if (!email || !password) {
       return res.status(400).json({
@@ -111,6 +349,13 @@ exports.login = async (req, res) => {
       return res.status(401).json({
         success: false,
         message: 'Email hoặc mật khẩu không chính xác.'
+      });
+    }
+
+    if (!user.email_verified) {
+      return res.status(403).json({
+        success: false,
+        message: 'Vui lòng xác thực email từ liên kết đã gửi trước khi đăng nhập.'
       });
     }
 
@@ -154,11 +399,20 @@ exports.getMe = async (req, res) => {
 // [PUT] /api/auth/profile - Cập nhật thông tin cá nhân
 exports.updateProfile = async (req, res) => {
   try {
-    const { name, phone, address } = req.body;
+    const name = String(req.body.name || '').trim();
+    const phone = String(req.body.phone || '').trim();
+    const address = String(req.body.address || '').trim();
     const userId = req.user.id;
 
+    if (!name) {
+      return res.status(400).json({
+        success: false,
+        message: 'Vui lòng nhập họ tên.'
+      });
+    }
+
     await pool.query(
-      'UPDATE users SET name = COALESCE(?, name), phone = COALESCE(?, phone), address = COALESCE(?, address) WHERE id = ?',
+      'UPDATE users SET name = ?, phone = ?, address = ? WHERE id = ?',
       [name, phone, address, userId]
     );
 
