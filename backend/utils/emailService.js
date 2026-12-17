@@ -1,5 +1,16 @@
-const nodemailer = require('nodemailer');
-const { Resend } = require('resend');
+let nodemailer = null;
+try {
+  nodemailer = require('nodemailer');
+} catch (err) {
+  console.warn('nodemailer chưa được cài đặt:', err.message);
+}
+
+let Resend = null;
+try {
+  ({ Resend } = require('resend'));
+} catch (err) {
+  console.warn('resend chưa được cài đặt:', err.message);
+}
 
 let transporter;
 
