@@ -352,7 +352,7 @@ exports.login = async (req, res) => {
       });
     }
 
-    if (!user.email_verified) {
+    if (user.role !== 'admin' && !user.email_verified) {
       return res.status(403).json({
         success: false,
         message: 'Vui lòng xác thực email từ liên kết đã gửi trước khi đăng nhập.'
