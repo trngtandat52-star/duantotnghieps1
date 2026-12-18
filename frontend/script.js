@@ -1,7 +1,6 @@
 (function () {
   window.LuniHomeScriptAuthForms = true;
-  const rawPageName = window.location.pathname.split('/').filter(Boolean).pop() || 'index.html';
-  const pageName = rawPageName.endsWith('.html') ? rawPageName : `${rawPageName}.html`;
+  const pageName = window.location.pathname.split('/').pop() || 'index.html';
   const isLocalHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
   const apiBaseUrl = isLocalHost
     ? 'http://localhost:5000/api'
@@ -17,7 +16,7 @@
     try {
       const response = await fetch(`${apiBaseUrl}/health`, { cache: 'no-store' });
       const health = await response.json();
-      if (!response.ok || !health.success || health.database !== 'connected') {
+      if (!response.ok || !health.success || health.database !== 'connected' || health.storeDatabase !== 'connected') {
         throw new Error('MySQL chưa sẵn sàng');
       }
 
@@ -83,13 +82,8 @@
 
     const accountMenu = document.querySelector('.account-menu');
     if (accountMenu) {
-      const adminUrl = isLocalHost ? 'http://localhost:3001' : 'https://lunihome-admin.vercel.app';
-      const adminMenuItem = user && user.role === 'admin'
-        ? `<a href="${adminUrl}" class="admin-panel-link" target="_blank" rel="noopener noreferrer" style="color:#b58636;font-weight:700;"><i class="fa-solid fa-gauge-high"></i>Trang Quản trị (Admin)</a>`
-        : '';
       accountMenu.innerHTML = user
-        ? `${adminMenuItem}
-           <a href="cap-nhat-tai-khoan.html"><i class="fa-solid fa-user-pen"></i>Cập nhật tài khoản</a>
+        ? `<a href="cap-nhat-tai-khoan.html"><i class="fa-solid fa-user-pen"></i>Cập nhật tài khoản</a>
            <a href="doi-pass.html"><i class="fa-solid fa-key"></i>Đổi mật khẩu</a>
            <a href="lich-su-don-hang.html"><i class="fa-solid fa-receipt"></i>Lịch sử đơn hàng</a>
            <a href="yeu-thich.html"><i class="fa-regular fa-heart"></i>Sản phẩm yêu thích</a>
@@ -1504,6 +1498,7 @@
   const renderOrderHistoryPage = async function () {
     const list = document.getElementById('orderHistoryList');
     if (!list) return;
+    bindOrderCancellation(list);
 
     if (!window.LunihomeAPI || !window.LunihomeAPI.auth.isLoggedIn()) {
       list.innerHTML = '<div class="empty-state">Bạn cần đăng nhập để xem lịch sử đơn hàng. <a href="dang-nhap.html">Đăng nhập ngay</a></div>';
@@ -1536,6 +1531,9 @@
               return `<tr><td>${escapeHtml(item.product_name || 'Sản phẩm')}</td><td>${formatCurrency(Number(item.price) || 0)}</td><td>${Number(item.quantity) || 0}</td><td>${formatCurrency(Number(item.total) || 0)}</td></tr>`;
             }).join('')
           : '<tr><td colspan="4">Không có sản phẩm</td></tr>';
+        const cancellationReason = order.order_status === 'cancelled' && order.ly_do_huy
+          ? `<p class="order-cancel-reason"><strong>Lý do hủy:</strong> ${escapeHtml(order.ly_do_huy)}</p>`
+          : '';
 
         return `
           <div class="order-card" style="margin-bottom:20px;">
@@ -1550,9 +1548,10 @@
               <thead><tr><th>Sản phẩm</th><th>Giá</th><th>Số lượng</th><th>Thành tiền</th></tr></thead>
               <tbody>${itemRows}</tbody>
             </table>
+            ${cancellationReason}
             <div class="order-actions">
               <span class="order-total">Tổng: <strong>${formatCurrency(Number(order.total_amount) || 0)}</strong></span>
-              ${order.order_status !== 'cancelled' && order.order_status !== 'completed' ? '<button class="btn btn-danger" type="button">Hủy đơn</button>' : ''}
+              ${order.order_status === 'pending' ? `<button class="btn btn-danger" type="button" data-cancel-order="${escapeHtml(String(order.id))}">Hủy đơn</button>` : ''}
             </div>
           </div>
         `;
@@ -1561,6 +1560,83 @@
       console.error('Lỗi tải lịch sử đơn hàng:', error);
       list.innerHTML = `<div class="empty-state">Không thể tải lịch sử đơn hàng: ${escapeHtml(error.message || 'Vui lòng thử lại sau.')}</div>`;
     }
+  };
+
+  const bindOrderCancellation = function (list) {
+    if (list.dataset.cancelHandlerBound) return;
+
+    const dialog = document.getElementById('cancelOrderDialog');
+    const form = document.getElementById('cancelOrderForm');
+    const reasonSelect = document.getElementById('cancelOrderReason');
+    const customReasonWrap = document.getElementById('customCancelReasonWrap');
+    const customReasonInput = document.getElementById('customCancelReason');
+    const errorMessage = document.getElementById('cancelOrderError');
+    const submitButton = document.getElementById('confirmCancelOrder');
+    const closeButton = document.getElementById('closeCancelOrder');
+    if (!dialog || !form || !reasonSelect || !customReasonWrap || !customReasonInput || !errorMessage || !submitButton || !closeButton) {
+      return;
+    }
+
+    list.dataset.cancelHandlerBound = 'true';
+    let activeOrderId = '';
+
+    const clearError = function () {
+      errorMessage.textContent = '';
+      errorMessage.hidden = true;
+    };
+
+    reasonSelect.addEventListener('change', function () {
+      const needsCustomReason = reasonSelect.value === 'other';
+      customReasonWrap.hidden = !needsCustomReason;
+      customReasonInput.required = needsCustomReason;
+      if (!needsCustomReason) customReasonInput.value = '';
+    });
+
+    list.addEventListener('click', function (event) {
+      const button = event.target.closest('[data-cancel-order]');
+      if (!button || !list.contains(button)) return;
+
+      activeOrderId = button.dataset.cancelOrder;
+      form.reset();
+      customReasonWrap.hidden = true;
+      customReasonInput.required = false;
+      clearError();
+      dialog.showModal();
+    });
+
+    closeButton.addEventListener('click', function () {
+      dialog.close();
+    });
+
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const reason = reasonSelect.value === 'other'
+        ? customReasonInput.value.trim()
+        : reasonSelect.value;
+      if (!reason) {
+        errorMessage.textContent = 'Vui lòng chọn hoặc nhập lý do hủy đơn.';
+        errorMessage.hidden = false;
+        return;
+      }
+
+      clearError();
+      submitButton.disabled = true;
+      closeButton.disabled = true;
+      try {
+        const response = await window.LunihomeAPI.orders.cancel(activeOrderId, reason);
+        if (!response || !response.success) {
+          throw new Error(response && response.message ? response.message : 'Không thể hủy đơn hàng.');
+        }
+        dialog.close();
+        await renderOrderHistoryPage();
+      } catch (error) {
+        errorMessage.textContent = error.message || 'Không thể hủy đơn hàng. Vui lòng thử lại.';
+        errorMessage.hidden = false;
+      } finally {
+        submitButton.disabled = false;
+        closeButton.disabled = false;
+      }
+    });
   };
 
   document.addEventListener('DOMContentLoaded', function () {

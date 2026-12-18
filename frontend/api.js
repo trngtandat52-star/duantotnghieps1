@@ -718,11 +718,15 @@ const LunihomeAPI = {
       return await res.json();
     },
 
-    async cancel(id) {
+    async cancel(id, reason) {
       const token = LunihomeAPI.auth.getToken();
       const res = await fetch(`${API_BASE_URL}/orders/${id}/cancel`, {
         method: 'PUT',
-        headers: { 'Authorization': `Bearer ${token}` }
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ reason })
       });
       return await res.json();
     }
