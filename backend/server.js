@@ -67,9 +67,9 @@ app.get('/api', getApiDocs);
 app.get('/api/health', async (req, res) => {
   try {
     await pool.query('SELECT 1');
-    return res.json({ success: true, database: 'connected' });
+    return res.json({ success: true, database: 'connected', storeDatabase: 'connected' });
   } catch (error) {
-    return res.status(500).json({ success: false, database: 'disconnected', message: error.message });
+    return res.status(500).json({ success: false, database: 'disconnected', storeDatabase: 'disconnected', message: error.message });
   }
 });
 
