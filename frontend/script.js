@@ -1,7 +1,6 @@
 (function () {
   window.LuniHomeScriptAuthForms = true;
-  const rawPageName = window.location.pathname.split('/').filter(Boolean).pop() || 'index.html';
-  const pageName = rawPageName.endsWith('.html') ? rawPageName : `${rawPageName}.html`;
+  const pageName = window.location.pathname.split('/').pop() || 'index.html';
   const isLocalHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
   const apiBaseUrl = isLocalHost
     ? 'http://localhost:5000/api'
@@ -17,7 +16,7 @@
     try {
       const response = await fetch(`${apiBaseUrl}/health`, { cache: 'no-store' });
       const health = await response.json();
-      if (!response.ok || !health.success || health.database !== 'connected') {
+      if (!response.ok || !health.success || health.database !== 'connected' || health.storeDatabase !== 'connected') {
         throw new Error('MySQL chưa sẵn sàng');
       }
 
@@ -83,13 +82,8 @@
 
     const accountMenu = document.querySelector('.account-menu');
     if (accountMenu) {
-      const adminUrl = isLocalHost ? 'http://localhost:3001' : 'https://lunihome-admin.vercel.app';
-      const adminMenuItem = user && user.role === 'admin'
-        ? `<a href="${adminUrl}" class="admin-panel-link" target="_blank" rel="noopener noreferrer" style="color:#b58636;font-weight:700;"><i class="fa-solid fa-gauge-high"></i>Trang Quản trị (Admin)</a>`
-        : '';
       accountMenu.innerHTML = user
-        ? `${adminMenuItem}
-           <a href="cap-nhat-tai-khoan.html"><i class="fa-solid fa-user-pen"></i>Cập nhật tài khoản</a>
+        ? `<a href="cap-nhat-tai-khoan.html"><i class="fa-solid fa-user-pen"></i>Cập nhật tài khoản</a>
            <a href="doi-pass.html"><i class="fa-solid fa-key"></i>Đổi mật khẩu</a>
            <a href="lich-su-don-hang.html"><i class="fa-solid fa-receipt"></i>Lịch sử đơn hàng</a>
            <a href="yeu-thich.html"><i class="fa-regular fa-heart"></i>Sản phẩm yêu thích</a>
@@ -765,7 +759,7 @@
     }
     if (path === 'index.html') {
       params.is_featured = 'true';
-      params.limit = 4;
+      params.limit = 3;
     }
 
     const api = window.LunihomeAPI;

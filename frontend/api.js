@@ -1664,7 +1664,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Tải Sản phẩm mới (Grid 1)
     if (productGrids[0]) {
-      LunihomeAPI.products.getAll({ limit: 4, sort: 'newest' }).then(res => {
+      LunihomeAPI.products.getAll({ limit: 3, sort: 'newest' }).then(res => {
         if (res && res.success && res.data && res.data.length > 0) {
           productGrids[0].innerHTML = res.data.map(renderCard).join('');
         } else {
@@ -1677,7 +1677,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Tải Sản phẩm xem nhiều / nổi bật (Grid 2)
     if (productGrids[1]) {
-      LunihomeAPI.products.getAll({ limit: 4, sort: 'popular' }).then(res => {
+      LunihomeAPI.products.getAll({ limit: 3, sort: 'popular' }).then(res => {
         if (res && res.success && res.data && res.data.length > 0) {
           productGrids[1].innerHTML = res.data.map(renderCard).join('');
         } else {
