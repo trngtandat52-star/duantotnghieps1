@@ -881,10 +881,13 @@
       const product = response.data;
       window.currentDetailProduct = product;
       const fallbackImage = 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1200&q=80';
-      const images = (Array.isArray(product.images) ? product.images : [])
+      const rawGallery = (Array.isArray(product.images) ? product.images : [])
         .filter((image) => typeof image === 'string' && image.trim())
         .map((image) => image.trim());
-      if (!images.length && product.thumbnail) images.push(product.thumbnail);
+      const thumbUrl = typeof product.thumbnail === 'string' ? product.thumbnail.trim() : '';
+      const images = thumbUrl
+        ? [thumbUrl, ...rawGallery.filter((image) => image !== thumbUrl)]
+        : rawGallery;
       if (!images.length) images.push(fallbackImage);
       const specs = product.specifications && typeof product.specifications === 'object' ? product.specifications : {};
       const sizeOptions = Array.isArray(product.variants_size) ? product.variants_size : ['12W', '24W', '36W'];

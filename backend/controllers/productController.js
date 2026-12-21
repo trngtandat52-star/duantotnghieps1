@@ -295,7 +295,14 @@ exports.getProductDetail = async (req, res) => {
     product.variants_size = safeJsonParse(product.variants_size, ['12W', '24W', '36W']);
     product.variants_color = safeJsonParse(product.variants_color, ['Ánh sáng Vàng 3000K', 'Trung tính 4000K', 'Trắng sáng 6500K']);
     product.specifications = safeJsonParse(product.specifications, {});
-    product.images = safeJsonParse(product.images, [product.thumbnail]);
+    const parsedImages = safeJsonParse(product.images, []);
+    const normalizedImages = Array.isArray(parsedImages)
+      ? parsedImages.filter((img) => typeof img === 'string' && img.trim()).map((img) => img.trim())
+      : [];
+    const thumb = typeof product.thumbnail === 'string' ? product.thumbnail.trim() : '';
+    product.images = thumb
+      ? [thumb, ...normalizedImages.filter((img) => img !== thumb)]
+      : (normalizedImages.length ? normalizedImages : []);
 
     try {
       await ensureVariantsTable();
@@ -545,7 +552,20 @@ exports.updateProduct = async (req, res) => {
 
     const current = existing[0];
     const finalSlug = slug ? slugify(slug) : (name ? slugify(name) : current.slug);
-    const finalImages = images ? (typeof images === 'string' ? images : JSON.stringify(images)) : current.images;
+    let finalImages;
+    if (images) {
+      finalImages = typeof images === 'string' ? images : JSON.stringify(images);
+    } else if (thumbnail && String(thumbnail).trim() && String(thumbnail).trim() !== String(current.thumbnail || '').trim()) {
+      const nextThumb = String(thumbnail).trim();
+      const prevThumb = String(current.thumbnail || '').trim();
+      const existingImgs = safeJsonParse(current.images, []);
+      const restImgs = Array.isArray(existingImgs)
+        ? existingImgs.filter((img) => typeof img === 'string' && img.trim() && img.trim() !== prevThumb && img.trim() !== nextThumb)
+        : [];
+      finalImages = JSON.stringify([nextThumb, ...restImgs]);
+    } else {
+      finalImages = current.images;
+    }
     const finalVariantsSize = variants_size !== undefined ? (typeof variants_size === 'string' ? variants_size : JSON.stringify(variants_size)) : current.variants_size;
     const finalVariantsColor = variants_color !== undefined ? (typeof variants_color === 'string' ? variants_color : JSON.stringify(variants_color)) : current.variants_color;
     const finalSpecifications = specifications !== undefined
