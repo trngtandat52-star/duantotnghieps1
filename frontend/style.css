@@ -14,12 +14,25 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
+html:not(.mysql-ready) body > *:not(#mysql-connection-gate) { visibility: hidden; }
 body {
   font-family: "Be Vietnam Pro", Arial, sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.6;
 }
+#mysql-connection-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--bg);
+  text-align: center;
+}
+#mysql-connection-gate h1 { margin-bottom: 8px; font-size: 24px; }
+#mysql-connection-gate p { color: var(--muted); }
 a { color: inherit; text-decoration: none; }
 img { display: block; width: 100%; }
 button, input, textarea, select { font: inherit; }
@@ -315,9 +328,13 @@ main { padding-bottom: 48px; }
 .cancel-order-actions { display: flex; justify-content: flex-end; gap: 10px; }
 .cancel-order-actions button:disabled { cursor: wait; opacity: 0.65; }
 
-.table-list { width: 100%; border-collapse: collapse; }
+.table-list { width: 100%; table-layout: fixed; border-collapse: collapse; }
 .table-list th, .table-list td { padding: 12px 10px; border-bottom: 1px solid var(--border); }
 .table-list td { color: var(--muted); }
+.table-list th:first-child, .table-list td:first-child { width: 46%; text-align: left; }
+.table-list th:nth-child(2), .table-list td:nth-child(2) { width: 18%; text-align: center; }
+.table-list th:nth-child(3), .table-list td:nth-child(3) { width: 14%; text-align: center; }
+.table-list th:nth-child(4), .table-list td:nth-child(4) { width: 22%; text-align: center; }
 
 .wishlist-item { display: grid; grid-template-columns: 110px 1fr auto; gap: 14px; align-items: center; padding: 14px; }
 .wishlist-item img { width: 100%; height: 98px; object-fit: cover; border-radius: 12px; }
