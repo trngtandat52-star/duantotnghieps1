@@ -1307,17 +1307,68 @@
       alert('Bạn đã hủy thanh toán. Đơn chưa thanh toán đã được hủy và giỏ hàng vẫn được giữ lại.');
     }
 
+    const refreshCheckoutTotals = function (couponObj) {
+      const refreshedSummary = getCartSummary(items, couponObj);
+      if (checkoutSubtotal) checkoutSubtotal.textContent = formatCurrency(refreshedSummary.subtotal);
+      if (checkoutShipping) checkoutShipping.textContent = formatCurrency(refreshedSummary.shippingFee);
+      if (checkoutDiscount) checkoutDiscount.textContent = `-${formatCurrency(refreshedSummary.discountAmount)}`;
+      if (checkoutTotal) checkoutTotal.textContent = formatCurrency(refreshedSummary.total);
+    };
+
+    const availableCouponsBox = document.getElementById('availableCouponsBox');
+    if (availableCouponsBox) {
+      try {
+        const availRes = await fetch(`${apiBaseUrl}/coupons/available`, { cache: 'no-store' });
+        const availJson = await availRes.json();
+        const availableCoupons = availRes.ok && availJson && availJson.success && Array.isArray(availJson.data)
+          ? availJson.data
+          : [];
+
+        if (availableCoupons.length > 0) {
+          const activeCode = selectedCoupon ? String(selectedCoupon.code || '').toUpperCase() : '';
+          availableCouponsBox.innerHTML = availableCoupons.map(function (c) {
+            const code = String(c.code || '').toUpperCase();
+            const minOrder = Number(c.min_order_value) || 0;
+            const eligible = summary.subtotal >= minOrder;
+            const discountText = c.discount_type === 'percent'
+              ? `Giảm ${Number(c.discount_value) || 0}%`
+              : `Giảm ${formatCurrency(Number(c.discount_value) || 0)}`;
+            const condText = minOrder > 0 ? `Đơn từ ${formatCurrency(minOrder)}` : 'Mọi đơn hàng';
+            const isSelected = activeCode === code;
+            return `<button type="button" class="voucher-pick-btn" data-voucher-code="${escapeHtml(code)}" data-eligible="${eligible ? '1' : '0'}" style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 12px;border-radius:12px;border:1.5px solid ${isSelected ? '#b58636' : (eligible ? '#e6d1b1' : '#ece5dc')};background:${isSelected ? '#f7efe5' : (eligible ? '#fffdfa' : '#faf8f5')};color:${eligible ? '#2b251f' : '#9c9288'};cursor:${eligible ? 'pointer' : 'not-allowed'};opacity:${eligible ? '1' : '0.65'};text-align:left;transition:all .15s;">
+              <span style="font-weight:800;font-size:12px;color:${eligible ? '#b58636' : '#9c9288'};"><i class="fa-solid fa-ticket" style="margin-right:5px;"></i>${escapeHtml(code)} • ${escapeHtml(discountText)}</span>
+              <span style="font-size:11px;color:#72675f;">${escapeHtml(condText)}${eligible ? '' : ` (thiếu ${formatCurrency(minOrder - summary.subtotal)})`}</span>
+            </button>`;
+          }).join('');
+
+          availableCouponsBox.addEventListener('click', async function (event) {
+            const btn = event.target.closest('.voucher-pick-btn');
+            if (!btn) return;
+            const code = btn.dataset.voucherCode || '';
+            if (couponInput) couponInput.value = code;
+            const result = await applyCoupon(code, summary.subtotal);
+            if (result) {
+              refreshCheckoutTotals(result);
+              availableCouponsBox.querySelectorAll('.voucher-pick-btn').forEach(function (el) {
+                const matched = el.dataset.voucherCode === result.code;
+                el.style.borderColor = matched ? '#b58636' : (el.dataset.eligible === '1' ? '#e6d1b1' : '#ece5dc');
+                el.style.background = matched ? '#f7efe5' : (el.dataset.eligible === '1' ? '#fffdfa' : '#faf8f5');
+              });
+            }
+          });
+        }
+      } catch (err) {
+        console.error('Không thể tải danh sách voucher khả dụng:', err);
+      }
+    }
+
     const applyCouponBtn = document.getElementById('applyCouponBtn');
     if (applyCouponBtn) {
       applyCouponBtn.addEventListener('click', async function () {
         const code = couponInput ? couponInput.value : '';
         const result = await applyCoupon(code, summary.subtotal);
         if (result) {
-          const refreshedSummary = getCartSummary(items, result);
-          if (checkoutSubtotal) checkoutSubtotal.textContent = formatCurrency(refreshedSummary.subtotal);
-          if (checkoutShipping) checkoutShipping.textContent = formatCurrency(refreshedSummary.shippingFee);
-          if (checkoutDiscount) checkoutDiscount.textContent = `-${formatCurrency(refreshedSummary.discountAmount)}`;
-          if (checkoutTotal) checkoutTotal.textContent = formatCurrency(refreshedSummary.total);
+          refreshCheckoutTotals(result);
         }
       });
     }

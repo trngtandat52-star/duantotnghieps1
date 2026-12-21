@@ -3,7 +3,8 @@ const router = express.Router();
 const couponController = require('../controllers/couponController');
 const { protect, adminOnly } = require('../middlewares/authMiddleware');
 
-// Áp dụng mã giảm giá (Khách hàng)
+// Danh sách voucher khả dụng & áp dụng mã giảm giá (Khách hàng)
+router.get('/available', couponController.getAvailableCoupons);
 router.post('/apply', couponController.applyCoupon);
 
 // Quản lý mã giảm giá (Admin)

@@ -35,6 +35,37 @@ function normalizeDateBoundary(value, isEndOfDay) {
   return `${parsed.getFullYear()}-${pad(parsed.getMonth() + 1)}-${pad(parsed.getDate())} ${pad(parsed.getHours())}:${pad(parsed.getMinutes())}:${pad(parsed.getSeconds())}`;
 }
 
+// [GET] /api/coupons/available - Danh sách mã giảm giá đang còn hiệu lực cho khách hàng chọn
+exports.getAvailableCoupons = async (req, res) => {
+  try {
+    await ensureCouponDateColumns();
+    const [rows] = await pool.query(
+      `SELECT id, code, discount_type, discount_value, min_order_value, start_date, end_date
+       FROM coupons
+       WHERE is_active = 1
+         AND (start_date IS NULL OR start_date <= NOW())
+         AND (end_date IS NULL OR end_date >= NOW())
+       ORDER BY min_order_value ASC, discount_value DESC`
+    );
+    return res.json({
+      success: true,
+      count: rows.length,
+      data: rows.map((row) => ({
+        ...row,
+        discount_value: Number(row.discount_value) || 0,
+        min_order_value: Number(row.min_order_value) || 0
+      }))
+    });
+  } catch (error) {
+    console.error('Lỗi getAvailableCoupons:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Lỗi server khi lấy danh sách voucher khả dụng.',
+      error: error.message
+    });
+  }
+};
+
 // [POST] /api/coupons/apply - Áp dụng mã giảm giá
 exports.applyCoupon = async (req, res) => {
   try {
