@@ -221,6 +221,15 @@ const LunihomeAPI = {
       return await res.json();
     },
 
+    async resetPassword(email, code, newPassword) {
+      const res = await fetch(`${API_BASE_URL}/auth/reset-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, code, newPassword })
+      });
+      return await res.json();
+    },
+
     // Đăng xuất
     logout() {
       LunihomeAPI.cart.reset();
@@ -1434,31 +1443,6 @@ document.addEventListener('DOMContentLoaded', function () {
             changeForm.reset();
           } else {
             alert('Lỗi: ' + res.message);
-          }
-        } catch (err) {
-          alert('Lỗi kết nối API!');
-        }
-      });
-    }
-  }
-
-  // 5. Tự động xử lý Quên mật khẩu (quen-mat-khau.html)
-  if (window.location.pathname.includes('quen-mat-khau.html')) {
-    const forgotForm = document.querySelector('.auth-card form');
-    if (forgotForm) {
-      forgotForm.addEventListener('submit', async function (e) {
-        e.preventDefault();
-        const emailInput = forgotForm.querySelector('input[type="email"]');
-        if (!emailInput?.value) {
-          alert('Vui lòng nhập email của bạn!');
-          return;
-        }
-
-        try {
-          const res = await LunihomeAPI.auth.forgotPassword(emailInput.value);
-          alert(res.message);
-          if (res.success) {
-            window.location.href = 'dang-nhap.html';
           }
         } catch (err) {
           alert('Lỗi kết nối API!');

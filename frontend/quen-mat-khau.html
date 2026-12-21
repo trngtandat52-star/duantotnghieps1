@@ -20,18 +20,30 @@
         <aside class="auth-side">
           <div class="brand-box"><a href="index.html"><img src="logo.png" alt="Lunihome" class="logo-img" style="height:56px"></a></div>
           <h2>Khôi phục mật khẩu</h2>
-          <p style="color:var(--muted);margin-top:8px">Nhập email đã đăng ký, hệ thống sẽ gửi liên kết đặt lại mật khẩu vào hòm thư của bạn.</p>
+          <p style="color:var(--muted);margin-top:8px">Nhập email đã đăng ký để nhận mã xác nhận và tạo mật khẩu mới.</p>
           <div class="benefits">
-            <div class="benefit"><i class="fa-solid fa-envelope"></i><div><strong>Gửi mail xác nhận</strong><p>Liên kết sẽ được gửi trong vòng vài phút.</p></div></div>
-            <div class="benefit"><i class="fa-solid fa-rotate"></i><div><strong>Đặt lại nhanh chóng</strong><p>Tạo mật khẩu mới trong ít phút.</p></div></div>
+            <div class="benefit"><i class="fa-solid fa-envelope"></i><div><strong>Nhận mã qua email</strong><p>Mã xác nhận có hiệu lực trong 10 phút.</p></div></div>
+            <div class="benefit"><i class="fa-solid fa-rotate"></i><div><strong>Đặt lại an toàn</strong><p>Dùng mã để tạo mật khẩu mới cho tài khoản.</p></div></div>
           </div>
         </aside>
         <div class="auth-card">
           <h1>Quên mật khẩu</h1>
-          <p class="subtext">Nhập địa chỉ email của bạn để nhận liên kết đặt lại mật khẩu.</p>
-          <form>
-            <div class="form-control"><label>Email</label><input class="input-field" type="email" placeholder="email@example.com"></div>
-            <button class="btn btn-primary" type="submit" style="width:100%">Gửi yêu cầu</button>
+          <p class="subtext">Nhập email để nhận mã xác nhận đặt lại mật khẩu.</p>
+          <form id="requestPasswordResetForm">
+            <div class="form-control"><label for="resetRequestEmail">Email</label><input class="input-field" id="resetRequestEmail" name="email" type="email" placeholder="email@example.com" autocomplete="email" required></div>
+            <button class="btn btn-primary" id="requestPasswordResetButton" type="submit" style="width:100%">Gửi mã xác nhận</button>
+            <p id="resetRequestMessage" role="status" aria-live="polite" hidden style="margin-top:14px"></p>
+            <p style="margin-top:18px;text-align:center;color:var(--muted)"><a class="inline-link" href="dang-nhap.html">Quay lại đăng nhập</a></p>
+          </form>
+          <form id="resetPasswordForm" hidden>
+            <input id="resetPasswordEmail" type="hidden">
+            <p class="subtext">Nhập mã đã gửi đến <strong id="resetTargetEmail"></strong> và chọn mật khẩu mới.</p>
+            <div class="form-control"><label for="resetPasswordCode">Mã xác nhận</label><input class="input-field" id="resetPasswordCode" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Nhập mã 6 số" required></div>
+            <div class="form-control"><label for="resetNewPassword">Mật khẩu mới</label><input class="input-field" id="resetNewPassword" name="newPassword" type="password" minlength="6" autocomplete="new-password" required></div>
+            <div class="form-control"><label for="resetConfirmPassword">Nhập lại mật khẩu mới</label><input class="input-field" id="resetConfirmPassword" name="confirmPassword" type="password" minlength="6" autocomplete="new-password" required></div>
+            <p id="resetPasswordMessage" role="status" aria-live="polite" hidden style="margin:0 0 14px"></p>
+            <button class="btn btn-primary" id="resetPasswordButton" type="submit" style="width:100%">Đổi mật khẩu</button>
+            <button class="btn btn-secondary" id="resendPasswordResetCodeButton" type="button" style="width:100%;margin-top:10px">Gửi lại mã</button>
             <p style="margin-top:18px;text-align:center;color:var(--muted)"><a class="inline-link" href="dang-nhap.html">Quay lại đăng nhập</a></p>
           </form>
         </div>
@@ -39,7 +51,7 @@
     </div>
   </main>
   <footer><div class="container footer-inner"><div><div class="footer-logo"><a href="index.html"><img src="logo.png" alt="Lunihome" class="footer-logo-img"></a></div><p class="footer-desc">Decorative Lighting • Thắp sáng không gian sống</p><div class="footer-contact"><div><i class="fa-solid fa-location-dot"></i> 123 Nguyễn Văn Linh, Quận 7, TP. Hồ Chí Minh</div><div><i class="fa-solid fa-envelope"></i> hello@lunihome.vn</div><div><i class="fa-solid fa-phone"></i> 0901 234 567</div></div></div></div><div class="copyright">© 2026 Lunihome. All rights reserved.</div></footer>
-  <script src="api.js"></script>
-  <script src="script.js?v=name-filter-guard"></script>
+  <script src="api.js?v=forgot-password-otp-1"></script>
+  <script src="script.js?v=forgot-password-otp-1"></script>
 </body>
 </html>
