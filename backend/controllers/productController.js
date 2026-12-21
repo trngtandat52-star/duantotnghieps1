@@ -89,15 +89,15 @@ exports.getProducts = async (req, res) => {
     `;
     const params = [];
 
-    // Lọc theo trạng thái hiển thị (is_active)
-    // Mặc định cho khách hàng là chỉ xem sản phẩm đang hiển thị (is_active = 1)
+    // Lọc theo trạng thái hiển thị (is_active) và trạng thái danh mục (c.status)
+    // Mặc định cho khách hàng là chỉ xem sản phẩm đang hiển thị (is_active = 1) thuộc danh mục đang hiển thị
     const showAll = include_hidden === 'true' || include_hidden === true || status === 'all';
     if (status === 'hidden' || is_active === '0' || is_active === 0) {
       query += ` AND COALESCE(p.is_active, 1) = 0`;
     } else if (status === 'active' || is_active === '1' || is_active === 1) {
       query += ` AND COALESCE(p.is_active, 1) = 1`;
     } else if (!showAll) {
-      query += ` AND COALESCE(p.is_active, 1) = 1`;
+      query += ` AND COALESCE(p.is_active, 1) = 1 AND (c.id IS NULL OR COALESCE(c.status, 'hien') != 'an')`;
     }
 
     // Tìm kiếm từ khóa

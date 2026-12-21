@@ -160,13 +160,52 @@
       <div class="container nav-inner">
         <div class="nav-item${isActive(['index.html'])}"><a class="nav-link" href="index.html">Trang chủ</a></div>
         <div class="nav-item${isActive(productPages)}"><a class="nav-link" href="san-pham.html">Sản phẩm</a></div>
-        <div class="nav-item"><a class="nav-link" href="#" data-mobile-dropdown>Danh mục <i class="fa-solid fa-chevron-down"></i></a><div class="dropdown"><a href="danh-muc.html?slug=den-tran">Đèn trần</a><a href="danh-muc.html?slug=den-tha">Đèn thả</a><a href="danh-muc.html?slug=den-ban">Đèn bàn</a><a href="danh-muc.html?slug=den-tuong">Đèn tường</a><a href="danh-muc.html?slug=den-ngu">Đèn ngủ</a><a href="danh-muc.html?slug=den-decor">Đèn decor</a></div></div>
+        <div class="nav-item"><a class="nav-link" href="#" data-mobile-dropdown>Danh mục <i class="fa-solid fa-chevron-down"></i></a><div class="dropdown" id="navCategoryDropdown"><a href="danh-muc.html?slug=den-tran">Đèn trần</a><a href="danh-muc.html?slug=den-tha">Đèn thả</a><a href="danh-muc.html?slug=den-ban">Đèn bàn</a><a href="danh-muc.html?slug=den-tuong">Đèn tường</a><a href="danh-muc.html?slug=den-ngu">Đèn ngủ</a><a href="danh-muc.html?slug=den-decor">Đèn decor</a></div></div>
         <div class="nav-item${isActive(blogPages)}"><a class="nav-link" href="bai-viet.html">Bài viết <i class="fa-solid fa-chevron-down"></i></a><div class="dropdown"><a href="bai-viet.html?danh_muc=tu-van">Tư vấn chiếu sáng</a><a href="bai-viet.html?danh_muc=trang-tri">Trang trí nhà</a><a href="bai-viet.html?danh_muc=xu-huong">Xu hướng đèn</a><a href="bai-viet.html?danh_muc=meo-hay">Mẹo hay</a></div></div>
         <div class="nav-item${isActive(['gioi-thieu.html'])}"><a class="nav-link" href="gioi-thieu.html">Giới thiệu</a></div>
         <div class="nav-item${isActive(['he-thong-cua-hang.html'])}"><a class="nav-link" href="he-thong-cua-hang.html">Hệ thống cửa hàng</a></div>
         <div class="nav-item${isActive(['thuong-hieu.html'])}"><a class="nav-link" href="thuong-hieu.html">Thương hiệu</a></div>
       </div>
     `;
+
+    // Đồng bộ danh mục đang hiển thị từ MySQL (ẩn các danh mục có status = 'an')
+    fetch(`${apiBaseUrl}/categories`, { cache: 'no-store' })
+      .then(function (res) { return res.json(); })
+      .then(function (json) {
+        if (!json || !json.success || !Array.isArray(json.data)) return;
+        const visibleCats = json.data.filter(function (c) {
+          return String(c.status || 'hien').toLowerCase() !== 'an';
+        });
+        const hiddenSlugs = new Set(
+          json.data
+            .filter(function (c) { return String(c.status || 'hien').toLowerCase() === 'an'; })
+            .map(function (c) { return String(c.slug || '').trim().toLowerCase(); })
+        );
+
+        const navDropdown = document.getElementById('navCategoryDropdown');
+        if (navDropdown && visibleCats.length > 0) {
+          navDropdown.innerHTML = visibleCats
+            .map(function (c) {
+              return `<a href="danh-muc.html?slug=${encodeURIComponent(c.slug || '')}">${escapeHtml(c.name || '')}</a>`;
+            })
+            .join('');
+        }
+
+        if (hiddenSlugs.size > 0) {
+          document.querySelectorAll('a[href*="danh-muc.html?slug="]').forEach(function (link) {
+            try {
+              const url = new URL(link.getAttribute('href'), window.location.href);
+              const slug = String(url.searchParams.get('slug') || '').trim().toLowerCase();
+              if (hiddenSlugs.has(slug)) {
+                const card = link.closest('.category-card, .cat-card');
+                if (card) card.style.display = 'none';
+                else link.style.display = 'none';
+              }
+            } catch (e) {}
+          });
+        }
+      })
+      .catch(function () {});
   };
 
   const renderFooterNavigation = function () {
