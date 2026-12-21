@@ -746,15 +746,19 @@
 
     const requestedPage = Number.parseInt(getQueryParam('page'), 10);
     const pageQuery = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-    const params = { page: pageQuery, limit: 6 };
     const path = pageName;
+    const keyword = path === 'tim-kiem.html' ? getQueryParam('q').trim() : '';
+    const isNameSearch = path === 'tim-kiem.html' && Boolean(keyword);
+    const params = {
+      page: isNameSearch ? 1 : pageQuery,
+      limit: isNameSearch ? 100 : 6
+    };
 
     if (path === 'danh-muc.html') {
       const slug = getQueryParam('slug') || 'den-tran';
       params.category = slug;
     }
     if (path === 'tim-kiem.html') {
-      const keyword = getQueryParam('q').trim();
       const searchInput = document.getElementById('searchInput');
       const searchHeading = document.querySelector('.page-banner h1');
       if (searchInput) searchInput.value = keyword;
@@ -785,6 +789,31 @@
       let res = await api.products.getAll(params);
       if (res && res.success && Array.isArray(res.data)) {
         const paginationContainer = document.querySelector('.paging');
+        if (isNameSearch) {
+          const matchingProducts = res.data.filter(function (product) {
+            return String(product.name || '').toLowerCase().includes(keyword.toLowerCase());
+          });
+          const pageSize = 6;
+          const totalPages = Math.max(1, Math.ceil(matchingProducts.length / pageSize));
+          const safePage = Math.min(pageQuery, totalPages);
+          if (safePage !== pageQuery) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('page', String(safePage));
+            window.history.replaceState({}, '', `${url.pathname}${url.search}`);
+          }
+          const toolbarCount = document.querySelector('.product-toolbar strong');
+          if (toolbarCount) toolbarCount.textContent = `${matchingProducts.length} sản phẩm`;
+          const start = (safePage - 1) * pageSize;
+          renderProductGrid(matchingProducts.slice(start, start + pageSize), grid);
+          if (paginationContainer) {
+            paginationContainer.innerHTML = totalPages > 1
+              ? buildPagination(safePage, totalPages)
+              : '';
+            paginationContainer.style.display = totalPages > 1 ? 'flex' : 'none';
+          }
+          return;
+        }
+
         const totalPages = Math.max(1, Number(res.totalPages) || 1);
         const safePage = Math.min(pageQuery, totalPages);
         if (safePage !== pageQuery) {
