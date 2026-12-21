@@ -1474,7 +1474,16 @@
     }
 
     // Tải danh sách voucher có thể bấm chọn trực tiếp
-    const voucherListEl = document.getElementById('availableCouponsBox') || document.getElementById('availableVouchersList');
+    let voucherListEl = document.getElementById('availableCouponsBox') || document.getElementById('availableVouchersList');
+    if (!voucherListEl && couponInput) {
+      const couponBox = couponInput.closest('.coupon-box');
+      if (couponBox && couponBox.parentNode) {
+        voucherListEl = document.createElement('div');
+        voucherListEl.id = 'availableCouponsBox';
+        voucherListEl.style.cssText = 'margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;';
+        couponBox.parentNode.insertBefore(voucherListEl, couponBox.nextSibling);
+      }
+    }
     if (voucherListEl) {
       fetch(`${apiBaseUrl}/coupons/available`, { cache: 'no-store' })
         .then(function (r) { return r.json(); })
