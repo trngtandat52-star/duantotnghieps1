@@ -1041,12 +1041,17 @@
           return;
         }
 
-        const res = await window.LunihomeAPI.auth.login(email, password);
-        if (res.success) {
-          const redirect = new URLSearchParams(window.location.search).get('redirect') || 'index.html';
-          window.location.href = redirect;
-        } else {
-          alert(res.message || 'Đăng nhập thất bại.');
+        try {
+          const res = await window.LunihomeAPI.auth.login(email, password);
+          if (res.success) {
+            const redirect = new URLSearchParams(window.location.search).get('redirect') || 'index.html';
+            window.location.href = redirect;
+          } else {
+            alert(res.message || 'Đăng nhập thất bại.');
+          }
+        } catch (error) {
+          console.error('Lỗi đăng nhập tài khoản:', error);
+          alert(error.message || 'Không thể kết nối máy chủ để đăng nhập. Vui lòng thử lại sau.');
         }
       });
     }

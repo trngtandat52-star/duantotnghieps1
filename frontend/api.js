@@ -6,7 +6,7 @@
 const isLocalHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
 const API_BASE_URL = isLocalHost
   ? 'http://localhost:5000/store-api'
-  : 'https://duantotnghieps1-production.up.railway.app/api';
+  : 'https://duantotnghieps1-production.up.railway.app/store-api';
 const ADMIN_API_BASE_URL = isLocalHost
   ? 'http://localhost:5000/api'
   : 'https://duantotnghieps1-production.up.railway.app/api';
@@ -162,16 +162,20 @@ const LunihomeAPI = {
 
     // Gọi API Đăng nhập
     async login(email, password) {
-      const res = await fetch(`${API_BASE_URL}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
-      });
-      const json = await res.json();
-      if (json.success && json.token) {
-        LunihomeAPI.auth.setSession(json.token, json.user);
+      try {
+        const res = await fetch(`${API_BASE_URL}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const json = await res.json();
+        if (json.success && json.token) {
+          LunihomeAPI.auth.setSession(json.token, json.user);
+        }
+        return json;
+      } catch (error) {
+        throw new Error('Không thể kết nối máy chủ. Kiểm tra backend và kết nối mạng.');
       }
-      return json;
     },
 
     // Lấy thông tin cá nhân hiện tại
