@@ -89,7 +89,7 @@ function ProductFormContent() {
   ];
 
   const [variants, setVariants] = useState<VariantDraft[]>([
-    { ma_sku: 'LH-24W-VA', kich_thuoc: '24W (Ø40cm)', mau_sac: 'Vàng ấm (3000K)', gia: '500000', so_luong_ton: '10', trang_thai: 'hien' },
+    { ma_sku: 'LH-24W-VA', kich_thuoc: '24W (Ø40cm)', mau_sac: 'Vàng ấm (3000K)', gia: '0', so_luong_ton: '0', trang_thai: 'hien' },
   ]);
   const [existingSpecs, setExistingSpecs] = useState<Record<string, any>>({});
 
@@ -129,19 +129,16 @@ function ProductFormContent() {
   };
 
   const handleAddVariantRow = () => {
-    const base = Number(formData.price) > 0 ? Number(formData.price) : 500000;
-    const maxPrice = variants.reduce((m, v) => Math.max(m, Number(v.gia) || 0), base - 100000);
-    const nextPrice = maxPrice + 100000;
     const nextIdx = variants.length + 1;
     const prefix = (formData.sku || 'LH').trim().toUpperCase().slice(0, 12);
     setVariants((prev) => [
       ...prev,
       {
         ma_sku: `${prefix}-BT${nextIdx}`,
-        kich_thuoc: `${12 * nextIdx}W`,
-        mau_sac: 'Vàng ấm (3000K)',
-        gia: String(nextPrice),
-        so_luong_ton: '10',
+        kich_thuoc: SIZE_PRESETS[(nextIdx - 1) % SIZE_PRESETS.length] || '24W (Ø40cm)',
+        mau_sac: COLOR_PRESETS[(nextIdx - 1) % COLOR_PRESETS.length] || 'Vàng ấm (3000K)',
+        gia: '0',
+        so_luong_ton: '0',
         trang_thai: 'hien',
       },
     ]);
