@@ -234,6 +234,8 @@
     const searchForm = document.getElementById('searchForm');
     const searchInput = document.getElementById('searchInput');
     if (searchForm && searchInput) {
+      searchInput.placeholder = 'Tìm theo tên sản phẩm...';
+      searchInput.setAttribute('aria-label', 'Tìm theo tên sản phẩm');
       searchForm.addEventListener('submit', function (e) {
         if (!searchInput.value.trim()) {
           e.preventDefault();
@@ -752,8 +754,19 @@
       params.category = slug;
     }
     if (path === 'tim-kiem.html') {
-      const keyword = getQueryParam('q');
-      if (keyword) params.search = keyword;
+      const keyword = getQueryParam('q').trim();
+      const searchInput = document.getElementById('searchInput');
+      const searchHeading = document.querySelector('.page-banner h1');
+      if (searchInput) searchInput.value = keyword;
+      if (searchHeading) {
+        searchHeading.textContent = keyword
+          ? `Kết quả tìm kiếm sản phẩm: “${keyword}”`
+          : 'Tìm kiếm theo tên sản phẩm';
+      }
+      if (keyword) {
+        params.search = keyword;
+        params.searchByName = 'true';
+      }
     }
     if (path === 'san-pham.html') {
       if (getQueryParam('sort')) params.sort = getQueryParam('sort');
