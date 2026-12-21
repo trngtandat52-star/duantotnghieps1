@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS `categories` (
   `description` TEXT DEFAULT NULL,
   `icon` VARCHAR(100) DEFAULT NULL,
   `image` VARCHAR(500) DEFAULT NULL,
+  `status` ENUM('hien', 'an') NOT NULL DEFAULT 'hien',
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

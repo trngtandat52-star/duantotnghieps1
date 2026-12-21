@@ -1,8 +1,28 @@
 const pool = require('../config/db');
 
+let categoryStatusColumnReady = false;
+async function ensureCategoryStatusColumn() {
+  if (categoryStatusColumnReady) return;
+  try {
+    const [cols] = await pool.query(
+      `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'categories' AND COLUMN_NAME = 'status'`
+    );
+    if (cols.length === 0) {
+      await pool.query(
+        "ALTER TABLE categories ADD COLUMN status ENUM('hien', 'an') NOT NULL DEFAULT 'hien' AFTER image"
+      );
+    }
+    categoryStatusColumnReady = true;
+  } catch (err) {
+    console.error('Lỗi ensureCategoryStatusColumn:', err.message);
+  }
+}
+
 // [GET] /api/categories - Lấy tất cả danh mục kèm số lượng sản phẩm
 exports.getAllCategories = async (req, res) => {
   try {
+    await ensureCategoryStatusColumn();
     const query = `
       SELECT c.*, COUNT(p.id) as product_count
       FROM categories c
@@ -70,6 +90,7 @@ function slugify(text) {
 // [POST] /api/categories - Thêm danh mục mới (Admin)
 exports.createCategory = async (req, res) => {
   try {
+    await ensureCategoryStatusColumn();
     const { name, slug, description, icon, image, status } = req.body;
     if (!name) {
       return res.status(400).json({
@@ -111,6 +132,7 @@ exports.createCategory = async (req, res) => {
 // [PUT] /api/categories/:id - Cập nhật danh mục (Admin)
 exports.updateCategory = async (req, res) => {
   try {
+    await ensureCategoryStatusColumn();
     const categoryId = req.params.id;
     const { name, slug, description, icon, image, status } = req.body;
 
