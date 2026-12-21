@@ -237,6 +237,7 @@ exports.getProducts = async (req, res) => {
       images: safeJsonParse(item.images, [item.thumbnail])
     }));
 
+    res.set('Cache-Control', 'no-store');
     return res.json({
       success: true,
       count: formattedProducts.length,
@@ -283,6 +284,14 @@ exports.getProductDetail = async (req, res) => {
     }
 
     const product = rows[0];
+    const includeHidden = req.query.include_hidden === 'true' || req.query.include_hidden === true;
+    if (isNaN(slug) && !includeHidden && Number(product.is_active ?? 1) === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Sản phẩm hiện đang bị ẩn hoặc ngừng kinh doanh.'
+      });
+    }
+    res.set('Cache-Control', 'no-store');
     product.variants_size = safeJsonParse(product.variants_size, ['12W', '24W', '36W']);
     product.variants_color = safeJsonParse(product.variants_color, ['Ánh sáng Vàng 3000K', 'Trung tính 4000K', 'Trắng sáng 6500K']);
     product.specifications = safeJsonParse(product.specifications, {});

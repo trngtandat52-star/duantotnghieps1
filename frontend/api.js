@@ -463,12 +463,17 @@ const LunihomeAPI = {
     async getAll(params = {}) {
       const query = new URLSearchParams(params).toString();
       const url = `${API_BASE_URL}/products${query ? `?${query}` : ''}`;
-      const res = await fetch(url);
-      return await res.json();
+      const res = await fetch(url, { cache: 'no-store' });
+      const json = await res.json();
+      const showHidden = params.include_hidden === true || params.include_hidden === 'true' || params.status === 'all' || params.status === 'hidden';
+      if (!showHidden && json && json.success && Array.isArray(json.data)) {
+        json.data = json.data.filter(p => Number(p.is_active ?? 1) !== 0);
+      }
+      return json;
     },
 
     async getBySlug(slug) {
-      const res = await fetch(`${API_BASE_URL}/products/${encodeURIComponent(slug)}`);
+      const res = await fetch(`${API_BASE_URL}/products/${encodeURIComponent(slug)}`, { cache: 'no-store' });
       return await res.json();
     },
 
