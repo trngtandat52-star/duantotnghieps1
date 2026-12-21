@@ -5,8 +5,8 @@
 
 const isLocalHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
 const API_BASE_URL = isLocalHost
-  ? 'http://localhost:5000/store-api'
-  : 'https://duantotnghieps1-production.up.railway.app/store-api';
+  ? 'http://localhost:5000/api'
+  : 'https://duantotnghieps1-production.up.railway.app/api';
 const ADMIN_API_BASE_URL = isLocalHost
   ? 'http://localhost:5000/api'
   : 'https://duantotnghieps1-production.up.railway.app/api';

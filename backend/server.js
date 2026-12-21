@@ -73,19 +73,21 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
-// Gắn các Routes API
-app.use('/api/admin', adminRoutes);
-app.use('/api/auth', authRoutes);
-app.use('/api/products', productRoutes);
-app.use('/api/categories', categoryRoutes);
-app.use('/api/brands', brandRoutes);
-app.use('/api/banners', bannerRoutes);
-app.use('/api/stores', storeRoutes);
-app.use('/api/cart', cartRoutes);
-app.use('/api/wishlist', wishlistRoutes);
-app.use('/api/orders', orderRoutes);
-app.use('/api/coupons', couponRoutes);
-app.use('/api/posts', postRoutes);
+// Gắn các Routes API (hỗ trợ cả /api và /store-api để tránh lỗi khi frontend gọi /store-api)
+for (const prefix of ['/api', '/store-api']) {
+  app.use(`${prefix}/admin`, adminRoutes);
+  app.use(`${prefix}/auth`, authRoutes);
+  app.use(`${prefix}/products`, productRoutes);
+  app.use(`${prefix}/categories`, categoryRoutes);
+  app.use(`${prefix}/brands`, brandRoutes);
+  app.use(`${prefix}/banners`, bannerRoutes);
+  app.use(`${prefix}/stores`, storeRoutes);
+  app.use(`${prefix}/cart`, cartRoutes);
+  app.use(`${prefix}/wishlist`, wishlistRoutes);
+  app.use(`${prefix}/orders`, orderRoutes);
+  app.use(`${prefix}/coupons`, couponRoutes);
+  app.use(`${prefix}/posts`, postRoutes);
+}
 
 // Xử lý route không tồn tại (404)
 app.use((req, res) => {
