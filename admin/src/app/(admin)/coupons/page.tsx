@@ -104,8 +104,8 @@ export default function CouponsPage() {
       return;
     }
 
-    if (formData.discount_type === 'percent' && discountVal > 100) {
-      showToast('Mức giảm theo phần trăm chỉ được trong khoảng từ 1% đến 100%!', 'warning');
+    if (formData.discount_type === 'percent' && discountVal > 50) {
+      showToast('Mức giảm theo phần trăm tối đa là 50% (từ 1% đến 50%)!', 'warning');
       return;
     }
 
@@ -367,9 +367,9 @@ export default function CouponsPage() {
                     type="number"
                     required
                     min="1"
-                    max={formData.discount_type === 'percent' ? 100 : undefined}
+                    max={formData.discount_type === 'percent' ? 50 : undefined}
                     step="1"
-                    placeholder={formData.discount_type === 'percent' ? '1 - 100 (%)' : '100000'}
+                    placeholder={formData.discount_type === 'percent' ? '1 - 50 (%)' : '100000'}
                     value={formData.discount_value}
                     onChange={(e) => setFormData({ ...formData, discount_value: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"

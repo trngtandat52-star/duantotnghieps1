@@ -203,10 +203,10 @@ exports.createCoupon = async (req, res) => {
         message: 'Giá trị giảm phải lớn hơn 0.'
       });
     }
-    if (finalType === 'percent' && finalValue > 100) {
+    if (finalType === 'percent' && finalValue > 50) {
       return res.status(400).json({
         success: false,
-        message: 'Mức giảm theo phần trăm chỉ được trong khoảng từ 1% đến 100%.'
+        message: 'Mức giảm theo phần trăm tối đa là 50% (chỉ được nhập từ 1% đến 50%).'
       });
     }
 
@@ -298,10 +298,10 @@ exports.updateCoupon = async (req, res) => {
         message: 'Giá trị giảm phải lớn hơn 0.'
       });
     }
-    if (finalType === 'percent' && finalValue > 100) {
+    if (finalType === 'percent' && finalValue > 50) {
       return res.status(400).json({
         success: false,
-        message: 'Mức giảm theo phần trăm chỉ được trong khoảng từ 1% đến 100%.'
+        message: 'Mức giảm theo phần trăm tối đa là 50% (chỉ được nhập từ 1% đến 50%).'
       });
     }
 
