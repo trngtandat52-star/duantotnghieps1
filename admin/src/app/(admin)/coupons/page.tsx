@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { api, formatCurrency } from '@/lib/api';
 import { Coupon } from '@/lib/types';
 import { Icons } from '@/components/Icons';
+import { CustomSelect } from '@/components/CustomSelect';
 import { useToast } from '@/context/ToastContext';
 
 export default function CouponsPage() {
@@ -347,14 +348,15 @@ export default function CouponsPage() {
                   <label className="block text-xs font-semibold text-[#2b251f] mb-1">
                     Loại giảm
                   </label>
-                  <select
+                  <CustomSelect
                     value={formData.discount_type}
-                    onChange={(e) => setFormData({ ...formData, discount_type: e.target.value as any })}
-                    className="w-full px-3 py-2.5 rounded-xl bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
-                  >
-                    <option value="fixed">Số tiền cố định (VNĐ)</option>
-                    <option value="percent">Phần trăm (%)</option>
-                  </select>
+                    onChange={(val) => setFormData({ ...formData, discount_type: val as 'fixed' | 'percent' })}
+                    placeholder="Chọn loại giảm..."
+                    options={[
+                      { value: 'fixed', label: 'Số tiền cố định (VNĐ)' },
+                      { value: 'percent', label: 'Phần trăm (%)' },
+                    ]}
+                  />
                 </div>
 
                 <div>

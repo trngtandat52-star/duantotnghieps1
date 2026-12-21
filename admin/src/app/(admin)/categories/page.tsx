@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { Category } from '@/lib/types';
 import { Icons } from '@/components/Icons';
+import { CustomSelect } from '@/components/CustomSelect';
 import { useToast } from '@/context/ToastContext';
 
 // Helper tạo slug tiếng Việt
@@ -357,17 +358,18 @@ export default function CategoriesPage() {
 
               {/* 3. Trạng thái */}
               <div>
-                <label className="block text-xs font-semibold text-[#2b251f] mb-1">
+                <label className="block text-xs font-semibold text-[#2b251f] mb-1.5">
                   Trạng thái hiển thị
                 </label>
-                <select
+                <CustomSelect
                   value={formData.status}
-                  onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20 cursor-pointer"
-                >
-                  <option value="hien">🟢 Hiển thị (Công khai trên cửa hàng)</option>
-                  <option value="an">⚪ Ẩn (Tạm ngưng hiển thị)</option>
-                </select>
+                  onChange={(val) => setFormData({ ...formData, status: val })}
+                  placeholder="Chọn trạng thái hiển thị..."
+                  options={[
+                    { value: 'hien', label: '🟢 Hiển thị (Công khai trên cửa hàng)' },
+                    { value: 'an', label: '⚪ Ẩn (Tạm ngưng hiển thị)' },
+                  ]}
+                />
               </div>
 
               <div className="pt-4 border-t border-[#eedfca] flex items-center justify-end gap-3">
