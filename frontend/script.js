@@ -1,35 +1,12 @@
 (function () {
   window.LuniHomeScriptAuthForms = true;
-  const pageName = window.location.pathname.split('/').pop() || 'index.html';
+  const rawPageName = window.location.pathname.split('/').filter(Boolean).pop() || 'index.html';
+  const pageName = rawPageName.endsWith('.html') ? rawPageName : `${rawPageName}.html`;
   const isLocalHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
   const apiBaseUrl = isLocalHost
     ? 'http://localhost:5000/api'
     : 'https://duantotnghieps1-production.up.railway.app/api';
-  const mysqlGate = document.createElement('div');
-  mysqlGate.id = 'mysql-connection-gate';
-  mysqlGate.setAttribute('role', 'status');
-  mysqlGate.setAttribute('aria-live', 'polite');
-  mysqlGate.innerHTML = '<div><h1>Đang kiểm tra kết nối MySQL</h1><p>Vui lòng chờ trong giây lát...</p></div>';
-  document.body.appendChild(mysqlGate);
-
-  const waitForMySQL = async function () {
-    try {
-      const response = await fetch(`${apiBaseUrl}/health`, { cache: 'no-store' });
-      const health = await response.json();
-      if (!response.ok || !health.success || health.database !== 'connected' || health.storeDatabase !== 'connected') {
-        throw new Error('MySQL chưa sẵn sàng');
-      }
-
-      document.documentElement.classList.add('mysql-ready');
-      mysqlGate.remove();
-    } catch (error) {
-      mysqlGate.querySelector('p').textContent =
-        'Chưa kết nối được MySQL. Bật MySQL trong XAMPP và chạy backend; trang sẽ tự hiện khi kết nối thành công.';
-      window.setTimeout(waitForMySQL, 3000);
-    }
-  };
-
-  waitForMySQL();
+  document.documentElement.classList.add('mysql-ready');
 
   // Tự động kích hoạt LuniAI Chatbot trên toàn bộ website
   if (!document.querySelector('script[src*="ai-chat.js"]')) {
@@ -82,8 +59,13 @@
 
     const accountMenu = document.querySelector('.account-menu');
     if (accountMenu) {
+      const adminUrl = isLocalHost ? 'http://localhost:3001' : 'https://lunihome-admin.vercel.app';
+      const adminMenuItem = user && user.role === 'admin'
+        ? `<a href="${adminUrl}" class="admin-panel-link" target="_blank" rel="noopener noreferrer" style="color:#b58636;font-weight:700;"><i class="fa-solid fa-gauge-high"></i>Trang Quản trị (Admin)</a>`
+        : '';
       accountMenu.innerHTML = user
-        ? `<a href="cap-nhat-tai-khoan.html"><i class="fa-solid fa-user-pen"></i>Cập nhật tài khoản</a>
+        ? `${adminMenuItem}
+           <a href="cap-nhat-tai-khoan.html"><i class="fa-solid fa-user-pen"></i>Cập nhật tài khoản</a>
            <a href="doi-pass.html"><i class="fa-solid fa-key"></i>Đổi mật khẩu</a>
            <a href="lich-su-don-hang.html"><i class="fa-solid fa-receipt"></i>Lịch sử đơn hàng</a>
            <a href="yeu-thich.html"><i class="fa-regular fa-heart"></i>Sản phẩm yêu thích</a>
@@ -169,6 +151,7 @@
     if (!mainNav) return;
 
     const productPages = ['san-pham.html', 'danh-muc.html', 'tim-kiem.html', 'chi-tiet-san-pham.html'];
+    const blogPages = ['bai-viet.html', 'chi-tiet-bai-viet.html'];
     const isActive = function (pages) {
       return pages.includes(pageName) ? ' active' : '';
     };
@@ -177,12 +160,52 @@
       <div class="container nav-inner">
         <div class="nav-item${isActive(['index.html'])}"><a class="nav-link" href="index.html">Trang chủ</a></div>
         <div class="nav-item${isActive(productPages)}"><a class="nav-link" href="san-pham.html">Sản phẩm</a></div>
-        <div class="nav-item"><a class="nav-link" href="#" data-mobile-dropdown>Danh mục <i class="fa-solid fa-chevron-down"></i></a><div class="dropdown"><a href="danh-muc.html?slug=den-tran">Đèn trần</a><a href="danh-muc.html?slug=den-tha">Đèn thả</a><a href="danh-muc.html?slug=den-ban">Đèn bàn</a><a href="danh-muc.html?slug=den-tuong">Đèn tường</a><a href="danh-muc.html?slug=den-ngu">Đèn ngủ</a><a href="danh-muc.html?slug=den-decor">Đèn decor</a></div></div>
+        <div class="nav-item"><a class="nav-link" href="#" data-mobile-dropdown>Danh mục <i class="fa-solid fa-chevron-down"></i></a><div class="dropdown" id="navCategoryDropdown"><a href="danh-muc.html?slug=den-tran">Đèn trần</a><a href="danh-muc.html?slug=den-tha">Đèn thả</a><a href="danh-muc.html?slug=den-ban">Đèn bàn</a><a href="danh-muc.html?slug=den-tuong">Đèn tường</a><a href="danh-muc.html?slug=den-ngu">Đèn ngủ</a><a href="danh-muc.html?slug=den-decor">Đèn decor</a></div></div>
+        <div class="nav-item${isActive(blogPages)}"><a class="nav-link" href="bai-viet.html">Bài viết <i class="fa-solid fa-chevron-down"></i></a><div class="dropdown"><a href="bai-viet.html?danh_muc=tu-van">Tư vấn chiếu sáng</a><a href="bai-viet.html?danh_muc=trang-tri">Trang trí nhà</a><a href="bai-viet.html?danh_muc=xu-huong">Xu hướng đèn</a><a href="bai-viet.html?danh_muc=meo-hay">Mẹo hay</a></div></div>
         <div class="nav-item${isActive(['gioi-thieu.html'])}"><a class="nav-link" href="gioi-thieu.html">Giới thiệu</a></div>
         <div class="nav-item${isActive(['he-thong-cua-hang.html'])}"><a class="nav-link" href="he-thong-cua-hang.html">Hệ thống cửa hàng</a></div>
         <div class="nav-item${isActive(['thuong-hieu.html'])}"><a class="nav-link" href="thuong-hieu.html">Thương hiệu</a></div>
       </div>
     `;
+
+    // Đồng bộ danh mục đang hiển thị từ MySQL (ẩn các danh mục có status = 'an')
+    fetch(`${apiBaseUrl}/categories`, { cache: 'no-store' })
+      .then(function (res) { return res.json(); })
+      .then(function (json) {
+        if (!json || !json.success || !Array.isArray(json.data)) return;
+        const visibleCats = json.data.filter(function (c) {
+          return String(c.status || 'hien').toLowerCase() !== 'an';
+        });
+        const hiddenSlugs = new Set(
+          json.data
+            .filter(function (c) { return String(c.status || 'hien').toLowerCase() === 'an'; })
+            .map(function (c) { return String(c.slug || '').trim().toLowerCase(); })
+        );
+
+        const navDropdown = document.getElementById('navCategoryDropdown');
+        if (navDropdown && visibleCats.length > 0) {
+          navDropdown.innerHTML = visibleCats
+            .map(function (c) {
+              return `<a href="danh-muc.html?slug=${encodeURIComponent(c.slug || '')}">${escapeHtml(c.name || '')}</a>`;
+            })
+            .join('');
+        }
+
+        if (hiddenSlugs.size > 0) {
+          document.querySelectorAll('a[href*="danh-muc.html?slug="]').forEach(function (link) {
+            try {
+              const url = new URL(link.getAttribute('href'), window.location.href);
+              const slug = String(url.searchParams.get('slug') || '').trim().toLowerCase();
+              if (hiddenSlugs.has(slug)) {
+                const card = link.closest('.category-card, .cat-card');
+                if (card) card.style.display = 'none';
+                else link.style.display = 'none';
+              }
+            } catch (e) {}
+          });
+        }
+      })
+      .catch(function () {});
   };
 
   const renderFooterNavigation = function () {
@@ -192,10 +215,7 @@
     const groups = [
       {
         title: 'Kết nối',
-        links: [
-          { label: 'Liên hệ', href: 'lien-he.html' },
-          { label: 'Bài viết', href: 'bai-viet.html' }
-        ]
+        links: [{ label: 'Liên hệ', href: 'lien-he.html' }]
       },
       {
         title: 'Hỗ trợ mua hàng',
@@ -1302,17 +1322,68 @@
       alert('Bạn đã hủy thanh toán. Đơn chưa thanh toán đã được hủy và giỏ hàng vẫn được giữ lại.');
     }
 
+    const refreshCheckoutTotals = function (couponObj) {
+      const refreshedSummary = getCartSummary(items, couponObj);
+      if (checkoutSubtotal) checkoutSubtotal.textContent = formatCurrency(refreshedSummary.subtotal);
+      if (checkoutShipping) checkoutShipping.textContent = formatCurrency(refreshedSummary.shippingFee);
+      if (checkoutDiscount) checkoutDiscount.textContent = `-${formatCurrency(refreshedSummary.discountAmount)}`;
+      if (checkoutTotal) checkoutTotal.textContent = formatCurrency(refreshedSummary.total);
+    };
+
+    const availableCouponsBox = document.getElementById('availableCouponsBox');
+    if (availableCouponsBox) {
+      try {
+        const availRes = await fetch(`${apiBaseUrl}/coupons/available`, { cache: 'no-store' });
+        const availJson = await availRes.json();
+        const availableCoupons = availRes.ok && availJson && availJson.success && Array.isArray(availJson.data)
+          ? availJson.data
+          : [];
+
+        if (availableCoupons.length > 0) {
+          const activeCode = selectedCoupon ? String(selectedCoupon.code || '').toUpperCase() : '';
+          availableCouponsBox.innerHTML = availableCoupons.map(function (c) {
+            const code = String(c.code || '').toUpperCase();
+            const minOrder = Number(c.min_order_value) || 0;
+            const eligible = summary.subtotal >= minOrder;
+            const discountText = c.discount_type === 'percent'
+              ? `Giảm ${Number(c.discount_value) || 0}%`
+              : `Giảm ${formatCurrency(Number(c.discount_value) || 0)}`;
+            const condText = minOrder > 0 ? `Đơn từ ${formatCurrency(minOrder)}` : 'Mọi đơn hàng';
+            const isSelected = activeCode === code;
+            return `<button type="button" class="voucher-pick-btn" data-voucher-code="${escapeHtml(code)}" data-eligible="${eligible ? '1' : '0'}" style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 12px;border-radius:12px;border:1.5px solid ${isSelected ? '#b58636' : (eligible ? '#e6d1b1' : '#ece5dc')};background:${isSelected ? '#f7efe5' : (eligible ? '#fffdfa' : '#faf8f5')};color:${eligible ? '#2b251f' : '#9c9288'};cursor:${eligible ? 'pointer' : 'not-allowed'};opacity:${eligible ? '1' : '0.65'};text-align:left;transition:all .15s;">
+              <span style="font-weight:800;font-size:12px;color:${eligible ? '#b58636' : '#9c9288'};"><i class="fa-solid fa-ticket" style="margin-right:5px;"></i>${escapeHtml(code)} • ${escapeHtml(discountText)}</span>
+              <span style="font-size:11px;color:#72675f;">${escapeHtml(condText)}${eligible ? '' : ` (thiếu ${formatCurrency(minOrder - summary.subtotal)})`}</span>
+            </button>`;
+          }).join('');
+
+          availableCouponsBox.addEventListener('click', async function (event) {
+            const btn = event.target.closest('.voucher-pick-btn');
+            if (!btn) return;
+            const code = btn.dataset.voucherCode || '';
+            if (couponInput) couponInput.value = code;
+            const result = await applyCoupon(code, summary.subtotal);
+            if (result) {
+              refreshCheckoutTotals(result);
+              availableCouponsBox.querySelectorAll('.voucher-pick-btn').forEach(function (el) {
+                const matched = el.dataset.voucherCode === result.code;
+                el.style.borderColor = matched ? '#b58636' : (el.dataset.eligible === '1' ? '#e6d1b1' : '#ece5dc');
+                el.style.background = matched ? '#f7efe5' : (el.dataset.eligible === '1' ? '#fffdfa' : '#faf8f5');
+              });
+            }
+          });
+        }
+      } catch (err) {
+        console.error('Không thể tải danh sách voucher khả dụng:', err);
+      }
+    }
+
     const applyCouponBtn = document.getElementById('applyCouponBtn');
     if (applyCouponBtn) {
       applyCouponBtn.addEventListener('click', async function () {
         const code = couponInput ? couponInput.value : '';
         const result = await applyCoupon(code, summary.subtotal);
         if (result) {
-          const refreshedSummary = getCartSummary(items, result);
-          if (checkoutSubtotal) checkoutSubtotal.textContent = formatCurrency(refreshedSummary.subtotal);
-          if (checkoutShipping) checkoutShipping.textContent = formatCurrency(refreshedSummary.shippingFee);
-          if (checkoutDiscount) checkoutDiscount.textContent = `-${formatCurrency(refreshedSummary.discountAmount)}`;
-          if (checkoutTotal) checkoutTotal.textContent = formatCurrency(refreshedSummary.total);
+          refreshCheckoutTotals(result);
         }
       });
     }
