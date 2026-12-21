@@ -6,31 +6,7 @@
   const apiBaseUrl = isLocalHost
     ? 'http://localhost:5000/api'
     : 'https://duantotnghieps1-production.up.railway.app/api';
-  const mysqlGate = document.createElement('div');
-  mysqlGate.id = 'mysql-connection-gate';
-  mysqlGate.setAttribute('role', 'status');
-  mysqlGate.setAttribute('aria-live', 'polite');
-  mysqlGate.innerHTML = '<div><h1>Đang kiểm tra kết nối MySQL</h1><p>Vui lòng chờ trong giây lát...</p></div>';
-  document.body.appendChild(mysqlGate);
-
-  const waitForMySQL = async function () {
-    try {
-      const response = await fetch(`${apiBaseUrl}/health`, { cache: 'no-store' });
-      const health = await response.json();
-      if (!response.ok || !health.success || health.database !== 'connected' || health.storeDatabase !== 'connected') {
-        throw new Error('MySQL chưa sẵn sàng');
-      }
-
-      document.documentElement.classList.add('mysql-ready');
-      mysqlGate.remove();
-    } catch (error) {
-      mysqlGate.querySelector('p').textContent =
-        'Chưa kết nối được MySQL. Bật MySQL trong XAMPP và chạy backend; trang sẽ tự hiện khi kết nối thành công.';
-      window.setTimeout(waitForMySQL, 3000);
-    }
-  };
-
-  waitForMySQL();
+  document.documentElement.classList.add('mysql-ready');
 
   // Tự động kích hoạt LuniAI Chatbot trên toàn bộ website
   if (!document.querySelector('script[src*="ai-chat.js"]')) {
