@@ -195,6 +195,21 @@ exports.createCoupon = async (req, res) => {
       });
     }
 
+    const finalType = discount_type === 'percent' ? 'percent' : 'fixed';
+    const finalValue = Number(discount_value);
+    if (!Number.isFinite(finalValue) || finalValue <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Giá trị giảm phải lớn hơn 0.'
+      });
+    }
+    if (finalType === 'percent' && finalValue > 100) {
+      return res.status(400).json({
+        success: false,
+        message: 'Mức giảm theo phần trăm chỉ được trong khoảng từ 1% đến 100%.'
+      });
+    }
+
     const startVal = normalizeDateBoundary(start_date, false);
     const endVal = normalizeDateBoundary(end_date, true);
     if (startVal && endVal && new Date(endVal) < new Date(startVal)) {
@@ -268,6 +283,25 @@ exports.updateCoupon = async (req, res) => {
       return res.status(404).json({
         success: false,
         message: 'Không tìm thấy mã giảm giá.'
+      });
+    }
+
+    const finalType = discount_type
+      ? (discount_type === 'percent' ? 'percent' : 'fixed')
+      : existing[0].discount_type;
+    const finalValue = discount_value !== undefined
+      ? Number(discount_value)
+      : Number(existing[0].discount_value);
+    if (!Number.isFinite(finalValue) || finalValue <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Giá trị giảm phải lớn hơn 0.'
+      });
+    }
+    if (finalType === 'percent' && finalValue > 100) {
+      return res.status(400).json({
+        success: false,
+        message: 'Mức giảm theo phần trăm chỉ được trong khoảng từ 1% đến 100%.'
       });
     }
 

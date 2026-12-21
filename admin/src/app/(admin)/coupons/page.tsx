@@ -97,6 +97,17 @@ export default function CouponsPage() {
       return;
     }
 
+    const discountVal = Number(formData.discount_value);
+    if (!Number.isFinite(discountVal) || discountVal <= 0) {
+      showToast('Giá trị giảm phải lớn hơn 0.', 'warning');
+      return;
+    }
+
+    if (formData.discount_type === 'percent' && discountVal > 100) {
+      showToast('Mức giảm theo phần trăm chỉ được trong khoảng từ 1% đến 100%!', 'warning');
+      return;
+    }
+
     if (formData.start_date && formData.end_date && formData.end_date < formData.start_date) {
       showToast('Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu.', 'warning');
       return;
@@ -225,7 +236,7 @@ export default function CouponsPage() {
                     </td>
                     <td className="py-3 px-3 font-bold text-[#b58636]">
                       {c.discount_type === 'percent'
-                        ? `${c.discount_value}%`
+                        ? `${Number(c.discount_value)}%`
                         : formatCurrency(c.discount_value)}
                     </td>
                     <td className="py-3 px-3 font-mono text-[#72675f]">
@@ -353,7 +364,10 @@ export default function CouponsPage() {
                   <input
                     type="number"
                     required
-                    placeholder={formData.discount_type === 'percent' ? '10 (tức 10%)' : '100000'}
+                    min="1"
+                    max={formData.discount_type === 'percent' ? 100 : undefined}
+                    step="1"
+                    placeholder={formData.discount_type === 'percent' ? '1 - 100 (%)' : '100000'}
                     value={formData.discount_value}
                     onChange={(e) => setFormData({ ...formData, discount_value: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
