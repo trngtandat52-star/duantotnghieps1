@@ -1779,13 +1779,19 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function renderProductCard(p) {
-      const safeName = (p.name || '').replace(/'/g, "\\'");
+      const priceNum = Number(p.price || 0);
+      const origNum = Number(p.original_price || 0);
+      const hasDiscount = origNum > priceNum && priceNum > 0;
+      const discountPct = hasDiscount ? Math.round((1 - priceNum / origNum) * 100) : 0;
+      const badgeLabel = p.badge || (discountPct >= 5 ? `-${discountPct}%` : '');
+      const isOutOfStock = Number(p.stock) <= 0;
       return `
         <article class="product-card">
           <a class="product-image" href="chi-tiet-san-pham.html?slug=${encodeURIComponent(p.slug || '')}">
-            ${p.badge ? `<span class="badge">${p.badge}</span>` : ''}
-            <button class="favorite" type="button" data-product="${p.name}" data-product-id="${p.id}"><i class="fa-regular fa-heart"></i></button>
+            ${badgeLabel ? `<span class="badge">${badgeLabel}</span>` : ''}
+            <button class="favorite" type="button" data-product="${p.name}" data-product-id="${p.id}" aria-label="Yêu thích"><i class="fa-regular fa-heart"></i></button>
             <img src="${p.thumbnail || 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80'}" alt="${p.name}" loading="lazy">
+            <span class="product-quick-view">Xem chi tiết <i class="fa-solid fa-arrow-right"></i></span>
           </a>
           <div class="product-info">
             <span class="product-brand">${p.brand_name || 'LumiHome'}</span>
@@ -1793,10 +1799,14 @@ document.addEventListener('DOMContentLoaded', function () {
             <div class="product-meta">
               <span class="rating">★★★★★</span>
               <span>${p.review_count || 0} đánh giá</span>
+              ${isOutOfStock ? '<span class="stock-pill out">Hết hàng</span>' : ''}
             </div>
             <div class="product-bottom">
-              <span class="price">${Number(p.price || 0).toLocaleString('vi-VN')}đ</span>
-              <button class="cart-btn add-to-cart-btn" type="button" data-id="${p.id}" data-name="${p.name}" data-stock="${p.stock}" ${Number(p.stock) <= 0 ? 'disabled style="opacity:0.4;cursor:not-allowed;" title="Hết hàng"' : ''}><i class="fa-solid fa-cart-plus"></i></button>
+              <div class="price-wrap">
+                <span class="price">${priceNum.toLocaleString('vi-VN')}đ</span>
+                ${hasDiscount ? `<span class="price-old">${origNum.toLocaleString('vi-VN')}đ</span>` : ''}
+              </div>
+              <button class="cart-btn add-to-cart-btn" type="button" data-id="${p.id}" data-name="${p.name}" data-stock="${p.stock}" ${isOutOfStock ? 'disabled style="opacity:0.4;cursor:not-allowed;" title="Hết hàng"' : 'title="Thêm vào giỏ hàng"'}><i class="fa-solid fa-cart-plus"></i></button>
             </div>
           </div>
         </article>

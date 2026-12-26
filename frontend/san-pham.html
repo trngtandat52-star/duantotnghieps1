@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="catalog-page">
   <div class="topbar"><div class="container topbar-inner"><div class="topbar-left"><span><i class="fa-solid fa-truck-fast"></i> Giao hàng toàn quốc</span><span><i class="fa-solid fa-shield-heart"></i> Sản phẩm chính hãng</span></div><div class="topbar-right"><span><i class="fa-solid fa-phone"></i> 0901 234 567</span><span>Hỗ trợ 08:00 - 21:00</span></div></div></div>
 
   <header class="header"><div class="container header-main">
@@ -34,46 +34,53 @@
   </div></nav>
 
   <main>
-    <div class="page-banner">
-      <div class="container">
-        <div>
-          <div class="breadcrumbs"><a href="index.html">Trang chủ</a> / <span>Sản phẩm</span></div>
-          <h1>Tất cả sản phẩm</h1>
+    <section class="catalog-hero" aria-label="Giới thiệu bộ sưu tập sản phẩm">
+      <div class="catalog-hero-inner">
+        <div class="breadcrumbs"><a href="index.html">Trang chủ</a><span>/</span><span>Sản phẩm</span></div>
+        <span class="page-eyebrow"><i class="fa-solid fa-sparkles"></i> LUMIHOME COLLECTION</span>
+        <h1>Bộ sưu tập đèn trang trí</h1>
+        <p>Tuyển chọn những mẫu đèn trần, đèn thả, đèn bàn và đèn ngủ hiện đại — nâng tầm ánh sáng ấm áp và thẩm mỹ cho từng không gian sống.</p>
+        <div class="catalog-hero-badges">
+          <span><i class="fa-solid fa-shield-halved"></i> Chính hãng 100%</span>
+          <span><i class="fa-solid fa-award"></i> Bảo hành 24 tháng</span>
+          <span><i class="fa-solid fa-truck-fast"></i> Giao nhanh toàn quốc</span>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="container section">
+    <div class="container section catalog-section">
       <div class="layout-grid catalog-layout">
-        <div>
+        <div class="catalog-main">
           <div class="product-toolbar">
-            <div><strong>120 sản phẩm</strong></div>
-            <label class="sort-box">Sắp xếp
+            <div class="toolbar-count">
+              <span class="toolbar-dot"></span>
+              <strong>Đang tải sản phẩm...</strong>
+            </div>
+            <label class="sort-box">
+              <span>Sắp xếp theo</span>
               <select aria-label="Sắp xếp sản phẩm"><option value="Mới nhất" selected>Mới nhất</option><option value="Giá tăng dần">Giá tăng dần</option><option value="Giá giảm dần">Giá giảm dần</option><option value="Phổ biến">Phổ biến</option></select>
             </label>
           </div>
           <div class="product-grid">
-            <article class="product-card"><a class="product-image" href="chi-tiet-san-pham.html?slug=den-tran-hien-dai-lumihome-aurora"><span class="badge">Mới</span><button class="favorite" type="button"><i class="fa-regular fa-heart"></i></button><img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80" alt="Đèn trần hiện đại"></a><div class="product-info"><span class="product-brand">LumiHome</span><a class="product-name" href="chi-tiet-san-pham.html?slug=den-tran-hien-dai-lumihome-aurora">Đèn trần hiện đại LumiHome Aurora</a><div class="product-meta"><span class="rating">★★★★★</span><span>48 đánh giá</span></div><div class="product-bottom"><span class="price">1.290.000đ</span><button class="cart-btn add-to-cart-btn" data-name="Đèn trần hiện đại LumiHome Aurora" type="button"><i class="fa-solid fa-cart-plus"></i></button></div></div></article>
-
-            <article class="product-card"><a class="product-image" href="chi-tiet-san-pham.html?slug=den-tha-trang-tri-philips-modern"><span class="badge">Hot</span><button class="favorite" type="button"><i class="fa-regular fa-heart"></i></button><img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80" alt="Đèn thả trang trí"></a><div class="product-info"><span class="product-brand">Philips</span><a class="product-name" href="chi-tiet-san-pham.html?slug=den-tha-trang-tri-philips-modern">Đèn thả trang trí Philips Modern</a><div class="product-meta"><span class="rating">★★★★★</span><span>36 đánh giá</span></div><div class="product-bottom"><span class="price">990.000đ</span><button class="cart-btn add-to-cart-btn" data-name="Đèn thả trang trí Philips Modern" type="button"><i class="fa-solid fa-cart-plus"></i></button></div></div></article>
-
-            <article class="product-card"><a class="product-image" href="chi-tiet-san-pham.html?slug=den-ban-led-rang-dong-cozy"><button class="favorite" type="button"><i class="fa-regular fa-heart"></i></button><img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80" alt="Đèn bàn LED"></a><div class="product-info"><span class="product-brand">Rạng Đông</span><a class="product-name" href="chi-tiet-san-pham.html?slug=den-ban-led-rang-dong-cozy">Đèn bàn LED Rạng Đông Cozy</a><div class="product-meta"><span class="rating">★★★★★</span><span>29 đánh giá</span></div><div class="product-bottom"><span class="price">399.000đ</span><button class="cart-btn add-to-cart-btn" data-name="Đèn bàn LED Rạng Đông Cozy" type="button"><i class="fa-solid fa-cart-plus"></i></button></div></div></article>
-
-            <article class="product-card"><a class="product-image" href="chi-tiet-san-pham.html?slug=den-tuong-panasonic-classic"><button class="favorite" type="button"><i class="fa-regular fa-heart"></i></button><img src="https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=900&q=80" alt="Đèn tường Panasonic"></a><div class="product-info"><span class="product-brand">Panasonic</span><a class="product-name" href="chi-tiet-san-pham.html?slug=den-tuong-panasonic-classic">Đèn tường Panasonic Classic</a><div class="product-meta"><span class="rating">★★★★★</span><span>22 đánh giá</span></div><div class="product-bottom"><span class="price">549.000đ</span><button class="cart-btn add-to-cart-btn" data-name="Đèn tường Panasonic Classic" type="button"><i class="fa-solid fa-cart-plus"></i></button></div></div></article>
-
-            <article class="product-card"><a class="product-image" href="chi-tiet-san-pham.html?slug=den-ngu-duhal-moon-light"><button class="favorite" type="button"><i class="fa-regular fa-heart"></i></button><img src="https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=900&q=80" alt="Đèn ngủ Duhal"></a><div class="product-info"><span class="product-brand">Duhal</span><a class="product-name" href="chi-tiet-san-pham.html?slug=den-ngu-duhal-moon-light">Đèn ngủ Duhal Moon Light</a><div class="product-meta"><span class="rating">★★★★★</span><span>65 đánh giá</span></div><div class="product-bottom"><span class="price">349.000đ</span><button class="cart-btn add-to-cart-btn" data-name="Đèn ngủ Duhal Moon Light" type="button"><i class="fa-solid fa-cart-plus"></i></button></div></div></article>
-
-            <article class="product-card"><a class="product-image" href="chi-tiet-san-pham.html?slug=den-tran-led-philips-elegant"><button class="favorite" type="button"><i class="fa-regular fa-heart"></i></button><img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80" alt="Đèn trần LED"></a><div class="product-info"><span class="product-brand">Philips</span><a class="product-name" href="chi-tiet-san-pham.html?slug=den-tran-led-philips-elegant">Đèn trần LED Philips Elegant</a><div class="product-meta"><span class="rating">★★★★★</span><span>58 đánh giá</span></div><div class="product-bottom"><span class="price">899.000đ</span><button class="cart-btn add-to-cart-btn" data-name="Đèn trần LED Philips Elegant" type="button"><i class="fa-solid fa-cart-plus"></i></button></div></div></article>
-
-            <article class="product-card"><a class="product-image" href="chi-tiet-san-pham.html?slug=den-tha-rang-dong-crystal"><button class="favorite" type="button"><i class="fa-regular fa-heart"></i></button><img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80" alt="Đèn thả Crystal"></a><div class="product-info"><span class="product-brand">Rạng Đông</span><a class="product-name" href="chi-tiet-san-pham.html?slug=den-tha-rang-dong-crystal">Đèn thả Rạng Đông Crystal</a><div class="product-meta"><span class="rating">★★★★★</span><span>41 đánh giá</span></div><div class="product-bottom"><span class="price">1.190.000đ</span><button class="cart-btn add-to-cart-btn" data-name="Đèn thả Rạng Đông Crystal" type="button"><i class="fa-solid fa-cart-plus"></i></button></div></div></article>
-
-            <article class="product-card"><a class="product-image" href="chi-tiet-san-pham.html?slug=den-ban-panasonic-study-pro"><button class="favorite" type="button"><i class="fa-regular fa-heart"></i></button><img src="https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=900&q=80" alt="Đèn bàn Panasonic"></a><div class="product-info"><span class="product-brand">Panasonic</span><a class="product-name" href="chi-tiet-san-pham.html?slug=den-ban-panasonic-study-pro">Đèn bàn Panasonic Study Pro</a><div class="product-meta"><span class="rating">★★★★★</span><span>33 đánh giá</span></div><div class="product-bottom"><span class="price">459.000đ</span><button class="cart-btn add-to-cart-btn" data-name="Đèn bàn Panasonic Study Pro" type="button"><i class="fa-solid fa-cart-plus"></i></button></div></div></article>
+            <article class="product-card product-skeleton" aria-hidden="true"><div class="skeleton-img"></div><div class="skeleton-body"><span class="skeleton-line short"></span><span class="skeleton-line"></span><span class="skeleton-line medium"></span></div></article>
+            <article class="product-card product-skeleton" aria-hidden="true"><div class="skeleton-img"></div><div class="skeleton-body"><span class="skeleton-line short"></span><span class="skeleton-line"></span><span class="skeleton-line medium"></span></div></article>
+            <article class="product-card product-skeleton" aria-hidden="true"><div class="skeleton-img"></div><div class="skeleton-body"><span class="skeleton-line short"></span><span class="skeleton-line"></span><span class="skeleton-line medium"></span></div></article>
+            <article class="product-card product-skeleton" aria-hidden="true"><div class="skeleton-img"></div><div class="skeleton-body"><span class="skeleton-line short"></span><span class="skeleton-line"></span><span class="skeleton-line medium"></span></div></article>
+            <article class="product-card product-skeleton" aria-hidden="true"><div class="skeleton-img"></div><div class="skeleton-body"><span class="skeleton-line short"></span><span class="skeleton-line"></span><span class="skeleton-line medium"></span></div></article>
+            <article class="product-card product-skeleton" aria-hidden="true"><div class="skeleton-img"></div><div class="skeleton-body"><span class="skeleton-line short"></span><span class="skeleton-line"></span><span class="skeleton-line medium"></span></div></article>
           </div>
 
           <div class="paging" aria-label="Phân trang sản phẩm"></div>
         </div>
 
         <aside class="filter-panel">
+          <div class="filter-panel-head">
+            <span class="filter-panel-icon"><i class="fa-solid fa-sliders"></i></span>
+            <div>
+              <strong>Bộ lọc sản phẩm</strong>
+              <small>Chọn tiêu chí để lọc nhanh</small>
+            </div>
+          </div>
           <div class="filter-block">
             <h3>Giá</h3>
             <div class="filter-list">
