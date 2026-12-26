@@ -75,20 +75,49 @@ exports.createOrder = async (req, res) => {
         dbProduct = null;
       }
 
+      let matchedVariantId = null;
       if (dbProduct) {
         validProductId = dbProduct.id;
-        const currentStock = Number(dbProduct.stock) || 0;
-        if (currentStock < qty) {
-          await connection.rollback();
-          return res.status(400).json({
-            success: false,
-            message: `Sản phẩm "${dbProduct.name}" chỉ còn ${currentStock} sản phẩm trong kho. Không thể đặt mua vượt quá số lượng tồn kho (bạn chọn ${qty}).`
-          });
+        const vSize = String(item.variantSize || 'Tiêu chuẩn').trim();
+        const vColor = String(item.variantColor || 'Mặc định').trim();
+        let variantRow = null;
+        try {
+          const [vRows] = await connection.query(
+            `SELECT id, so_luong_ton FROM bien_the_san_pham
+             WHERE san_pham_id = ? AND kich_thuoc = ? AND mau_sac = ?
+             LIMIT 1`,
+            [validProductId, vSize, vColor]
+          );
+          if (vRows.length > 0) variantRow = vRows[0];
+        } catch (vErr) {
+          variantRow = null;
+        }
+
+        if (variantRow) {
+          matchedVariantId = variantRow.id;
+          const variantStock = Number(variantRow.so_luong_ton) || 0;
+          if (variantStock < qty) {
+            await connection.rollback();
+            return res.status(400).json({
+              success: false,
+              message: `Biến thể "${vSize} - ${vColor}" của "${dbProduct.name}" chỉ còn ${variantStock} sản phẩm trong kho. Không thể đặt mua ${qty} sản phẩm.`
+            });
+          }
+        } else {
+          const currentStock = Number(dbProduct.stock) || 0;
+          if (currentStock < qty) {
+            await connection.rollback();
+            return res.status(400).json({
+              success: false,
+              message: `Sản phẩm "${dbProduct.name}" chỉ còn ${currentStock} sản phẩm trong kho. Không thể đặt mua vượt quá số lượng tồn kho (bạn chọn ${qty}).`
+            });
+          }
         }
       }
 
       validatedItems.push({
         productId: validProductId,
+        variantId: matchedVariantId,
         productName: item.productName || 'Sản phẩm Lunihome',
         productImage: item.productImage || '',
         variantSize: item.variantSize || 'Tiêu chuẩn',
@@ -171,7 +200,13 @@ exports.createOrder = async (req, res) => {
         ]
       );
 
-      // Cập nhật tồn kho (nếu có product_id)
+      // Cập nhật tồn kho theo biến thể (nếu có) và tổng tồn kho sản phẩm
+      if (item.variantId) {
+        await connection.query(
+          `UPDATE bien_the_san_pham SET so_luong_ton = GREATEST(0, so_luong_ton - ?) WHERE id = ?`,
+          [item.quantity, item.variantId]
+        );
+      }
       if (item.productId) {
         await connection.query(
           `UPDATE products SET stock = GREATEST(0, stock - ?) WHERE id = ?`,
