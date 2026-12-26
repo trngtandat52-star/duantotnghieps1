@@ -1644,7 +1644,6 @@ document.addEventListener('DOMContentLoaded', function () {
             ${badgeLabel ? `<span class="badge">${badgeLabel}</span>` : ''}
             <button class="favorite" type="button" data-product="${p.name}" data-product-id="${p.id}" aria-label="Yêu thích"><i class="fa-regular fa-heart"></i></button>
             <img src="${p.thumbnail || ''}" alt="${p.name}" loading="lazy">
-            <span class="product-quick-view">Xem chi tiết <i class="fa-solid fa-arrow-right"></i></span>
           </a>
           <div class="product-info">
             <span class="product-brand">${p.brand_name || 'LumiHome'}</span>
@@ -1802,7 +1801,6 @@ document.addEventListener('DOMContentLoaded', function () {
             ${badgeLabel ? `<span class="badge">${badgeLabel}</span>` : ''}
             <button class="favorite" type="button" data-product="${p.name}" data-product-id="${p.id}" aria-label="Yêu thích"><i class="fa-regular fa-heart"></i></button>
             <img src="${p.thumbnail || 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80'}" alt="${p.name}" loading="lazy">
-            <span class="product-quick-view">Xem chi tiết <i class="fa-solid fa-arrow-right"></i></span>
           </a>
           <div class="product-info">
             <span class="product-brand">${p.brand_name || 'LumiHome'}</span>
