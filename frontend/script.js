@@ -936,14 +936,18 @@
 
       const thumbList = document.querySelector('.thumb-list');
       if (thumbList) {
-        thumbList.innerHTML = images.map((img, index) => `
-          <button class="thumb-item ${index === 0 ? 'active' : ''}" type="button" aria-label="Xem ảnh ${index + 1} của ${escapeHtml(product.name)}"><img src="${escapeHtml(img)}" alt="${escapeHtml(product.name)} ${index + 1}"></button>
-        `).join('');
-        thumbList.querySelectorAll('img').forEach((image) => {
-          image.addEventListener('error', function () {
-            image.closest('.thumb-item').hidden = true;
-          }, { once: true });
-        });
+        if (images.length <= 1) {
+          thumbList.innerHTML = '';
+        } else {
+          thumbList.innerHTML = images.map((img, index) => `
+            <button class="thumb-item ${index === 0 ? 'active' : ''}" type="button" aria-label="Xem ảnh ${index + 1} của ${escapeHtml(product.name)}"><img src="${escapeHtml(img)}" alt="${escapeHtml(product.name)} ${index + 1}"></button>
+          `).join('');
+          thumbList.querySelectorAll('img').forEach((image) => {
+            image.addEventListener('error', function () {
+              image.closest('.thumb-item').hidden = true;
+            }, { once: true });
+          });
+        }
       }
 
       const sizeOptionsNode = document.getElementById('sizeVariantOptions');
