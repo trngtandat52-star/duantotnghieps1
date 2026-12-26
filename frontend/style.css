@@ -2088,3 +2088,111 @@ body.detail-page {
 .layout-grid.catalog-layout > .filter-panel {
   top: 82px;
 }
+
+/* Khung gợi ý sản phẩm xổ xuống khi tìm kiếm */
+.search-box {
+  position: relative;
+}
+
+.search-suggest-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 1200;
+  background: #ffffff;
+  border: 1px solid #e5ddd0;
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(34, 28, 23, 0.12);
+  overflow: hidden;
+}
+
+.search-suggest-dropdown[hidden] {
+  display: none;
+}
+
+.search-suggest-list {
+  max-height: 360px;
+  overflow-y: auto;
+  divide-y: 1px solid #f2ede5;
+}
+
+.search-suggest-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #f3eee6;
+  transition: background 0.15s ease;
+}
+
+.search-suggest-item:last-child {
+  border-bottom: 0;
+}
+
+.search-suggest-item:hover {
+  background: #f9f6f1;
+}
+
+.search-suggest-item img {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #f4f1ec;
+  border: 1px solid #ece6dc;
+}
+
+.search-suggest-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-suggest-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #2b251f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-suggest-meta {
+  font-size: 11.5px;
+  color: #8a7f75;
+  margin-top: 2px;
+}
+
+.search-suggest-price {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #2b251f;
+  white-space: nowrap;
+}
+
+.search-suggest-all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 14px;
+  background: #f8f5f0;
+  border-top: 1px solid #ece6dc;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #8f6420;
+  transition: background 0.15s ease;
+}
+
+.search-suggest-all:hover {
+  background: #f2ebe0;
+  color: #2b251f;
+}
+
+.search-suggest-empty {
+  padding: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: #7b7269;
+}

@@ -257,7 +257,106 @@
     if (searchForm && searchInput) {
       searchInput.placeholder = 'Tìm theo tên sản phẩm...';
       searchInput.setAttribute('aria-label', 'Tìm theo tên sản phẩm');
+      searchInput.setAttribute('autocomplete', 'off');
+
+      const searchBox = searchForm.closest('.search-box');
+      let dropdown = searchBox ? searchBox.querySelector('.search-suggest-dropdown') : null;
+      if (searchBox && !dropdown) {
+        dropdown = document.createElement('div');
+        dropdown.className = 'search-suggest-dropdown';
+        dropdown.id = 'searchSuggestDropdown';
+        dropdown.hidden = true;
+        searchBox.appendChild(dropdown);
+      }
+
+      let debounceTimer = null;
+      let requestSeq = 0;
+
+      const closeDropdown = function () {
+        if (dropdown) dropdown.hidden = true;
+      };
+
+      const fetchSuggestions = async function (keyword) {
+        if (!dropdown) return;
+        const q = keyword.trim();
+        if (!q) {
+          closeDropdown();
+          return;
+        }
+
+        const seq = ++requestSeq;
+        try {
+          const res = await fetch(`${apiBaseUrl}/products?search=${encodeURIComponent(q)}&limit=6`, { cache: 'no-store' });
+          const json = await res.json();
+          if (seq !== requestSeq) return;
+
+          const items = (json && json.success && Array.isArray(json.data) ? json.data : [])
+            .filter(function (p) { return Number(p.is_active ?? 1) !== 0; });
+
+          if (items.length === 0) {
+            dropdown.innerHTML = `<div class="search-suggest-empty">Không tìm thấy sản phẩm cho “${escapeHtml(q)}”</div>`;
+            dropdown.hidden = false;
+            return;
+          }
+
+          const rowsHtml = items.map(function (p) {
+            const thumb = p.thumbnail || 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=200&q=80';
+            const meta = [p.brand_name, p.category_name].filter(Boolean).join(' • ') || 'LumiHome';
+            return `
+              <a class="search-suggest-item" href="chi-tiet-san-pham.html?slug=${encodeURIComponent(p.slug || '')}">
+                <img src="${escapeHtml(thumb)}" alt="${escapeHtml(p.name || '')}" loading="lazy">
+                <div class="search-suggest-info">
+                  <div class="search-suggest-name">${escapeHtml(p.name || '')}</div>
+                  <div class="search-suggest-meta">${escapeHtml(meta)}</div>
+                </div>
+                <div class="search-suggest-price">${formatCurrency(p.price || 0)}</div>
+              </a>
+            `;
+          }).join('');
+
+          const totalCount = Number(json.total) || items.length;
+          dropdown.innerHTML = `
+            <div class="search-suggest-list">${rowsHtml}</div>
+            <a class="search-suggest-all" href="tim-kiem.html?q=${encodeURIComponent(q)}">
+              Xem tất cả ${totalCount} kết quả cho “${escapeHtml(q)}” <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          `;
+          dropdown.hidden = false;
+        } catch (err) {
+          if (seq === requestSeq) closeDropdown();
+        }
+      };
+
+      searchInput.addEventListener('input', function () {
+        const val = searchInput.value;
+        if (debounceTimer) clearTimeout(debounceTimer);
+        if (!val.trim()) {
+          closeDropdown();
+          return;
+        }
+        debounceTimer = setTimeout(function () {
+          fetchSuggestions(val);
+        }, 180);
+      });
+
+      searchInput.addEventListener('focus', function () {
+        if (searchInput.value.trim()) {
+          fetchSuggestions(searchInput.value);
+        }
+      });
+
+      searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeDropdown();
+      });
+
+      document.addEventListener('click', function (e) {
+        if (searchBox && !searchBox.contains(e.target)) {
+          closeDropdown();
+        }
+      });
+
       searchForm.addEventListener('submit', function (e) {
+        closeDropdown();
         if (!searchInput.value.trim()) {
           e.preventDefault();
           searchInput.focus();
