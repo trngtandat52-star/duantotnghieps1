@@ -3,46 +3,103 @@
 
 @layer base {
   :root {
-    --primary: #d6a963;
-    --primary-dark: #b58636;
-    --bg: #fffaf3;
-    --soft: #f7efe5;
+    --primary: #23201d;
+    --primary-dark: #141210;
+    --accent: #a67c37;
+    --bg: #f6f6f4;
+    --soft: #f1f0ec;
     --white: #ffffff;
-    --text: #2b251f;
-    --muted: #72675f;
-    --border: #eedfca;
-    --shadow: 0 12px 30px rgba(43, 38, 32, 0.08);
+    --text: #1f1d1a;
+    --muted: #6b665f;
+    --border: #e5e3dd;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   }
 
   body {
-    background-color: #fffaf3;
-    color: #2b251f;
+    background-color: #f6f6f4;
+    color: #1f1d1a;
     font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 }
 
-/* Custom Scrollbar styled for warm cream palette */
+/* Clean neutral scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f7efe5;
+  background: #f1f0ec;
 }
 ::-webkit-scrollbar-thumb {
-  background: #eedfca;
-  border-radius: 4px;
+  background: #d6d3cb;
+  border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #d6a963;
+  background: #b5b0a6;
 }
 
-/* Animations */
+/* ============================================================
+   CLEAN REAL-WORLD ADMIN SYSTEM (SHOPIFY / SAPO STYLE)
+   Tones down AI-looking gold gradients, glowing shadows & overly
+   rounded yellow cards across all admin pages consistently.
+   ============================================================ */
+.admin-shell .bg-\[\#fffaf3\],
+.admin-shell .bg-\[\#fffdfa\] {
+  background-color: #f6f6f4;
+}
+
+.admin-shell .bg-\[\#fbf7f1\],
+.admin-shell .bg-\[\#faf6f0\],
+.admin-shell .bg-\[\#f7efe5\] {
+  background-color: #f3f2ee;
+}
+
+.admin-shell .border-\[\#eedfca\],
+.admin-shell .border-\[\#f2e7d7\] {
+  border-color: #e5e3dd;
+}
+
+.admin-shell .divide-\[\#f2e7d7\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #eceae4;
+}
+
+.admin-shell .rounded-2xl {
+  border-radius: 0.625rem;
+}
+
+.admin-shell .rounded-xl {
+  border-radius: 0.5rem;
+}
+
+/* Replace flashy AI gold gradient buttons with crisp solid charcoal buttons */
+.admin-shell .bg-gradient-to-r,
+.admin-shell .bg-gradient-to-br {
+  background-image: none !important;
+  background-color: #23201d !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08) !important;
+}
+
+.admin-shell .bg-gradient-to-r:hover,
+.admin-shell .bg-gradient-to-br:hover {
+  background-color: #3a342e !important;
+}
+
+/* Remove colored glowing shadows & distracting pulse animations */
+.admin-shell .shadow-sm {
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+.admin-shell .animate-pulse {
+  animation: none !important;
+}
+
+/* Subtle clean slide-up for modals */
 @keyframes slideUp {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -51,5 +108,5 @@
 }
 
 .animate-slide-up {
-  animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slideUp 0.18s ease-out forwards;
 }

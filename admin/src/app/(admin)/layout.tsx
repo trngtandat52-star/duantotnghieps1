@@ -83,13 +83,10 @@ export default function AdminLayout({
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#fffaf3] flex flex-col items-center justify-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#d6a963] to-[#f2d8a1] text-[#2b251f] flex items-center justify-center font-bold text-xl shadow-xl shadow-[#d6a963]/30 animate-bounce">
-          <Icons.Products className="w-7 h-7 text-[#2b251f]" />
-        </div>
-        <div className="text-sm font-semibold text-[#72675f] flex items-center gap-2">
-          <Icons.Refresh className="w-4 h-4 animate-spin text-[#d6a963]" />
-          <span>Đang xác thực quyền Quản trị...</span>
+      <div className="min-h-screen bg-[#f6f6f4] flex flex-col items-center justify-center gap-3">
+        <div className="text-sm font-medium text-[#6b665f] flex items-center gap-2">
+          <Icons.Refresh className="w-4 h-4 animate-spin text-[#23201d]" />
+          <span>Đang tải trang quản trị...</span>
         </div>
       </div>
     );
@@ -105,7 +102,7 @@ export default function AdminLayout({
   };
 
   return (
-    <div className="min-h-screen bg-[#fffaf3] text-[#2b251f] flex">
+    <div className="admin-shell min-h-screen bg-[#f6f6f4] text-[#1f1d1a] flex">
       {/* Sidebar */}
       <Sidebar
         isOpen={sidebarOpen}
@@ -116,7 +113,7 @@ export default function AdminLayout({
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col lg:pl-72 min-w-0 bg-[#fffaf3]">
+      <div className="flex-1 flex flex-col lg:pl-64 min-w-0 bg-[#f6f6f4]">
         <Topbar
           title={currentMeta.title}
           subtitle={currentMeta.subtitle}
@@ -124,7 +121,7 @@ export default function AdminLayout({
           onOpenSidebar={() => setSidebarOpen(true)}
         />
 
-        <main className="flex-1 p-4 sm:p-8 overflow-y-auto">
+        <main className="flex-1 p-4 sm:p-6 overflow-y-auto">
           {children}
         </main>
       </div>

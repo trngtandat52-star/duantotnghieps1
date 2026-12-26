@@ -65,91 +65,81 @@ export default function DashboardPage() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
       {/* 1. KPI Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Doanh thu */}
-        <div className="bg-white border border-[#eedfca] rounded-2xl p-6 relative overflow-hidden group hover:border-[#d6a963] transition-all shadow-sm">
+        <div className="bg-white border border-[#e5e3dd] rounded-lg p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#72675f]">
+            <span className="text-xs font-medium text-[#6b665f]">
               Tổng doanh thu
             </span>
-            <div className="w-10 h-10 rounded-xl bg-[#f7efe5] text-[#b58636] flex items-center justify-center">
-              <Icons.Revenue className="w-5 h-5" />
-            </div>
+            <Icons.Revenue className="w-4 h-4 text-[#8c867d]" />
           </div>
-          <div className="mt-4">
-            <h3 className="text-2xl font-extrabold text-[#2b251f] tracking-tight">
+          <div className="mt-3">
+            <h3 className="text-2xl font-bold text-[#1f1d1a] tracking-tight">
               {formatCurrency(stats?.totalRevenue || 0)}
             </h3>
-            <p className="text-xs text-emerald-700 flex items-center gap-1.5 mt-2">
-              <Icons.Check className="w-3.5 h-3.5" />
-              <span>Đơn hàng đã hoàn tất & thanh toán</span>
+            <p className="text-xs text-[#6b665f] mt-1.5">
+              Đơn hàng đã hoàn tất
             </p>
           </div>
         </div>
 
         {/* Đơn hàng */}
-        <div className="bg-white border border-[#eedfca] rounded-2xl p-6 relative overflow-hidden group hover:border-[#d6a963] transition-all shadow-sm">
+        <div className="bg-white border border-[#e5e3dd] rounded-lg p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#72675f]">
+            <span className="text-xs font-medium text-[#6b665f]">
               Tổng đơn hàng
             </span>
-            <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center">
-              <Icons.Orders className="w-5 h-5" />
-            </div>
+            <Icons.Orders className="w-4 h-4 text-[#8c867d]" />
           </div>
-          <div className="mt-4">
-            <h3 className="text-2xl font-extrabold text-[#2b251f] tracking-tight">
+          <div className="mt-3">
+            <h3 className="text-2xl font-bold text-[#1f1d1a] tracking-tight">
               {stats?.totalOrders || 0}
             </h3>
-            <p className="text-xs text-amber-800 flex items-center gap-1.5 mt-2">
-              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-              <span>{stats?.pendingOrders || 0} đơn đang chờ xác nhận</span>
+            <p className="text-xs text-amber-700 mt-1.5">
+              {stats?.pendingOrders || 0} đơn chờ xác nhận
             </p>
           </div>
         </div>
 
         {/* Sản phẩm */}
-        <div className="bg-white border border-[#eedfca] rounded-2xl p-6 relative overflow-hidden group hover:border-[#d6a963] transition-all shadow-sm">
+        <div className="bg-white border border-[#e5e3dd] rounded-lg p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#72675f]">
-              Mặt hàng đèn
+            <span className="text-xs font-medium text-[#6b665f]">
+              Sản phẩm
             </span>
-            <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
-              <Icons.Products className="w-5 h-5" />
-            </div>
+            <Icons.Products className="w-4 h-4 text-[#8c867d]" />
           </div>
-          <div className="mt-4">
-            <h3 className="text-2xl font-extrabold text-[#2b251f] tracking-tight">
+          <div className="mt-3">
+            <h3 className="text-2xl font-bold text-[#1f1d1a] tracking-tight">
               {stats?.totalProducts || 0}
             </h3>
-            <p className="text-xs text-[#72675f] flex items-center gap-1.5 mt-2">
+            <p className="text-xs text-[#6b665f] mt-1.5">
               {Number(stats?.lowStock || 0) > 0 ? (
-                <span className="text-rose-600 font-semibold">
-                  ⚠️ {stats?.lowStock} mẫu tồn ít (≤ 5)
+                <span className="text-rose-600 font-medium">
+                  {stats?.lowStock} mẫu sắp hết hàng
                 </span>
               ) : (
-                <span className="text-emerald-700">Tồn kho ổn định</span>
+                <span>Tồn kho ổn định</span>
               )}
             </p>
           </div>
         </div>
 
         {/* Khách hàng */}
-        <div className="bg-white border border-[#eedfca] rounded-2xl p-6 relative overflow-hidden group hover:border-[#d6a963] transition-all shadow-sm">
+        <div className="bg-white border border-[#e5e3dd] rounded-lg p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#72675f]">
-              Khách hàng đăng ký
+            <span className="text-xs font-medium text-[#6b665f]">
+              Khách hàng
             </span>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-              <Icons.Users className="w-5 h-5" />
-            </div>
+            <Icons.Users className="w-4 h-4 text-[#8c867d]" />
           </div>
-          <div className="mt-4">
-            <h3 className="text-2xl font-extrabold text-[#2b251f] tracking-tight">
+          <div className="mt-3">
+            <h3 className="text-2xl font-bold text-[#1f1d1a] tracking-tight">
               {stats?.totalUsers || 0}
             </h3>
-            <p className="text-xs text-emerald-700 flex items-center gap-1.5 mt-2">
-              <span className="font-medium">Tài khoản thành viên</span>
+            <p className="text-xs text-[#6b665f] mt-1.5">
+              Tài khoản đã đăng ký
             </p>
           </div>
         </div>
