@@ -2047,3 +2047,44 @@ body.detail-page {
     transform: translateX(-50%);
   }
 }
+
+/* Thu gọn thanh Header & Menu cho gọn mắt hơn */
+.header-main {
+  min-height: 64px;
+  grid-template-columns: 180px minmax(260px, 1fr) 240px;
+  gap: 16px;
+}
+
+.logo-img {
+  height: 46px;
+  max-width: 160px;
+}
+
+.search-box form {
+  min-height: 38px;
+  border-radius: 9px;
+}
+
+.search-box input {
+  font-size: 13.5px;
+}
+
+.search-box button {
+  width: 42px;
+  height: 38px;
+}
+
+.action-link {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+
+.nav-inner {
+  min-height: 44px;
+}
+
+.layout-grid.catalog-layout > .filter-panel {
+  top: 82px;
+}
