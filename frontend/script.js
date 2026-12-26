@@ -276,6 +276,14 @@
         if (dropdown) dropdown.hidden = true;
       };
 
+      const normalizeVi = function (str) {
+        return String(str || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd');
+      };
+
       const fetchSuggestions = async function (keyword) {
         if (!dropdown) return;
         const q = keyword.trim();
@@ -286,20 +294,44 @@
 
         const seq = ++requestSeq;
         try {
-          const res = await fetch(`${apiBaseUrl}/products?search=${encodeURIComponent(q)}&limit=6`, { cache: 'no-store' });
+          const res = await fetch(`${apiBaseUrl}/products?search=${encodeURIComponent(q)}&searchByName=true&limit=100`, { cache: 'no-store' });
           const json = await res.json();
           if (seq !== requestSeq) return;
 
-          const items = (json && json.success && Array.isArray(json.data) ? json.data : [])
+          const normQ = normalizeVi(q);
+          const rawItems = (json && json.success && Array.isArray(json.data) ? json.data : [])
             .filter(function (p) { return Number(p.is_active ?? 1) !== 0; });
 
-          if (items.length === 0) {
+          // Chỉ giữ sản phẩm có tên chứa từ khóa tương tự, ưu tiên từ bắt đầu bằng từ khóa
+          const scored = rawItems
+            .map(function (p) {
+              const nameNorm = normalizeVi(p.name || '');
+              const words = nameNorm.split(/\s+/);
+              const startsName = nameNorm.startsWith(normQ);
+              const startsWord = words.some(function (w) { return w.startsWith(normQ); });
+              const contains = nameNorm.includes(normQ);
+              if (!contains) return null;
+              const score = startsName ? 3 : (startsWord ? 2 : 1);
+              return { product: p, score };
+            })
+            .filter(Boolean)
+            .sort(function (a, b) { return b.score - a.score; });
+
+          // Nếu gõ 1 ký tự thì chỉ hiện các sản phẩm có từ bắt đầu bằng ký tự đó cho gọn & chuẩn xác
+          const filtered = normQ.length === 1
+            ? scored.filter(function (item) { return item.score >= 2; })
+            : scored;
+
+          const matchedProducts = filtered.map(function (item) { return item.product; });
+
+          if (matchedProducts.length === 0) {
             dropdown.innerHTML = `<div class="search-suggest-empty">Không tìm thấy sản phẩm cho “${escapeHtml(q)}”</div>`;
             dropdown.hidden = false;
             return;
           }
 
-          const rowsHtml = items.map(function (p) {
+          const topItems = matchedProducts.slice(0, 6);
+          const rowsHtml = topItems.map(function (p) {
             const thumb = p.thumbnail || 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=200&q=80';
             const meta = [p.brand_name, p.category_name].filter(Boolean).join(' • ') || 'LumiHome';
             return `
@@ -314,7 +346,7 @@
             `;
           }).join('');
 
-          const totalCount = Number(json.total) || items.length;
+          const totalCount = matchedProducts.length;
           dropdown.innerHTML = `
             <div class="search-suggest-list">${rowsHtml}</div>
             <a class="search-suggest-all" href="tim-kiem.html?q=${encodeURIComponent(q)}">

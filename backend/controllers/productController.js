@@ -100,12 +100,18 @@ exports.getProducts = async (req, res) => {
       query += ` AND COALESCE(p.is_active, 1) = 1 AND (c.id IS NULL OR COALESCE(c.status, 'hien') != 'an')`;
     }
 
-    // Tìm kiếm từ khóa
+    // Tìm kiếm từ khóa (nếu searchByName=true thì chỉ tìm trong tên sản phẩm)
     const keyword = search || q;
+    const onlyName = req.query.searchByName === 'true' || req.query.searchByName === '1';
     if (keyword && keyword.trim()) {
-      query += ` AND (p.name LIKE ? OR p.short_description LIKE ? OR p.description LIKE ?)`;
       const term = `%${keyword.trim()}%`;
-      params.push(term, term, term);
+      if (onlyName) {
+        query += ` AND p.name LIKE ?`;
+        params.push(term);
+      } else {
+        query += ` AND (p.name LIKE ? OR p.short_description LIKE ? OR p.description LIKE ?)`;
+        params.push(term, term, term);
+      }
     }
 
     // Lọc theo danh mục
