@@ -399,11 +399,12 @@
 
     let matchedVariant = null;
     if (activeVariants.length > 0) {
+      // Ưu tiên 1: khớp chính xác cả kích thước và màu sắc
       matchedVariant = activeVariants.find(function (v) {
         return String(v.kich_thuoc || '').trim() === selectedSize && String(v.mau_sac || '').trim() === selectedColor;
       });
 
-      // Nếu tổ hợp chưa khớp đúng, ưu tiên khớp theo nhóm người dùng vừa bấm và tự đồng bộ nhóm còn lại
+      // Ưu tiên 2: nếu Admin chưa tạo đủ mọi cặp chéo, lấy theo nhóm vừa chọn mà KHÔNG đổi nút còn lại của khách
       if (!matchedVariant) {
         if (changedGroup === 'color') {
           matchedVariant = activeVariants.find(function (v) {
@@ -415,19 +416,6 @@
           });
         }
         if (!matchedVariant) matchedVariant = activeVariants[0];
-
-        if (matchedVariant) {
-          selectedSize = String(matchedVariant.kich_thuoc || '').trim();
-          selectedColor = String(matchedVariant.mau_sac || '').trim();
-          sizeButtons.forEach(function (b) {
-            const val = (b.dataset.value || b.textContent.trim());
-            b.classList.toggle('active', val === selectedSize);
-          });
-          colorButtons.forEach(function (b) {
-            const val = (b.dataset.value || b.textContent.trim());
-            b.classList.toggle('active', val === selectedColor);
-          });
-        }
       }
     }
 
