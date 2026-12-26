@@ -1995,3 +1995,55 @@ body.detail-page {
     grid-template-columns: 1fr;
   }
 }
+
+/* Chữ chạy mượt trên thanh thông báo đầu trang (topbar) */
+.topbar {
+  overflow: hidden;
+}
+
+.topbar-marquee {
+  width: 100%;
+  overflow: hidden;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+
+.topbar-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: topbarMarquee 28s linear infinite;
+}
+
+.topbar-marquee:hover .topbar-track {
+  animation-play-state: paused;
+}
+
+.topbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 22px;
+  padding-right: 22px;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: #f5f2ec;
+}
+
+.topbar-group i {
+  color: #e0b76d;
+  margin-right: 6px;
+}
+
+.topbar-sep {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+@keyframes topbarMarquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}

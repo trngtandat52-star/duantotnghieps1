@@ -1973,7 +1973,30 @@
     });
   };
 
+  const initTopbarMarquee = function () {
+    const topbar = document.querySelector('.topbar');
+    if (!topbar || topbar.dataset.marqueeInit) return;
+    topbar.dataset.marqueeInit = 'true';
+
+    const itemsHtml = [
+      '<span><i class="fa-solid fa-truck-fast"></i> Giao hàng toàn quốc — Miễn phí đơn từ 500.000đ</span>',
+      '<span><i class="fa-solid fa-shield-heart"></i> Sản phẩm chính hãng 100% — Bảo hành 24 tháng</span>',
+      '<span><i class="fa-solid fa-phone"></i> Hotline: 0901 234 567</span>',
+      '<span><i class="fa-regular fa-clock"></i> Hỗ trợ tư vấn 08:00 - 21:00 mỗi ngày</span>'
+    ].join('<span class="topbar-sep">•</span>');
+
+    topbar.innerHTML = `
+      <div class="topbar-marquee" aria-label="Thông báo Lunihome">
+        <div class="topbar-track">
+          <div class="topbar-group">${itemsHtml}<span class="topbar-sep">•</span></div>
+          <div class="topbar-group" aria-hidden="true">${itemsHtml}<span class="topbar-sep">•</span></div>
+        </div>
+      </div>
+    `;
+  };
+
   document.addEventListener('DOMContentLoaded', function () {
+    initTopbarMarquee();
     renderMainNavigation();
     renderFooterNavigation();
     bindHeaderDropdown();
