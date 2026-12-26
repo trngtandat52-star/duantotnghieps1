@@ -1691,7 +1691,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const categorySlug = isCategoryPage ? (urlParams.get('slug') || 'den-tran') : null;
     const queryBrand = urlParams.get('brand') || '';
     const requestedPage = Number.parseInt(urlParams.get('page'), 10);
-    const pageSize = 6;
+    const pageSize = 12;
     let currentPage = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
     let filteredProducts = [];
 
