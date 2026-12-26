@@ -27,66 +27,20 @@
 }
 
 .luni-chat-tooltip {
-  background: #ffffff;
-  color: var(--chat-text);
-  padding: 10px 14px;
-  border-radius: 14px;
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: 0 10px 25px rgba(43, 37, 31, 0.15), 0 0 0 1px var(--chat-border);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 280px;
-  animation: luniFloatIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  position: relative;
-  cursor: pointer;
-  transition: transform 0.2s ease;
-}
-
-.luni-chat-tooltip:hover {
-  transform: translateY(-2px);
-}
-
-.luni-chat-tooltip::after {
-  content: '';
-  position: absolute;
-  bottom: -6px;
-  right: 22px;
-  width: 12px;
-  height: 12px;
-  background: #ffffff;
-  transform: rotate(45deg);
-  border-right: 1px solid var(--chat-border);
-  border-bottom: 1px solid var(--chat-border);
-}
-
-.luni-chat-tooltip-close {
-  background: transparent;
-  border: none;
-  color: #a4998f;
-  font-size: 14px;
-  cursor: pointer;
-  padding: 2px 4px;
-  margin-left: 4px;
-  line-height: 1;
-}
-
-.luni-chat-tooltip-close:hover {
-  color: var(--chat-text);
+  display: none !important;
 }
 
 .luni-chat-fab {
-  width: 60px;
-  height: 60px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #d6a963, #b58636);
+  background: #2b251f;
   border: 2px solid #ffffff;
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24px;
+  font-size: 20px;
   cursor: pointer;
   box-shadow: 0 8px 24px rgba(181, 134, 54, 0.45), 0 2px 6px rgba(0, 0, 0, 0.08);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
