@@ -25,10 +25,13 @@
   <main>
     <div class="tryon-header">
       <div class="container tryon-header-inner">
-        <div>
-          <div class="breadcrumbs"><a href="index.html">Trang chủ</a><span>/</span><span>Lắp thử đèn AI</span></div>
-          <h1>Lắp thử đèn vào không gian của bạn</h1>
-          <p>Tải ảnh phòng thật hoặc chọn phòng mẫu, kéo thả mẫu đèn và thử ánh sáng 3000K / 4000K / 6500K trước khi mua.</p>
+        <div class="tryon-header-title">
+          <div class="breadcrumbs"><a href="index.html">Trang chủ</a><span>/</span><span>Lắp thử đèn</span></div>
+          <h1>Phòng lắp thử đèn</h1>
+        </div>
+        <div class="tryon-mode-tabs">
+          <button type="button" class="tryon-tab-btn active" data-view-mode="3d"><i class="fa-solid fa-cube"></i> Phòng 3D (360°)</button>
+          <button type="button" class="tryon-tab-btn" data-view-mode="2d"><i class="fa-regular fa-image"></i> Ghép ảnh phòng thật (2D)</button>
         </div>
       </div>
     </div>
@@ -37,11 +40,6 @@
       <div class="tryon-layout">
         <!-- Cột trái: Không gian lắp thử -->
         <div class="tryon-stage-card">
-          <div class="tryon-mode-tabs">
-            <button type="button" class="tryon-tab-btn active" data-view-mode="3d"><i class="fa-solid fa-cube"></i> Phòng 3D (Xoay 360°)</button>
-            <button type="button" class="tryon-tab-btn" data-view-mode="2d"><i class="fa-regular fa-image"></i> Ghép ảnh phòng thật (2D)</button>
-          </div>
-
           <div class="tryon-stage-bar" id="tryon2dBar" hidden>
             <div class="tryon-room-presets">
               <button type="button" class="tryon-preset-btn active" data-room="living">Phòng khách</button>
@@ -59,7 +57,7 @@
           <div class="tryon-viewport tryon-viewport-3d" id="tryon3dWrap">
             <div id="tryon3dCanvas" style="width:100%;height:100%;"></div>
             <div class="tryon-3d-badge" id="tryon3dBadge">Đang lắp: Đèn trang trí</div>
-            <div class="tryon-drag-hint"><i class="fa-solid fa-rotate"></i> Giữ chuột kéo để xoay phòng 3D • Cuộn chuột để phóng to/thu nhỏ</div>
+            <div class="tryon-drag-hint"><i class="fa-solid fa-rotate"></i> Kéo chuột để xoay 360° • Cuộn để zoom • Mô hình 3D minh họa ánh sáng</div>
           </div>
 
           <!-- Khung 2D Ghép ảnh -->
@@ -73,57 +71,55 @@
             <div class="tryon-drag-hint"><i class="fa-solid fa-arrows-up-down-left-right"></i> Kéo thả đèn đến vị trí muốn lắp</div>
           </div>
 
-          <div class="tryon-controls">
-            <div class="tryon-control-group">
-              <div class="tryon-control-label"><span>Màu ánh sáng</span></div>
+          <!-- Thanh điều khiển gọn 2 hàng -->
+          <div class="tryon-controls-top">
+            <div class="tryon-pill-group">
+              <span class="tryon-mini-label">Ánh sáng</span>
               <div class="tryon-pill-row">
-                <button type="button" class="tryon-mode-btn active" data-light-temp="warm"><span class="tryon-color-dot" style="background:#ffc86e;"></span>Vàng ấm 3000K</button>
-                <button type="button" class="tryon-mode-btn" data-light-temp="neutral"><span class="tryon-color-dot" style="background:#fff0d0;"></span>Trung tính 4000K</button>
-                <button type="button" class="tryon-mode-btn" data-light-temp="cool"><span class="tryon-color-dot" style="background:#d9eeff;"></span>Trắng 6500K</button>
+                <button type="button" class="tryon-mode-btn active" data-light-temp="warm"><span class="tryon-color-dot" style="background:#ffc86e;"></span>3000K</button>
+                <button type="button" class="tryon-mode-btn" data-light-temp="neutral"><span class="tryon-color-dot" style="background:#fff0d0;"></span>4000K</button>
+                <button type="button" class="tryon-mode-btn" data-light-temp="cool"><span class="tryon-color-dot" style="background:#d9eeff;"></span>6500K</button>
               </div>
             </div>
 
-            <div class="tryon-control-group">
-              <div class="tryon-control-label"><span>Ánh sáng phòng</span></div>
+            <div class="tryon-pill-group">
+              <span class="tryon-mini-label">Phòng</span>
               <div class="tryon-pill-row">
-                <button type="button" class="tryon-mode-btn" data-ambient="day">Ban ngày</button>
-                <button type="button" class="tryon-mode-btn active" data-ambient="evening">Chiều tối</button>
-                <button type="button" class="tryon-mode-btn" data-ambient="night">Ban đêm</button>
+                <button type="button" class="tryon-mode-btn" data-ambient="day">Ngày</button>
+                <button type="button" class="tryon-mode-btn active" data-ambient="evening">Chiều</button>
+                <button type="button" class="tryon-mode-btn" data-ambient="night">Đêm</button>
               </div>
             </div>
 
+            <div class="tryon-action-btns">
+              <button type="button" id="tryonResetBtn" class="tryon-btn-outline" title="Đặt lại góc nhìn"><i class="fa-solid fa-rotate-left"></i> Đặt lại</button>
+              <button type="button" id="tryonDownloadBtn" class="tryon-btn-dark"><i class="fa-solid fa-download"></i> Lưu ảnh</button>
+            </div>
+          </div>
+
+          <div class="tryon-sliders-row">
             <div class="tryon-control-group">
-              <div class="tryon-control-label"><span>Kích thước đèn</span><span id="tryonSizeVal">165px</span></div>
+              <div class="tryon-control-label"><span>Kích thước</span><span id="tryonSizeVal">165px</span></div>
               <input id="tryonSizeRange" class="tryon-range" type="range" min="80" max="320" value="165">
             </div>
 
             <div class="tryon-control-group">
-              <div class="tryon-control-label"><span>Cường độ ánh sáng</span><span id="tryonBrightVal">70%</span></div>
+              <div class="tryon-control-label"><span>Độ sáng</span><span id="tryonBrightVal">70%</span></div>
               <input id="tryonBrightRange" class="tryon-range" type="range" min="0" max="100" value="70">
             </div>
 
             <div class="tryon-control-group">
-              <div class="tryon-control-label"><span>Góc nghiêng đèn</span><span id="tryonRotateVal">0°</span></div>
+              <div class="tryon-control-label"><span>Góc xoay</span><span id="tryonRotateVal">0°</span></div>
               <input id="tryonRotateRange" class="tryon-range" type="range" min="-25" max="25" value="0">
             </div>
           </div>
 
-          <div class="tryon-stage-actions">
-            <label class="tryon-check-label">
-              <input type="checkbox" id="tryonSoftBlend" checked>
-              Hòa trộn viền mềm vào không gian
-            </label>
-            <div class="tryon-action-btns">
-              <button type="button" id="tryonResetBtn" class="tryon-btn-outline"><i class="fa-solid fa-rotate-left"></i> Đặt lại</button>
-              <button type="button" id="tryonDownloadBtn" class="tryon-btn-dark"><i class="fa-solid fa-download"></i> Lưu ảnh kết quả</button>
-            </div>
-          </div>
+          <input type="checkbox" id="tryonSoftBlend" checked hidden>
         </div>
 
         <!-- Cột phải: Chọn mẫu đèn -->
         <aside class="tryon-sidebar">
           <div class="tryon-panel">
-            <h2><i class="fa-regular fa-lightbulb" style="color:#9e7432;"></i> Mẫu đèn đang lắp thử</h2>
             <div class="tryon-active-lamp">
               <img id="tryonActiveThumb" src="" alt="Đèn đang chọn">
               <div class="tryon-active-lamp-info">
@@ -132,11 +128,11 @@
               </div>
             </div>
             <div class="tryon-active-links">
-              <a id="tryonActiveDetail" href="san-pham.html" class="tryon-btn-outline">Xem chi tiết</a>
-              <button type="button" id="tryonActiveAddCart" class="tryon-btn-dark add-to-cart-btn"><i class="fa-solid fa-cart-plus"></i> Thêm giỏ hàng</button>
+              <a id="tryonActiveDetail" href="san-pham.html" class="tryon-btn-outline">Chi tiết</a>
+              <button type="button" id="tryonActiveAddCart" class="tryon-btn-dark add-to-cart-btn"><i class="fa-solid fa-cart-plus"></i> Thêm giỏ</button>
             </div>
 
-            <input type="search" id="tryonLampSearch" class="tryon-search" placeholder="Tìm nhanh mẫu đèn để lắp thử...">
+            <input type="search" id="tryonLampSearch" class="tryon-search" placeholder="Tìm mẫu đèn để lắp thử...">
             <div class="tryon-cat-tabs" id="tryonCatTabs">
               <button type="button" class="tryon-cat-btn active" data-cat="">Tất cả</button>
               <button type="button" class="tryon-cat-btn" data-cat="den-tran">Đèn trần</button>
@@ -144,7 +140,7 @@
               <button type="button" class="tryon-cat-btn" data-cat="den-tuong">Đèn tường</button>
               <button type="button" class="tryon-cat-btn" data-cat="den-ban">Đèn bàn</button>
               <button type="button" class="tryon-cat-btn" data-cat="den-ngu">Đèn ngủ</button>
-              <button type="button" class="tryon-cat-btn" data-cat="den-decor">Đèn decor</button>
+              <button type="button" class="tryon-cat-btn" data-cat="den-decor">Decor</button>
             </div>
             <div id="tryonLampList" class="tryon-lamp-list"></div>
           </div>
