@@ -175,7 +175,17 @@
 
   function setRoomImage(url, defaultPos) {
     state.roomUrl = url;
-    els.roomImg.crossOrigin = url.startsWith('data:') ? null : 'anonymous';
+    if (url.startsWith('data:')) {
+      els.roomImg.removeAttribute('crossorigin');
+    } else {
+      els.roomImg.crossOrigin = 'anonymous';
+    }
+    els.roomImg.onerror = () => {
+      if (els.roomImg.hasAttribute('crossorigin')) {
+        els.roomImg.removeAttribute('crossorigin');
+        els.roomImg.src = url;
+      }
+    };
     els.roomImg.src = url;
     if (defaultPos) {
       state.lampX = defaultPos.x;
@@ -190,7 +200,7 @@
     if (!product) return;
     state.activeProduct = product;
     const thumb = product.thumbnail || 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=600&q=80';
-    els.lampImg.crossOrigin = 'anonymous';
+    els.lampImg.removeAttribute('crossorigin');
     els.lampImg.src = thumb;
     els.lampImg.alt = product.name || 'Đèn trang trí';
 
