@@ -95,9 +95,9 @@
     let initialized = false;
 
     const orbit = {
-      theta: 0.28,
-      phi: 1.32,
-      radius: 5.4,
+      theta: 0.22,
+      phi: 1.58,
+      radius: 5.0,
       target: null,
       dragging: false,
       lastX: 0,
@@ -518,6 +518,42 @@
       });
     }
 
+    function focusCameraForType(type) {
+      if (!orbit.target) return;
+      if (type === 'ceiling') {
+        orbit.target.set(0, 2.05, -0.8);
+        orbit.phi = 1.66;
+        orbit.theta = 0.2;
+        orbit.radius = 4.8;
+      } else if (type === 'pendant') {
+        orbit.target.set(0, 1.75, -0.75);
+        orbit.phi = 1.52;
+        orbit.theta = 0.22;
+        orbit.radius = 4.9;
+      } else if (type === 'wall') {
+        orbit.target.set(0, 1.65, -2.0);
+        orbit.phi = 1.48;
+        orbit.theta = 0.12;
+        orbit.radius = 4.6;
+      } else if (type === 'bedside') {
+        orbit.target.set(-1.3, 1.05, -1.9);
+        orbit.phi = 1.38;
+        orbit.theta = 0.35;
+        orbit.radius = 4.3;
+      } else if (type === 'floor') {
+        orbit.target.set(0.9, 1.3, -1.3);
+        orbit.phi = 1.44;
+        orbit.theta = -0.25;
+        orbit.radius = 4.7;
+      } else {
+        orbit.target.set(0, 1.05, -0.8);
+        orbit.phi = 1.34;
+        orbit.theta = 0.25;
+        orbit.radius = 4.5;
+      }
+      updateCamera();
+    }
+
     function bindControls(dom) {
       dom.addEventListener('pointerdown', (e) => {
         orbit.dragging = true;
@@ -532,7 +568,7 @@
         orbit.lastX = e.clientX;
         orbit.lastY = e.clientY;
         orbit.theta -= dx * 0.0065;
-        orbit.phi = Math.max(0.65, Math.min(1.52, orbit.phi - dy * 0.005));
+        orbit.phi = Math.max(0.65, Math.min(2.05, orbit.phi - dy * 0.005));
         updateCamera();
       });
       dom.addEventListener('pointerup', () => { orbit.dragging = false; });
@@ -570,8 +606,8 @@
 
         const w = el.clientWidth || 720;
         const h = el.clientHeight || 450;
-        camera = new THREE.PerspectiveCamera(48, w / h, 0.1, 30);
-        orbit.target = new THREE.Vector3(0, 1.35, -1.0);
+        camera = new THREE.PerspectiveCamera(56, w / h, 0.1, 30);
+        orbit.target = new THREE.Vector3(0, 1.95, -0.85);
         updateCamera();
 
         renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -612,6 +648,7 @@
         if (!initialized) return;
         const type = detectLampType(product);
         buildLampModel(type, product);
+        focusCameraForType(type);
       },
       setLightTemp(temp) {
         current.temp = temp;
@@ -634,10 +671,7 @@
         if (lampGroup) lampGroup.rotation.y = (current.rotateDeg * Math.PI) / 180;
       },
       resetCamera() {
-        orbit.theta = 0.28;
-        orbit.phi = 1.32;
-        orbit.radius = 5.4;
-        updateCamera();
+        focusCameraForType(current.lampType);
       },
       resize,
       capturePng() {
