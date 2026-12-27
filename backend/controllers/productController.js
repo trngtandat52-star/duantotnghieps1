@@ -338,12 +338,13 @@ exports.getProductDetail = async (req, res) => {
       [product.id]
     );
 
-    // Lấy 4 sản phẩm liên quan cùng danh mục (chỉ lấy sản phẩm đang hiển thị)
+    // Lấy tối đa 12 sản phẩm liên quan cùng danh mục (chỉ lấy sản phẩm đang hiển thị) để lướt ngang
     const [related] = await pool.query(
-      `SELECT id, name, slug, price, original_price, rating, review_count, thumbnail, badge 
+      `SELECT id, name, slug, price, original_price, rating, review_count, thumbnail, badge, stock
        FROM products 
        WHERE category_id = ? AND id != ? AND COALESCE(is_active, 1) = 1
-       LIMIT 4`,
+       ORDER BY id DESC
+       LIMIT 12`,
       [product.category_id, product.id]
     );
 

@@ -1366,6 +1366,18 @@
       const relatedContainer = document.querySelector('.related-grid');
       if (relatedContainer && Array.isArray(response.related)) {
         relatedContainer.innerHTML = response.related.map(renderProductCard).join('');
+        const prevBtn = document.getElementById('relatedPrevBtn');
+        const nextBtn = document.getElementById('relatedNextBtn');
+        if (prevBtn && nextBtn && !relatedContainer.dataset.carouselBound) {
+          relatedContainer.dataset.carouselBound = 'true';
+          const slideBy = function (dir) {
+            const firstCard = relatedContainer.querySelector('.product-card');
+            const step = firstCard ? (firstCard.offsetWidth + 18) * 2 : 560;
+            relatedContainer.scrollBy({ left: dir * step, behavior: 'smooth' });
+          };
+          prevBtn.addEventListener('click', () => slideBy(-1));
+          nextBtn.addEventListener('click', () => slideBy(1));
+        }
       }
     } catch (error) {
       console.error('Lỗi tải chi tiết sản phẩm:', error);
