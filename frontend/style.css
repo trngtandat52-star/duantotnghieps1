@@ -2082,7 +2082,15 @@ body.detail-page {
 }
 
 .nav-inner {
-  min-height: 44px;
+  min-height: 54px;
+  gap: 10px;
+}
+
+.nav-link,
+.home-page .nav-link {
+  padding: 11px 16px;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .layout-grid.catalog-layout > .filter-panel {
