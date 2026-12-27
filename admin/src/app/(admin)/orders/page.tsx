@@ -8,6 +8,35 @@ import { Icons } from '@/components/Icons';
 import { CustomSelect } from '@/components/CustomSelect';
 import { useToast } from '@/context/ToastContext';
 
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getOrderStatusText(st: string): string {
+  switch (st) {
+    case 'pending': return 'Chờ xác nhận';
+    case 'processing': return 'Đang đóng gói';
+    case 'shipping': return 'Đang giao hàng';
+    case 'completed': return 'Hoàn thành';
+    case 'cancelled': return 'Đã hủy';
+    default: return st || '---';
+  }
+}
+
+function getPaymentStatusText(st: string): string {
+  switch (st) {
+    case 'paid': return 'Đã thanh toán';
+    case 'unpaid': return 'Chưa thanh toán';
+    case 'refunded': return 'Đã hoàn tiền';
+    default: return st || '---';
+  }
+}
+
 function OrdersContent() {
   const searchParams = useSearchParams();
   const initialOrderId = searchParams.get('id');
@@ -20,6 +49,7 @@ function OrdersContent() {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [updating, setUpdating] = useState(false);
+  const [printingId, setPrintingId] = useState<number | null>(null);
 
   // Status Form in Modal
   const [newOrderStatus, setNewOrderStatus] = useState<string>('pending');
@@ -117,6 +147,353 @@ function OrdersContent() {
       }
     } catch {
       showToast('Lỗi máy chủ khi xóa đơn hàng', 'error');
+    }
+  };
+
+  const handlePrintInvoice = async (order: Order) => {
+    setPrintingId(order.id);
+    try {
+      let fullOrder = order;
+      if (!fullOrder.items || fullOrder.items.length === 0) {
+        try {
+          const res = await api.orders.getByCode(order.order_code || String(order.id));
+          if (res.success && res.data) {
+            fullOrder = res.data;
+          }
+        } catch {
+          // Dùng dữ liệu sẵn có nếu không gọi được chi tiết
+        }
+      }
+
+      const printWin = window.open('', '_blank', 'width=860,height=920');
+      if (!printWin) {
+        showToast('Trình duyệt đang chặn cửa sổ bật lên (popup). Hãy cho phép popup để in hóa đơn.', 'warning');
+        return;
+      }
+
+      const orderCode = escapeHtml(fullOrder.order_code || `#${fullOrder.id}`);
+      const items = Array.isArray(fullOrder.items) ? fullOrder.items : [];
+      const itemsHtml =
+        items.length > 0
+          ? items
+              .map(
+                (item, idx) => `
+                  <tr>
+                    <td style="text-align:center;">${idx + 1}</td>
+                    <td><strong>${escapeHtml(item.product_name)}</strong></td>
+                    <td style="text-align:right;">${escapeHtml(formatCurrency(item.price))}</td>
+                    <td style="text-align:center;">${Number(item.quantity) || 1}</td>
+                    <td style="text-align:right;font-weight:600;">${escapeHtml(
+                      formatCurrency(item.subtotal || Number(item.price) * (Number(item.quantity) || 1))
+                    )}</td>
+                  </tr>
+                `
+              )
+              .join('')
+          : `
+              <tr>
+                <td style="text-align:center;">1</td>
+                <td>Đơn hàng đèn trang trí LuniHome (${orderCode})</td>
+                <td style="text-align:right;">${escapeHtml(formatCurrency(fullOrder.total_amount))}</td>
+                <td style="text-align:center;">1</td>
+                <td style="text-align:right;font-weight:600;">${escapeHtml(formatCurrency(fullOrder.total_amount))}</td>
+              </tr>
+            `;
+
+      const subtotalVal = Number(fullOrder.subtotal) || Number(fullOrder.total_amount) || 0;
+      const shippingFeeVal = Number(fullOrder.shipping_fee) || 0;
+      const discountVal = Number(fullOrder.discount_amount) || 0;
+      const totalVal = Number(fullOrder.total_amount) || 0;
+      const printTime = new Date().toLocaleString('vi-VN');
+
+      const invoiceHtml = `<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hóa đơn ${orderCode} - LuniHome</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #1f1d1a;
+      margin: 0;
+      padding: 28px;
+      background: #f5f4f0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .invoice-sheet {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e5e3dd;
+      padding: 36px 40px;
+    }
+    .toolbar {
+      max-width: 780px;
+      margin: 0 auto 14px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .btn {
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid #1f1d1a;
+      background: #1f1d1a;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-outline {
+      background: #fff;
+      color: #1f1d1a;
+      border-color: #d6d3cb;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #1f1d1a;
+      gap: 20px;
+    }
+    .brand-name {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #1f1d1a;
+      margin: 0;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: #6b665f;
+      margin-top: 4px;
+    }
+    .invoice-title {
+      text-align: right;
+    }
+    .invoice-title h2 {
+      margin: 0;
+      font-size: 19px;
+      letter-spacing: 0.5px;
+      color: #1f1d1a;
+    }
+    .invoice-meta {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #5c574f;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin: 22px 0;
+      padding: 14px 16px;
+      background: #faf9f6;
+      border: 1px solid #e5e3dd;
+    }
+    .info-box h4 {
+      margin: 0 0 8px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #6b665f;
+    }
+    .info-box p {
+      margin: 3px 0;
+      font-size: 12.5px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th {
+      background: #faf9f6;
+      color: #4a453e;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 10px 10px;
+      border-top: 1px solid #d9d5cc;
+      border-bottom: 1px solid #d9d5cc;
+      text-align: left;
+    }
+    td {
+      padding: 10px 10px;
+      border-bottom: 1px solid #efede8;
+      vertical-align: top;
+    }
+    .summary {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .summary-table {
+      width: 280px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      font-size: 13px;
+      color: #4a453e;
+    }
+    .summary-total {
+      border-top: 2px solid #1f1d1a;
+      margin-top: 6px;
+      padding-top: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #1f1d1a;
+    }
+    .signatures {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-top: 44px;
+      text-align: center;
+    }
+    .sig-title {
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+    .sig-note {
+      font-size: 11px;
+      color: #7b756d;
+      font-style: italic;
+    }
+    .sig-space {
+      height: 68px;
+    }
+    .footer-note {
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 1px dashed #d9d5cc;
+      text-align: center;
+      font-size: 11.5px;
+      color: #6b665f;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar { display: none; }
+      .invoice-sheet { border: none; padding: 12px 16px; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button class="btn" onclick="window.print()">In / Lưu PDF</button>
+    <button class="btn btn-outline" onclick="window.close()">Đóng</button>
+  </div>
+
+  <div class="invoice-sheet">
+    <div class="header">
+      <div>
+        <h1 class="brand-name">LUNIHOME</h1>
+        <div class="brand-sub">
+          Showroom Đèn Trang Trí &amp; Chiếu Sáng Cao Cấp<br />
+          Hotline: 0901 234 567 &bull; Website: https://lumihome.ap.vn<br />
+          Chính sách: Sản phẩm chính hãng 100% &ndash; Bảo hành 24 tháng
+        </div>
+      </div>
+      <div class="invoice-title">
+        <h2>HÓA ĐƠN BÁN HÀNG</h2>
+        <div class="invoice-meta">
+          <div>Mã đơn: <strong>${orderCode}</strong></div>
+          <div>Ngày đặt: ${escapeHtml(formatDate(fullOrder.created_at))}</div>
+          <div>Ngày in: ${escapeHtml(printTime)}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-box">
+        <h4>Thông tin khách hàng</h4>
+        <p><strong>${escapeHtml(fullOrder.customer_name)}</strong></p>
+        <p>SĐT: ${escapeHtml(fullOrder.customer_phone || '---')}</p>
+        ${fullOrder.customer_email ? `<p>Email: ${escapeHtml(fullOrder.customer_email)}</p>` : ''}
+        <p>Địa chỉ: ${escapeHtml(fullOrder.shipping_address || 'Nhận tại showroom LuniHome')}</p>
+      </div>
+      <div class="info-box">
+        <h4>Thông tin đơn hàng</h4>
+        <p>Thanh toán: <strong>${escapeHtml(fullOrder.payment_method || 'COD')}</strong></p>
+        <p>Trạng thái thanh toán: <strong>${escapeHtml(getPaymentStatusText(fullOrder.payment_status))}</strong></p>
+        <p>Trạng thái đơn: <strong>${escapeHtml(getOrderStatusText(fullOrder.order_status))}</strong></p>
+        ${fullOrder.note ? `<p>Ghi chú: ${escapeHtml(fullOrder.note)}</p>` : ''}
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:44px;text-align:center;">STT</th>
+          <th>Sản phẩm</th>
+          <th style="width:125px;text-align:right;">Đơn giá</th>
+          <th style="width:65px;text-align:center;">SL</th>
+          <th style="width:135px;text-align:right;">Thành tiền</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${itemsHtml}
+      </tbody>
+    </table>
+
+    <div class="summary">
+      <div class="summary-table">
+        <div class="summary-row">
+          <span>Tạm tính:</span>
+          <span>${escapeHtml(formatCurrency(subtotalVal))}</span>
+        </div>
+        ${
+          shippingFeeVal > 0
+            ? `<div class="summary-row"><span>Phí giao hàng:</span><span>+${escapeHtml(formatCurrency(shippingFeeVal))}</span></div>`
+            : `<div class="summary-row"><span>Phí giao hàng:</span><span>Miễn phí</span></div>`
+        }
+        ${
+          discountVal > 0
+            ? `<div class="summary-row" style="color:#047857;"><span>Giảm giá:</span><span>-${escapeHtml(formatCurrency(discountVal))}</span></div>`
+            : ''
+        }
+        <div class="summary-row summary-total">
+          <span>TỔNG THANH TOÁN:</span>
+          <span>${escapeHtml(formatCurrency(totalVal))}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="signatures">
+      <div>
+        <div class="sig-title">Người mua hàng</div>
+        <div class="sig-note">(Ký, ghi rõ họ tên)</div>
+        <div class="sig-space"></div>
+      </div>
+      <div>
+        <div class="sig-title">Đại diện LuniHome</div>
+        <div class="sig-note">(Ký, đóng dấu xác nhận)</div>
+        <div class="sig-space"></div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      Cảm ơn quý khách đã tin tưởng lựa chọn LuniHome! Mọi hỗ trợ bảo hành vui lòng liên hệ Hotline 0901 234 567.
+    </div>
+  </div>
+  <script>
+    window.addEventListener('load', function () {
+      setTimeout(function () { window.print(); }, 250);
+    });
+  </script>
+</body>
+</html>`;
+
+      printWin.document.open();
+      printWin.document.write(invoiceHtml);
+      printWin.document.close();
+    } finally {
+      setPrintingId(null);
     }
   };
 
@@ -267,6 +644,14 @@ function OrdersContent() {
                           className="px-2.5 py-1.5 rounded-lg bg-[#f7efe5] hover:bg-[#eedfca] text-[#b58636] border border-[#eedfca] font-semibold text-xs transition-colors cursor-pointer"
                         >
                           Chi tiết
+                        </button>
+                        <button
+                          onClick={() => handlePrintInvoice(o)}
+                          disabled={printingId === o.id}
+                          title="In hóa đơn"
+                          className="p-1.5 rounded-lg bg-[#f7efe5] hover:bg-[#eedfca] text-[#2b251f] border border-[#eedfca] transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          <Icons.Printer className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => handleDeleteOrder(o)}
@@ -503,22 +888,34 @@ function OrdersContent() {
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-4 border-t border-[#eedfca] bg-[#fbf7f1] flex items-center justify-end gap-3">
+            <div className="px-6 py-4 border-t border-[#eedfca] bg-[#fbf7f1] flex items-center justify-between gap-3 flex-wrap">
               <button
                 type="button"
-                onClick={() => setModalOpen(false)}
-                className="px-4 py-2 rounded-xl bg-white hover:bg-[#f7efe5] text-[#72675f] border border-[#eedfca] text-xs font-semibold cursor-pointer"
+                onClick={() => handlePrintInvoice(selectedOrder)}
+                disabled={printingId === selectedOrder.id}
+                className="px-4 py-2 rounded-xl bg-white hover:bg-[#f7efe5] text-[#1f1d1a] border border-[#d6cfc4] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
-                Đóng
+                <Icons.Printer className="w-3.5 h-3.5" />
+                <span>In hóa đơn</span>
               </button>
-              <button
-                type="button"
-                onClick={handleUpdateStatus}
-                disabled={updating}
-                className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#d6a963] to-[#b58636] hover:from-[#c5964e] hover:to-[#9f7228] text-[#2b251f] font-bold text-xs shadow-md shadow-[#d6a963]/20 disabled:opacity-50 cursor-pointer"
-              >
-                {updating ? 'Đang cập nhật...' : 'Cập nhật trạng thái'}
-              </button>
+
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="px-4 py-2 rounded-xl bg-white hover:bg-[#f7efe5] text-[#72675f] border border-[#eedfca] text-xs font-semibold cursor-pointer"
+                >
+                  Đóng
+                </button>
+                <button
+                  type="button"
+                  onClick={handleUpdateStatus}
+                  disabled={updating}
+                  className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#d6a963] to-[#b58636] hover:from-[#c5964e] hover:to-[#9f7228] text-[#2b251f] font-bold text-xs shadow-md shadow-[#d6a963]/20 disabled:opacity-50 cursor-pointer"
+                >
+                  {updating ? 'Đang cập nhật...' : 'Cập nhật trạng thái'}
+                </button>
+              </div>
             </div>
           </div>
         </div>
