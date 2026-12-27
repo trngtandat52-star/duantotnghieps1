@@ -74,6 +74,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
           icon: Icons.Coupons,
         },
         {
+          name: 'Đánh giá sản phẩm',
+          href: '/reviews',
+          icon: Icons.Star,
+        },
+        {
           name: 'Bài viết / Tin tức',
           href: '/posts',
           icon: Icons.Posts,

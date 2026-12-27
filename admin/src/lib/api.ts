@@ -9,6 +9,7 @@ import {
   Order,
   Post,
   Product,
+  ProductReview,
   User,
 } from './types';
 
@@ -366,6 +367,18 @@ export const api = {
     },
     async delete(id: number): Promise<ApiResponse> {
       return request(`/posts/${id}`, {
+        method: 'DELETE',
+      });
+    },
+  },
+
+  // 9. Quản lý Đánh giá sản phẩm
+  reviews: {
+    async getAll(): Promise<ApiResponse<ProductReview[]>> {
+      return request('/admin/reviews');
+    },
+    async delete(id: number): Promise<ApiResponse> {
+      return request(`/admin/reviews/${id}`, {
         method: 'DELETE',
       });
     },

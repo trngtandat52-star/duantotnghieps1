@@ -494,3 +494,91 @@ exports.getInventoryLogs = async (req, res) => {
   }
 };
 
+// [GET] /api/admin/reviews - Lấy toàn bộ đánh giá sản phẩm cho Admin
+exports.getAllReviews = async (req, res) => {
+  try {
+    const [reviews] = await pool.query(`
+      SELECT
+        r.id,
+        r.product_id,
+        r.user_id,
+        r.user_name,
+        r.rating,
+        r.comment,
+        r.created_at,
+        p.name AS product_name,
+        p.thumbnail AS product_thumbnail,
+        p.slug AS product_slug
+      FROM product_reviews r
+      LEFT JOIN products p ON r.product_id = p.id
+      ORDER BY r.created_at DESC, r.id DESC
+    `);
+
+    return res.json({
+      success: true,
+      count: reviews.length,
+      data: reviews
+    });
+  } catch (error) {
+    console.error('Lỗi getAllReviews:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Lỗi server khi lấy danh sách đánh giá.',
+      error: error.message
+    });
+  }
+};
+
+// [DELETE] /api/admin/reviews/:id - Xóa đánh giá spam và cập nhật lại điểm trung bình sản phẩm
+exports.deleteReview = async (req, res) => {
+  try {
+    const reviewId = Number(req.params.id);
+    if (!reviewId) {
+      return res.status(400).json({
+        success: false,
+        message: 'ID đánh giá không hợp lệ.'
+      });
+    }
+
+    const [existing] = await pool.query(
+      'SELECT id, product_id FROM product_reviews WHERE id = ?',
+      [reviewId]
+    );
+    if (existing.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Không tìm thấy đánh giá.'
+      });
+    }
+
+    const productId = existing[0].product_id;
+    await pool.query('DELETE FROM product_reviews WHERE id = ?', [reviewId]);
+
+    // Tính lại rating trung bình & số lượng đánh giá của sản phẩm
+    if (productId) {
+      const [stats] = await pool.query(
+        'SELECT COALESCE(ROUND(AVG(rating), 1), 0) AS avg_rating, COUNT(*) AS total_count FROM product_reviews WHERE product_id = ?',
+        [productId]
+      );
+      const avgRating = Number(stats[0]?.avg_rating) || 0;
+      const totalCount = Number(stats[0]?.total_count) || 0;
+      await pool.query(
+        'UPDATE products SET rating = ?, review_count = ? WHERE id = ?',
+        [avgRating, totalCount, productId]
+      );
+    }
+
+    return res.json({
+      success: true,
+      message: 'Đã xóa đánh giá thành công!'
+    });
+  } catch (error) {
+    console.error('Lỗi deleteReview:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Lỗi server khi xóa đánh giá.',
+      error: error.message
+    });
+  }
+};
+

@@ -23,4 +23,8 @@ router.get('/inventory', adminController.getInventoryOverview);
 router.post('/inventory/adjust', adminController.adjustStock);
 router.get('/inventory/logs', adminController.getInventoryLogs);
 
+// 5. Quản lý đánh giá sản phẩm (Reviews)
+router.get('/reviews', adminController.getAllReviews);
+router.delete('/reviews/:id', adminController.deleteReview);
+
 module.exports = router;

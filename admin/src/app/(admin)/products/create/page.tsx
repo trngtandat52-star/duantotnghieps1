@@ -4,7 +4,7 @@ import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { api, formatCurrency } from '@/lib/api';
-import { Category, Product, ProductVariant } from '@/lib/types';
+import { Brand, Category, Product, ProductVariant } from '@/lib/types';
 import { Icons } from '@/components/Icons';
 import { CustomSelect } from '@/components/CustomSelect';
 import { useToast } from '@/context/ToastContext';
@@ -40,6 +40,7 @@ function ProductFormContent() {
   const { showToast } = useToast();
 
   const [categories, setCategories] = useState<Category[]>([]);
+  const [brands, setBrands] = useState<Brand[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -48,6 +49,7 @@ function ProductFormContent() {
     name: '',
     sku: '',
     category_id: '',
+    brand_id: '',
     price: '',
     original_price: '',
     stock: '10',
@@ -57,6 +59,29 @@ function ProductFormContent() {
     is_featured: false,
     is_hot: false,
   });
+
+  // Danh sách ảnh phụ (Gallery)
+  const [extraImages, setExtraImages] = useState<string[]>([]);
+  const [newImageUrl, setNewImageUrl] = useState('');
+
+  const handleAddExtraImage = () => {
+    const trimmed = newImageUrl.trim();
+    if (!trimmed) return;
+    if (!/^https?:\/\//i.test(trimmed)) {
+      showToast('Đường dẫn ảnh phụ cần bắt đầu bằng http:// hoặc https://', 'warning');
+      return;
+    }
+    if (trimmed === formData.thumbnail.trim() || extraImages.includes(trimmed)) {
+      showToast('Ảnh này đã có trong danh sách rồi', 'warning');
+      return;
+    }
+    setExtraImages((prev) => [...prev, trimmed]);
+    setNewImageUrl('');
+  };
+
+  const handleRemoveExtraImage = (idx: number) => {
+    setExtraImages((prev) => prev.filter((_, i) => i !== idx));
+  };
 
   // Biến thể sản phẩm theo đúng bảng ERD bien_the_san_pham
   type VariantDraft = {
@@ -154,12 +179,18 @@ function ProductFormContent() {
     async function initData() {
       setLoading(true);
       try {
-        const catRes = await api.categories.getAll();
+        const [catRes, brandRes] = await Promise.all([
+          api.categories.getAll(),
+          api.brands.getAll(),
+        ]);
         if (catRes.success && catRes.data) {
           setCategories(catRes.data);
           if (!isEditing && catRes.data && catRes.data.length > 0) {
             setFormData((prev) => ({ ...prev, category_id: String(catRes.data![0].id) }));
           }
+        }
+        if (brandRes.success && brandRes.data) {
+          setBrands(brandRes.data);
         }
 
         if (editId) {
@@ -170,6 +201,7 @@ function ProductFormContent() {
               name: p.name || '',
               sku: p.sku || '',
               category_id: p.category_id ? String(p.category_id) : '',
+              brand_id: p.brand_id ? String(p.brand_id) : '',
               price: String(Number(p.price) || ''),
               original_price:
                 Number(p.original_price) > Number(p.price)
@@ -182,6 +214,18 @@ function ProductFormContent() {
               is_featured: Boolean(p.is_featured),
               is_hot: Boolean(p.is_hot),
             });
+
+            // Nạp danh sách ảnh phụ từ p.images (loại bỏ ảnh đại diện để tránh trùng)
+            const parsedImgs = parseVariants(p.images, []);
+            const thumbTrimmed = (p.thumbnail || '').trim();
+            const galleryExtras = Array.from(
+              new Set(
+                parsedImgs
+                  .map((u) => (typeof u === 'string' ? u.trim() : ''))
+                  .filter((u) => u && u !== thumbTrimmed)
+              )
+            );
+            setExtraImages(galleryExtras);
 
             // Tải thông số kỹ thuật hiện có
             let parsedSpecs: Record<string, any> = {};
@@ -313,14 +357,21 @@ function ProductFormContent() {
 
     setSaving(true);
     try {
+      const mainThumb = formData.thumbnail.trim();
+      const allImages = Array.from(
+        new Set([mainThumb, ...extraImages.map((u) => u.trim()).filter(Boolean)].filter(Boolean))
+      );
+
       const payload: Partial<Product> = {
         name: formData.name.trim(),
         sku: formData.sku.trim() || undefined,
         category_id: formData.category_id ? Number(formData.category_id) : undefined,
+        brand_id: formData.brand_id ? Number(formData.brand_id) : null,
         price: derivedPrice,
         original_price: formData.original_price && Number(formData.original_price) > 0 ? Number(formData.original_price) : 0,
         stock: derivedStock,
-        thumbnail: formData.thumbnail.trim(),
+        thumbnail: mainThumb,
+        images: JSON.stringify(allImages),
         short_description: formData.short_description.trim() || undefined,
         variants_size: JSON.stringify(uniqueSizes.length > 0 ? uniqueSizes : ['Tiêu chuẩn']),
         variants_color: JSON.stringify(uniqueColors.length > 0 ? uniqueColors : ['Mặc định']),
@@ -442,8 +493,8 @@ function ProductFormContent() {
               />
             </div>
 
-            {/* Danh mục & Mã SKU */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Danh mục, Thương hiệu & Mã SKU */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block text-xs font-bold text-[#2b251f] mb-1.5">
                   Danh mục sản phẩm <span className="text-red-500">*</span>
@@ -455,6 +506,24 @@ function ProductFormContent() {
                   options={[
                     { value: '', label: '-- Chọn danh mục đèn --' },
                     ...categories.map((c) => ({ value: String(c.id), label: c.name })),
+                  ]}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#2b251f] mb-1.5">
+                  Thương hiệu
+                </label>
+                <CustomSelect
+                  value={formData.brand_id}
+                  onChange={(val) => setFormData({ ...formData, brand_id: val })}
+                  placeholder="-- Chọn thương hiệu --"
+                  options={[
+                    { value: '', label: '-- Chọn thương hiệu --' },
+                    ...brands.map((b) => ({
+                      value: String(b.id),
+                      label: b.status === 'an' ? `${b.name} (Đang ẩn)` : b.name,
+                    })),
                   ]}
                 />
               </div>
@@ -854,6 +923,68 @@ function ProductFormContent() {
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* Ảnh phụ sản phẩm (Gallery) */}
+            <div className="pt-3 border-t border-[#f2e7d7] space-y-2.5">
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-bold text-[#2b251f]">
+                  Ảnh phụ sản phẩm{' '}
+                  <span className="font-normal text-[#a4998f]">({extraImages.length} ảnh)</span>
+                </label>
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="url"
+                  value={newImageUrl}
+                  onChange={(e) => setNewImageUrl(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddExtraImage();
+                    }
+                  }}
+                  placeholder="Dán URL ảnh phụ (https://...)"
+                  className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] placeholder-[#a4998f] text-xs focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddExtraImage}
+                  className="px-3 py-2 rounded-xl bg-[#f7efe5] hover:bg-[#eedfca] text-[#2b251f] font-bold text-xs border border-[#eedfca] transition-colors shrink-0 cursor-pointer"
+                >
+                  + Thêm
+                </button>
+              </div>
+
+              {extraImages.length > 0 && (
+                <div className="grid grid-cols-3 gap-2 pt-1">
+                  {extraImages.map((imgUrl, idx) => (
+                    <div
+                      key={`${imgUrl}-${idx}`}
+                      className="relative aspect-square rounded-lg overflow-hidden border border-[#eedfca] bg-[#fbf7f1] group"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={imgUrl}
+                        alt={`Ảnh phụ ${idx + 1}`}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src =
+                            'https://placehold.co/200x200/F7EFE5/2B251F?text=Loi';
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveExtraImage(idx)}
+                        title="Xóa ảnh phụ này"
+                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/65 hover:bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center cursor-pointer transition-colors"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 

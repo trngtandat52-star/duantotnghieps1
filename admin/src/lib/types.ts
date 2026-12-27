@@ -50,11 +50,13 @@ export interface Product {
   sku?: string | null;
   category_id?: number | null;
   category_name?: string | null;
+  brand_id?: number | null;
+  brand_name?: string | null;
   price: number;
   original_price?: number | null;
   stock: number;
   thumbnail: string;
-  images?: string | null;
+  images?: string | string[] | null;
   variants_size?: string | string[] | null;
   variants_color?: string | string[] | null;
   variants?: ProductVariant[];
@@ -130,6 +132,19 @@ export interface Post {
   views?: number;
   is_published?: number | boolean;
   created_at?: string;
+}
+
+export interface ProductReview {
+  id: number;
+  product_id: number;
+  user_id?: number | null;
+  user_name: string;
+  rating: number;
+  comment?: string | null;
+  created_at: string;
+  product_name?: string | null;
+  product_thumbnail?: string | null;
+  product_slug?: string | null;
 }
 
 export interface InventoryLog {
