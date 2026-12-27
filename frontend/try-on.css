@@ -575,7 +575,7 @@ body.tryon-page {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  max-height: 330px;
+  max-height: 520px;
   overflow-y: auto;
   padding-right: 4px;
 }
