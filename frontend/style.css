@@ -2519,6 +2519,70 @@ body.detail-page {
   }
 }
 
+/* Giá gốc + nhãn giảm giá + nút yêu thích + mô tả trong trang chi tiết */
+.detail-price-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 14px 0 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f0eae0;
+}
+
+.detail-page .detail-price-row .price-big {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.detail-price-old {
+  font-size: 16px;
+  color: #9e9389;
+  text-decoration: line-through;
+  font-weight: 500;
+}
+
+.detail-discount-badge {
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: #fdecec;
+  color: #c23b3b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.detail-fav-btn {
+  position: static !important;
+  width: 44px !important;
+  min-width: 44px;
+  height: 44px !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  border: 1px solid #dfd7ca !important;
+  background: #ffffff !important;
+  color: #5c524a !important;
+  font-size: 16px;
+}
+
+.detail-fav-btn:hover,
+.detail-fav-btn.is-active {
+  border-color: #d86a6a !important;
+  color: #d86a6a !important;
+  background: #fff7f7 !important;
+}
+
+.detail-desc-panel {
+  padding: 18px 20px !important;
+}
+
+.detail-desc-panel p {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: #4a423b;
+  white-space: pre-line;
+}
+
 @media (max-width: 1023px) {
   .detail-lower-grid {
     grid-template-columns: 1fr;

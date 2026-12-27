@@ -573,6 +573,26 @@
       productPrice.textContent = formatCurrency(displayPrice);
     }
 
+    const origPriceEl = document.getElementById('productOriginalPrice');
+    const discountBadgeEl = document.getElementById('productDiscountBadge');
+    const origPrice = Number(product.original_price || 0);
+    if (origPriceEl && discountBadgeEl) {
+      if (origPrice > displayPrice && displayPrice > 0) {
+        const pct = Math.round((1 - displayPrice / origPrice) * 100);
+        origPriceEl.textContent = formatCurrency(origPrice);
+        origPriceEl.hidden = false;
+        if (pct >= 1) {
+          discountBadgeEl.textContent = `-${pct}%`;
+          discountBadgeEl.hidden = false;
+        } else {
+          discountBadgeEl.hidden = true;
+        }
+      } else {
+        origPriceEl.hidden = true;
+        discountBadgeEl.hidden = true;
+      }
+    }
+
     const stockNode = document.getElementById('productStock');
     if (stockNode) {
       if (variantStock > 0) {
@@ -1195,6 +1215,18 @@
       const tryOnLink = document.getElementById('productTryOnLink');
       if (tryOnLink) {
         tryOnLink.href = `lap-thu-den.html?slug=${encodeURIComponent(product.slug || '')}`;
+      }
+
+      const favBtn = document.getElementById('detailFavoriteBtn');
+      if (favBtn) {
+        favBtn.dataset.product = product.name || '';
+        favBtn.dataset.productId = String(product.id || '');
+      }
+
+      const descTextEl = document.getElementById('productDescriptionText');
+      if (descTextEl) {
+        const desc = (product.description || product.short_description || '').trim();
+        descTextEl.textContent = desc || `${product.name} — Mẫu đèn trang trí chính hãng tại Lunihome, thiết kế tinh tế, ánh sáng êm dịu bảo vệ mắt và tiết kiệm điện năng.`;
       }
 
       // Đồng bộ giá bán và số lượng tồn kho ngay theo biến thể đầu tiên
