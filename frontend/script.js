@@ -1209,17 +1209,126 @@
         specTable.innerHTML = rows;
       }
 
+      const renderReviewsHtml = function (reviewsArr) {
+        if (!reviewList) return;
+        reviewList.innerHTML = reviewsArr.length
+          ? reviewsArr.map((review) => {
+              const stars = Math.min(5, Math.max(1, Number(review.rating || 5)));
+              const dateStr = review.created_at
+                ? new Date(review.created_at).toLocaleDateString('vi-VN')
+                : '';
+              return `
+                <div class="review-item">
+                  <div class="review-header">
+                    <div>
+                      <strong>${escapeHtml(review.user_name || 'Khách hàng')}</strong>
+                      ${dateStr ? `<small style="margin-left:8px;color:#8a7f75;font-size:12px;">${escapeHtml(dateStr)}</small>` : ''}
+                    </div>
+                    <span>${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</span>
+                  </div>
+                  <p>${escapeHtml(review.comment || '')}</p>
+                </div>
+              `;
+            }).join('')
+          : '<div class="empty-state">Chưa có đánh giá nào cho sản phẩm này. Hãy là người đầu tiên nhận xét!</div>';
+      };
+
       const reviewList = document.querySelector('.review-list');
-      if (reviewList) {
-        const reviews = Array.isArray(response.reviews) ? response.reviews : [];
-        reviewList.innerHTML = reviews.length
-          ? reviews.map((review) => `
-            <div class="review-item">
-              <div class="review-header"><strong>${escapeHtml(review.user_name || 'Khách hàng')}</strong><span>${'★'.repeat(Math.max(1, Number(review.rating || 5))).padEnd(5, '☆')}</span></div>
-              <p>${escapeHtml(review.comment || '')}</p>
-            </div>
-          `).join('')
-          : '<div class="empty-state">Chưa có đánh giá nào cho sản phẩm này.</div>';
+      let currentReviews = Array.isArray(response.reviews) ? response.reviews : [];
+      renderReviewsHtml(currentReviews);
+
+      // Gắn form gửi đánh giá sản phẩm (POST /api/products/:id/reviews)
+      const reviewForm = document.getElementById('productReviewForm');
+      const starPicker = document.getElementById('reviewStarPicker');
+      const starText = document.getElementById('reviewStarText');
+      const reviewNameInput = document.getElementById('reviewUserName');
+      const reviewCommentInput = document.getElementById('reviewComment');
+      const submitReviewBtn = document.getElementById('submitReviewBtn');
+
+      const starLabels = {
+        1: '1/5 — Chưa hài lòng',
+        2: '2/5 — Tạm được',
+        3: '3/5 — Bình thường',
+        4: '4/5 — Hài lòng',
+        5: '5/5 — Rất hài lòng'
+      };
+      let selectedRating = 5;
+
+      const loggedUser = api.auth && api.auth.getUser ? api.auth.getUser() : null;
+      if (reviewNameInput && loggedUser && loggedUser.name && !reviewNameInput.value) {
+        reviewNameInput.value = loggedUser.name;
+      }
+
+      if (starPicker && !starPicker.dataset.bound) {
+        starPicker.dataset.bound = 'true';
+        const starButtons = starPicker.querySelectorAll('.star-pick');
+        starButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedRating = Number(btn.dataset.star) || 5;
+            starButtons.forEach((b) => {
+              b.classList.toggle('active', Number(b.dataset.star) <= selectedRating);
+            });
+            if (starText) starText.textContent = starLabels[selectedRating] || `${selectedRating}/5`;
+          });
+        });
+      }
+
+      if (reviewForm && !reviewForm.dataset.bound) {
+        reviewForm.dataset.bound = 'true';
+        reviewForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const comment = reviewCommentInput ? reviewCommentInput.value.trim() : '';
+          const userName = reviewNameInput ? reviewNameInput.value.trim() : '';
+          if (!comment) {
+            alert('Vui lòng nhập nội dung nhận xét sản phẩm.');
+            if (reviewCommentInput) reviewCommentInput.focus();
+            return;
+          }
+
+          if (submitReviewBtn) {
+            submitReviewBtn.disabled = true;
+            submitReviewBtn.textContent = 'Đang gửi...';
+          }
+          try {
+            const res = await api.products.addReview(product.id, {
+              rating: selectedRating,
+              comment,
+              userName: userName || (loggedUser && loggedUser.name) || 'Khách hàng'
+            });
+            if (!res || !res.success) {
+              alert((res && res.message) || 'Không thể gửi đánh giá lúc này.');
+              return;
+            }
+
+            currentReviews = [
+              {
+                user_name: userName || (loggedUser && loggedUser.name) || 'Khách hàng',
+                rating: selectedRating,
+                comment,
+                created_at: new Date().toISOString()
+              },
+              ...currentReviews
+            ];
+            renderReviewsHtml(currentReviews);
+            if (reviewCommentInput) reviewCommentInput.value = '';
+
+            // Cập nhật lại số lượt đánh giá và số sao trung bình ngay trên trang
+            if (metaRow) {
+              const avgStars = Math.min(5, Math.max(1, Math.round(Number(res.rating || selectedRating))));
+              const newCount = Number(res.reviewCount || currentReviews.length);
+              metaRow.innerHTML = `<span class="rating">${'★'.repeat(avgStars)}${'☆'.repeat(5 - avgStars)}</span><span>${newCount} đánh giá</span><span>${Number(product.views || 0)} lượt xem</span>`;
+            }
+            alert(res.message || 'Cảm ơn bạn đã gửi đánh giá!');
+          } catch (err) {
+            console.error('Lỗi gửi đánh giá:', err);
+            alert('Lỗi kết nối máy chủ khi gửi đánh giá.');
+          } finally {
+            if (submitReviewBtn) {
+              submitReviewBtn.disabled = false;
+              submitReviewBtn.textContent = 'Gửi đánh giá';
+            }
+          }
+        });
       }
 
       const relatedContainer = document.querySelector('.related-grid');

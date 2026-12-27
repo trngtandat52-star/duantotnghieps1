@@ -2216,3 +2216,51 @@ body.detail-page {
   font-size: 13px;
   color: #7b7269;
 }
+
+/* Form viết đánh giá sản phẩm */
+.review-form-card h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #2b251f;
+  margin-bottom: 14px;
+}
+
+.review-star-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.review-picker-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #5c524a;
+  margin-right: 4px;
+}
+
+.star-pick {
+  background: transparent;
+  border: 0;
+  font-size: 24px;
+  line-height: 1;
+  color: #d8d0c4;
+  padding: 2px;
+  transition: color 0.15s ease, transform 0.12s ease;
+}
+
+.star-pick.active {
+  color: #d89d3e;
+}
+
+.star-pick:hover {
+  transform: scale(1.12);
+}
+
+.review-star-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: #8f6420;
+  margin-left: 8px;
+}

@@ -88,7 +88,32 @@
 
       <div class="section">
         <div class="section-head"><div><h2>Đánh giá từ khách hàng</h2></div></div>
-        <div class="review-list"></div>
+        <div class="detail-panel review-form-card">
+          <h3>Viết đánh giá của bạn</h3>
+          <form id="productReviewForm" class="review-form">
+            <div class="review-star-picker" id="reviewStarPicker" role="radiogroup" aria-label="Chọn số sao">
+              <span class="review-picker-label">Đánh giá:</span>
+              <button type="button" class="star-pick active" data-star="1" aria-label="1 sao">★</button>
+              <button type="button" class="star-pick active" data-star="2" aria-label="2 sao">★</button>
+              <button type="button" class="star-pick active" data-star="3" aria-label="3 sao">★</button>
+              <button type="button" class="star-pick active" data-star="4" aria-label="4 sao">★</button>
+              <button type="button" class="star-pick active" data-star="5" aria-label="5 sao">★</button>
+              <span id="reviewStarText" class="review-star-text">5/5 — Rất hài lòng</span>
+            </div>
+            <div class="form-row">
+              <div class="form-control">
+                <label for="reviewUserName">Tên của bạn</label>
+                <input id="reviewUserName" class="input-field" type="text" placeholder="Nhập họ tên (để trống nếu đã đăng nhập)">
+              </div>
+            </div>
+            <div class="form-control">
+              <label for="reviewComment">Nhận xét về sản phẩm</label>
+              <textarea id="reviewComment" class="textarea-field" rows="3" required placeholder="Chia sẻ cảm nhận về ánh sáng, chất liệu, độ bền của mẫu đèn này..."></textarea>
+            </div>
+            <button type="submit" id="submitReviewBtn" class="btn btn-primary" style="width:auto;padding:0 22px;">Gửi đánh giá</button>
+          </form>
+        </div>
+        <div class="review-list" style="margin-top:16px;"></div>
       </div>
 
       <div class="section">
