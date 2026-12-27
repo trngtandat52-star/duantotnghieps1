@@ -3752,6 +3752,281 @@ body.detail-page {
   }
 }
 
+/* ==================== TRANG LỊCH SỬ ĐƠN HÀNG (CLEAN & MODERN) ==================== */
+.order-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.order-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #e4dccf;
+  background: #ffffff;
+  color: #5c524a;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.order-tab:hover {
+  border-color: #2b251f;
+  color: #2b251f;
+}
+
+.order-tab.is-active {
+  background: #2b251f;
+  border-color: #2b251f;
+  color: #ffffff;
+}
+
+.order-tab-count {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #f2ece3;
+  color: #5c524a;
+}
+
+.order-tab.is-active .order-tab-count {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.oh-card {
+  background: #ffffff;
+  border: 1px solid #eae4da;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.oh-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 13px 20px;
+  background: #faf8f4;
+  border-bottom: 1px solid #f0eae0;
+}
+
+.oh-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #6b6157;
+}
+
+.oh-order-code {
+  color: #2b251f;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.oh-dot {
+  color: #cfc6b9;
+}
+
+.oh-pay-tag {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: #f1eae0;
+  color: #5c524a;
+}
+
+.oh-status-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.oh-status-pending {
+  background: #fef6e4;
+  color: #a66a12;
+  border: 1px solid #f2dfb7;
+}
+
+.oh-status-processing {
+  background: #ebf5ff;
+  color: #1d5fa7;
+  border: 1px solid #c7e0fb;
+}
+
+.oh-status-shipping {
+  background: #f4effd;
+  color: #6338a8;
+  border: 1px solid #dfd1f7;
+}
+
+.oh-status-completed {
+  background: #eaf6ef;
+  color: #1f7a4c;
+  border: 1px solid #c8e7d5;
+}
+
+.oh-status-cancelled {
+  background: #fdeeee;
+  color: #b83232;
+  border: 1px solid #f5cccc;
+}
+
+.oh-items-body {
+  padding: 6px 20px;
+}
+
+.oh-item-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid #f3eee6;
+}
+
+.oh-item-row:last-child {
+  border-bottom: 0;
+}
+
+.oh-item-thumb {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #ece5da;
+  background: #faf8f4;
+  flex-shrink: 0;
+}
+
+.oh-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.oh-item-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2b251f;
+  line-height: 1.4;
+}
+
+.oh-item-variant {
+  font-size: 12px;
+  color: #7b7167;
+  margin-top: 2px;
+}
+
+.oh-item-unit {
+  font-size: 12.5px;
+  color: #6b6157;
+  margin-top: 3px;
+}
+
+.oh-item-total {
+  font-size: 14px;
+  font-weight: 700;
+  color: #2b251f;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.oh-cancel-note {
+  margin: 0 20px 14px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #fff6f6;
+  border: 1px solid #f4d2d2;
+  font-size: 12.5px;
+  color: #9e2d2d;
+}
+
+.oh-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  background: #fdfcfa;
+  border-top: 1px solid #f0eae0;
+}
+
+.oh-recipient {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #6b6157;
+}
+
+.oh-foot-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.oh-total-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  color: #6b6157;
+}
+
+.oh-total-wrap strong {
+  font-size: 17px;
+  font-weight: 700;
+  color: #2b251f;
+  font-variant-numeric: tabular-nums;
+}
+
+.oh-cancel-btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 7px;
+  border: 1px solid #e6bcbc;
+  background: #ffffff;
+  color: #b83232;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.oh-cancel-btn:hover {
+  background: #fdeeee;
+  border-color: #b83232;
+}
+
+@media (max-width: 640px) {
+  .oh-card-head,
+  .oh-items-body,
+  .oh-card-foot {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .oh-item-thumb {
+    width: 50px;
+    height: 50px;
+  }
+}
+
 @media (max-width: 960px) {
   .cart-page .cart-layout {
     grid-template-columns: 1fr;

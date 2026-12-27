@@ -2469,11 +2469,22 @@
 
   const renderOrderHistoryPage = async function () {
     const list = document.getElementById('orderHistoryList');
+    const tabsWrap = document.getElementById('orderStatusTabs');
     if (!list) return;
     bindOrderCancellation(list);
 
     if (!window.LunihomeAPI || !window.LunihomeAPI.auth.isLoggedIn()) {
-      list.innerHTML = '<div class="empty-state">Bạn cần đăng nhập để xem lịch sử đơn hàng. <a href="dang-nhap.html">Đăng nhập ngay</a></div>';
+      if (tabsWrap) tabsWrap.style.display = 'none';
+      list.innerHTML = `
+        <div class="cart-card">
+          <div class="cart-empty-box">
+            <div class="cart-empty-icon"><i class="fa-solid fa-receipt"></i></div>
+            <h3>Bạn chưa đăng nhập</h3>
+            <p>Vui lòng đăng nhập để xem lịch sử đơn hàng và theo dõi tiến trình giao hàng.</p>
+            <a href="dang-nhap.html?redirect=lich-su-don-hang.html" class="btn btn-primary cart-empty-btn">Đăng nhập ngay</a>
+          </div>
+        </div>
+      `;
       return;
     }
 
@@ -2482,52 +2493,153 @@
       if (!res || !res.success || !Array.isArray(res.data)) {
         throw new Error(res && res.message ? res.message : 'Không thể tải lịch sử đơn hàng.');
       }
-      if (!res.data.length) {
-        list.innerHTML = '<div class="empty-state">Bạn chưa có đơn hàng nào.</div>';
-        return;
-      }
-
-      list.innerHTML = res.data.map(function (order) {
-        const items = Array.isArray(order.items) ? order.items : [];
-        const statusMap = {
-          pending: 'Đang chờ',
-          processing: 'Đang xử lý',
-          shipping: 'Đang giao',
-          completed: 'Đã hoàn thành',
-          cancelled: 'Đã hủy'
-        };
-        const statusClass = order.order_status === 'completed' ? 'status-done' : order.order_status === 'cancelled' ? 'status-cancel' : 'status-new';
-        const createdAt = order.created_at ? new Date(order.created_at).toLocaleDateString('vi-VN') : 'N/A';
-        const itemRows = items.length
-          ? items.map(function (item) {
-              return `<tr><td>${escapeHtml(item.product_name || 'Sản phẩm')}</td><td>${formatCurrency(Number(item.price) || 0)}</td><td>${Number(item.quantity) || 0}</td><td>${formatCurrency(Number(item.total) || 0)}</td></tr>`;
-            }).join('')
-          : '<tr><td colspan="4">Không có sản phẩm</td></tr>';
-        const cancellationReason = order.order_status === 'cancelled' && order.ly_do_huy
-          ? `<p class="order-cancel-reason"><strong>Lý do hủy:</strong> ${escapeHtml(order.ly_do_huy)}</p>`
-          : '';
-
-        return `
-          <div class="order-card" style="margin-bottom:20px;">
-            <div class="order-header">
-              <div>
-                <strong>Đơn #${escapeHtml(order.order_code || order.id)}</strong>
-                <div class="order-meta"><span>Ngày đặt: ${escapeHtml(createdAt)}</span><span>Người nhận: ${escapeHtml(order.customer_name || 'Khách hàng')}</span></div>
-              </div>
-              <span class="status-badge ${statusClass}">${statusMap[order.order_status] || order.order_status || 'Đang xử lý'}</span>
-            </div>
-            <table class="table-list">
-              <thead><tr><th>Sản phẩm</th><th>Giá</th><th>Số lượng</th><th>Thành tiền</th></tr></thead>
-              <tbody>${itemRows}</tbody>
-            </table>
-            ${cancellationReason}
-            <div class="order-actions">
-              <span class="order-total">Tổng: <strong>${formatCurrency(Number(order.total_amount) || 0)}</strong></span>
-              ${order.order_status === 'pending' ? `<button class="btn btn-danger" type="button" data-cancel-order="${escapeHtml(String(order.id))}">Hủy đơn</button>` : ''}
+      const allOrders = res.data;
+      if (!allOrders.length) {
+        if (tabsWrap) tabsWrap.style.display = 'none';
+        list.innerHTML = `
+          <div class="cart-card">
+            <div class="cart-empty-box">
+              <div class="cart-empty-icon"><i class="fa-solid fa-box-open"></i></div>
+              <h3>Bạn chưa có đơn hàng nào</h3>
+              <p>Hãy khám phá các mẫu đèn trang trí tinh tế từ LuniHome và đặt đơn hàng đầu tiên nhé.</p>
+              <a href="san-pham.html" class="btn btn-primary cart-empty-btn">Khám phá sản phẩm</a>
             </div>
           </div>
         `;
-      }).join('');
+        return;
+      }
+
+      const statusMap = {
+        pending: 'Chờ xác nhận',
+        processing: 'Đang xử lý',
+        shipping: 'Đang giao hàng',
+        completed: 'Hoàn thành',
+        cancelled: 'Đã hủy'
+      };
+      const statusClassMap = {
+        pending: 'oh-status-pending',
+        processing: 'oh-status-processing',
+        shipping: 'oh-status-shipping',
+        completed: 'oh-status-completed',
+        cancelled: 'oh-status-cancelled'
+      };
+
+      const renderFilteredOrders = function (statusKey) {
+        const filtered = statusKey === 'all'
+          ? allOrders
+          : allOrders.filter(function (o) { return o.order_status === statusKey; });
+
+        if (!filtered.length) {
+          list.innerHTML = `
+            <div class="cart-card">
+              <div class="cart-empty-box" style="padding:40px 20px;">
+                <p style="margin:0;">Không có đơn hàng nào ở trạng thái này.</p>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        list.innerHTML = filtered.map(function (order) {
+          const items = Array.isArray(order.items) ? order.items : [];
+          const stKey = order.order_status || 'pending';
+          const stLabel = statusMap[stKey] || stKey;
+          const stClass = statusClassMap[stKey] || 'oh-status-pending';
+          const createdAt = order.created_at
+            ? new Date(order.created_at).toLocaleString('vi-VN', {
+                day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+              })
+            : 'N/A';
+          const paymentMethod = order.payment_method || 'COD';
+
+          const itemsHtml = items.length
+            ? items.map(function (item) {
+                const thumb = item.product_image || 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=300&q=80';
+                const variantText = [item.variant_size, item.variant_color].filter(Boolean).join(' / ');
+                const qty = Number(item.quantity) || 1;
+                const unitPrice = Number(item.price) || 0;
+                const lineTotal = Number(item.total) || unitPrice * qty;
+                return `
+                  <div class="oh-item-row">
+                    <img class="oh-item-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(item.product_name || 'Sản phẩm')}">
+                    <div class="oh-item-info">
+                      <div class="oh-item-name">${escapeHtml(item.product_name || 'Sản phẩm')}</div>
+                      ${variantText ? `<div class="oh-item-variant">Phân loại: ${escapeHtml(variantText)}</div>` : ''}
+                      <div class="oh-item-unit">${formatCurrency(unitPrice)} × ${qty}</div>
+                    </div>
+                    <div class="oh-item-total">${formatCurrency(lineTotal)}</div>
+                  </div>
+                `;
+              }).join('')
+            : '<div class="oh-item-empty">Không có chi tiết sản phẩm</div>';
+
+          const cancellationReason = stKey === 'cancelled' && order.ly_do_huy
+            ? `<div class="oh-cancel-note"><i class="fa-solid fa-circle-info"></i> <strong>Lý do hủy:</strong> ${escapeHtml(order.ly_do_huy)}</div>`
+            : '';
+
+          return `
+            <article class="oh-card">
+              <div class="oh-card-head">
+                <div class="oh-head-left">
+                  <strong class="oh-order-code">#${escapeHtml(order.order_code || order.id)}</strong>
+                  <span class="oh-dot">•</span>
+                  <span class="oh-date">${escapeHtml(createdAt)}</span>
+                  <span class="oh-dot">•</span>
+                  <span class="oh-pay-tag">${escapeHtml(paymentMethod)}</span>
+                </div>
+                <span class="oh-status-badge ${stClass}">${escapeHtml(stLabel)}</span>
+              </div>
+
+              <div class="oh-items-body">
+                ${itemsHtml}
+              </div>
+
+              ${cancellationReason}
+
+              <div class="oh-card-foot">
+                <div class="oh-recipient">
+                  <span><i class="fa-regular fa-user"></i> ${escapeHtml(order.customer_name || 'Khách hàng')}</span>
+                  ${order.customer_phone ? `<span>• ${escapeHtml(order.customer_phone)}</span>` : ''}
+                </div>
+                <div class="oh-foot-right">
+                  <div class="oh-total-wrap">
+                    <span>Tổng thanh toán:</span>
+                    <strong>${formatCurrency(Number(order.total_amount) || 0)}</strong>
+                  </div>
+                  ${stKey === 'pending' ? `<button class="oh-cancel-btn" type="button" data-cancel-order="${escapeHtml(String(order.id))}">Hủy đơn</button>` : ''}
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      };
+
+      if (tabsWrap) {
+        tabsWrap.style.display = 'flex';
+        const counts = {
+          all: allOrders.length,
+          pending: allOrders.filter(function (o) { return o.order_status === 'pending'; }).length,
+          processing: allOrders.filter(function (o) { return o.order_status === 'processing'; }).length,
+          shipping: allOrders.filter(function (o) { return o.order_status === 'shipping'; }).length,
+          completed: allOrders.filter(function (o) { return o.order_status === 'completed'; }).length,
+          cancelled: allOrders.filter(function (o) { return o.order_status === 'cancelled'; }).length
+        };
+        tabsWrap.querySelectorAll('.order-tab').forEach(function (tab) {
+          const st = tab.getAttribute('data-status') || 'all';
+          const countEl = tab.querySelector('.order-tab-count');
+          if (countEl) countEl.textContent = String(counts[st] || 0);
+          tab.onclick = function () {
+            tabsWrap.querySelectorAll('.order-tab').forEach(function (t) {
+              t.classList.remove('is-active');
+            });
+            tab.classList.add('is-active');
+            renderFilteredOrders(st);
+          };
+        });
+      }
+
+      const activeTab = tabsWrap ? tabsWrap.querySelector('.order-tab.is-active') : null;
+      renderFilteredOrders(activeTab ? (activeTab.getAttribute('data-status') || 'all') : 'all');
     } catch (error) {
       console.error('Lỗi tải lịch sử đơn hàng:', error);
       list.innerHTML = `<div class="empty-state">Không thể tải lịch sử đơn hàng: ${escapeHtml(error.message || 'Vui lòng thử lại sau.')}</div>`;
