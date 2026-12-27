@@ -1035,6 +1035,27 @@
         row.classList.toggle('cart-row-unselected', !selectedSet.has(id));
       });
 
+      // Cập nhật thanh tiến độ miễn phí giao hàng (500.000đ)
+      const shippingBanner = document.getElementById('cartShippingBanner');
+      const shippingBannerText = document.getElementById('cartShippingBannerText');
+      const shippingBannerPct = document.getElementById('cartShippingBannerPct');
+      const shippingFill = document.getElementById('cartShippingFill');
+      if (shippingBanner && shippingBannerText && shippingFill) {
+        const freeShipThreshold = 500000;
+        const pct = Math.min(100, Math.round((baseSummary.subtotal / freeShipThreshold) * 100));
+        shippingBanner.style.display = 'block';
+        shippingFill.style.width = `${pct}%`;
+        if (shippingBannerPct) shippingBannerPct.textContent = `${pct}%`;
+        if (baseSummary.subtotal >= freeShipThreshold) {
+          shippingBanner.classList.add('is-free');
+          shippingBannerText.innerHTML = '<i class="fa-solid fa-circle-check"></i> Chúc mừng! Đơn hàng của bạn được <strong>Miễn phí vận chuyển</strong> toàn quốc.';
+        } else {
+          shippingBanner.classList.remove('is-free');
+          const remaining = freeShipThreshold - baseSummary.subtotal;
+          shippingBannerText.innerHTML = `<i class="fa-solid fa-truck-fast"></i> Mua thêm <strong>${formatCurrency(remaining)}</strong> để được <strong>Miễn phí vận chuyển</strong>.`;
+        }
+      }
+
       renderCartVouchersList(baseSummary.subtotal);
     };
 

@@ -3176,6 +3176,139 @@ body.detail-page {
   font-weight: 700;
 }
 
+/* Nâng cấp thẩm mỹ giỏ hàng: tiến trình 3 bước, thanh free-ship, ảnh lớn & khoảng thở */
+.cart-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  background: #ffffff;
+  border: 1px solid #eae4da;
+  border-radius: 999px;
+}
+
+.cart-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #9b9187;
+}
+
+.cart-step strong {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #f1ece4;
+  color: #7b7167;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cart-step.is-active {
+  color: #2b251f;
+  font-weight: 700;
+}
+
+.cart-step.is-active strong {
+  background: #2b251f;
+  color: #ffffff;
+}
+
+.cart-step-sep {
+  width: 20px;
+  height: 1px;
+  background: #e2d9cb;
+}
+
+.cart-shipping-banner {
+  background: #ffffff;
+  border: 1px solid #eae4da;
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+}
+
+.cart-shipping-banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: #4a423b;
+  margin-bottom: 9px;
+}
+
+.cart-shipping-banner-top i {
+  color: #b58636;
+  margin-right: 6px;
+}
+
+.cart-shipping-banner-top strong {
+  color: #2b251f;
+}
+
+.cart-shipping-banner.is-free {
+  border-color: #d3e7db;
+  background: #f8fcf9;
+}
+
+.cart-shipping-banner.is-free .cart-shipping-banner-top i {
+  color: #1f7a4c;
+}
+
+.cart-shipping-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #f0eae0;
+  overflow: hidden;
+}
+
+.cart-shipping-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #c8963e;
+  transition: width 0.3s ease;
+}
+
+.cart-shipping-banner.is-free .cart-shipping-fill {
+  background: #1f7a4c;
+}
+
+.cart-page .cart-table tbody td {
+  padding: 18px 16px;
+}
+
+.cart-page .cart-product img {
+  width: 82px;
+  height: 82px;
+  border-radius: 8px;
+  border: 1px solid #ebe4d8;
+}
+
+.cart-page .cart-product strong {
+  font-size: 14.5px;
+  margin-bottom: 6px;
+}
+
+.cart-page .cart-voucher-chip {
+  border-left: 3px solid #d6a963;
+}
+
+.cart-page .cart-voucher-chip.is-selected {
+  border-left-color: #2b251f;
+}
+
+@media (max-width: 768px) {
+  .cart-steps {
+    display: none;
+  }
+}
+
 @media (max-width: 960px) {
   .cart-page .cart-layout {
     grid-template-columns: 1fr;

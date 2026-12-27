@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=cart-v3">
 </head>
 <body>
   <div class="topbar"><div class="container topbar-inner"><div class="topbar-left"><span><i class="fa-solid fa-truck-fast"></i> Giao hàng toàn quốc</span><span><i class="fa-solid fa-shield-heart"></i> Sản phẩm chính hãng</span></div><div class="topbar-right"><span><i class="fa-solid fa-phone"></i> 0901 234 567</span><span>Hỗ trợ 08:00 - 21:00</span></div></div></div>
@@ -25,6 +25,15 @@
           </div>
           <h1>Giỏ hàng của bạn</h1>
         </div>
+
+        <div class="cart-steps" aria-label="Tiến trình đặt hàng">
+          <span class="cart-step is-active"><strong>1</strong> Giỏ hàng</span>
+          <span class="cart-step-sep"></span>
+          <span class="cart-step"><strong>2</strong> Thanh toán</span>
+          <span class="cart-step-sep"></span>
+          <span class="cart-step"><strong>3</strong> Hoàn tất</span>
+        </div>
+
         <a href="san-pham.html" class="cart-continue-link">
           <i class="fa-solid fa-arrow-left"></i> Tiếp tục mua sắm
         </a>
@@ -32,6 +41,17 @@
 
       <div class="cart-layout">
         <div class="cart-main-col">
+          <!-- Thanh tiến độ miễn phí giao hàng -->
+          <div class="cart-shipping-banner" id="cartShippingBanner" style="display:none;">
+            <div class="cart-shipping-banner-top">
+              <span id="cartShippingBannerText"><i class="fa-solid fa-truck-fast"></i> Miễn phí giao hàng cho đơn từ 500.000đ</span>
+              <strong id="cartShippingBannerPct">0%</strong>
+            </div>
+            <div class="cart-shipping-track">
+              <div class="cart-shipping-fill" id="cartShippingFill" style="width:0%"></div>
+            </div>
+          </div>
+
           <div class="cart-card">
             <div id="cartEmptyState" style="display:none;" class="cart-empty-box">
               <div class="cart-empty-icon"><i class="fa-solid fa-bag-shopping"></i></div>
@@ -101,7 +121,7 @@
     </div>
   </main>
   <footer><div class="container footer-inner"><div><div class="footer-logo"><a href="index.html"><img src="logo.png" alt="Lunihome" class="footer-logo-img"></a></div><p class="footer-desc">Decorative Lighting • Thắp sáng không gian sống</p><div class="footer-contact"><div><i class="fa-solid fa-location-dot"></i> 123 Nguyễn Văn Linh, Quận 7, TP. Hồ Chí Minh</div><div><i class="fa-solid fa-envelope"></i> hello@lunihome.vn</div><div><i class="fa-solid fa-phone"></i> 0901 234 567</div></div></div></div><div class="copyright">© 2026 Lunihome. All rights reserved.</div></footer>
-  <script src="api.js?v=forgot-password-email"></script>
-  <script src="script.js?v=forgot-password-email"></script>
+  <script src="api.js?v=cart-v3"></script>
+  <script src="script.js?v=cart-v3"></script>
 </body>
 </html>
