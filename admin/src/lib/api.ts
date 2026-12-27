@@ -1,5 +1,6 @@
 import {
   ApiResponse,
+  Brand,
   Category,
   Coupon,
   DashboardStats,
@@ -291,6 +292,30 @@ export const api = {
     },
     async delete(id: number): Promise<ApiResponse> {
       return request(`/categories/${id}`, {
+        method: 'DELETE',
+      });
+    },
+  },
+
+  // 7. Quản lý Thương hiệu
+  brands: {
+    async getAll(): Promise<ApiResponse<Brand[]>> {
+      return request('/brands');
+    },
+    async create(brandData: Partial<Brand>): Promise<ApiResponse<Brand>> {
+      return request('/brands', {
+        method: 'POST',
+        body: JSON.stringify(brandData),
+      });
+    },
+    async update(id: number, brandData: Partial<Brand>): Promise<ApiResponse<Brand>> {
+      return request(`/brands/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(brandData),
+      });
+    },
+    async delete(id: number): Promise<ApiResponse> {
+      return request(`/brands/${id}`, {
         method: 'DELETE',
       });
     },

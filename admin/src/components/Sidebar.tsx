@@ -58,6 +58,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
           href: '/categories',
           icon: Icons.Categories,
         },
+        {
+          name: 'Thương hiệu',
+          href: '/brands',
+          icon: Icons.Store,
+        },
       ],
     },
     {

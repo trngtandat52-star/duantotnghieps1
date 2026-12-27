@@ -29,6 +29,10 @@ const routeTitles: Record<string, { title: string; subtitle: string }> = {
     title: 'Quản lý danh mục',
     subtitle: 'Phân loại các dòng sản phẩm đèn trang trí Lunihome',
   },
+  '/brands': {
+    title: 'Quản lý thương hiệu',
+    subtitle: 'Quản lý đối tác và các thương hiệu đèn trang trí Lunihome',
+  },
   '/coupons': {
     title: 'Quản lý mã giảm giá',
     subtitle: 'Thiết lập các chương trình khuyến mãi và voucher ưu đãi',

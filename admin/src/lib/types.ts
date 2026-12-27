@@ -19,6 +19,17 @@ export interface Category {
   created_at?: string;
 }
 
+export interface Brand {
+  id: number;
+  name: string;
+  slug: string;
+  logo?: string | null;
+  description?: string | null;
+  status?: string | null;
+  product_count?: number;
+  created_at?: string;
+}
+
 export interface ProductVariant {
   id?: number;
   san_pham_id?: number;
