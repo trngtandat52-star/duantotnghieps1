@@ -61,16 +61,33 @@
 
         <aside class="summary-card cart-summary" id="cartSummaryCard" style="display:none;">
           <h3>Tóm tắt đơn hàng</h3>
+
+          <!-- Mã giảm giá ngay tại giỏ hàng -->
+          <div class="cart-voucher-block">
+            <label for="couponCode" class="cart-voucher-label">
+              <i class="fa-solid fa-ticket"></i> Mã giảm giá / Voucher
+            </label>
+            <div class="cart-voucher-input-row">
+              <input type="text" id="couponCode" placeholder="Nhập mã giảm giá..." autocomplete="off">
+              <button type="button" id="applyCouponBtn" class="cart-voucher-apply-btn">Áp dụng</button>
+            </div>
+            <div id="cartAvailableCouponsBox" class="cart-voucher-list"></div>
+          </div>
+
           <div class="summary-list">
             <div class="summary-item"><span>Đã chọn</span><strong id="cartSelectedCount">0 sản phẩm</strong></div>
             <div class="summary-item"><span>Tạm tính</span><strong id="cartSubtotal">0đ</strong></div>
             <div class="summary-item"><span>Phí vận chuyển</span><strong id="cartShippingFee">0đ</strong></div>
+            <div class="summary-item cart-discount-row" id="cartDiscountRow" style="display:none;">
+              <span>Giảm giá <small id="cartCouponBadge" class="cart-coupon-badge"></small></span>
+              <strong id="cartDiscount">-0đ</strong>
+            </div>
           </div>
           <div class="summary-total">
             <span>Tổng thanh toán</span>
             <span id="cartTotal">0đ</span>
           </div>
-          <p class="cart-vat-note">Đã bao gồm VAT (nếu có). Mã giảm giá được áp dụng ở bước thanh toán.</p>
+          <p class="cart-vat-note">Đã bao gồm VAT (nếu có). Mã giảm giá bạn chọn sẽ tự động áp dụng ở bước thanh toán.</p>
           <a id="checkoutButton" class="btn btn-primary cart-checkout-btn" href="thanh-toan.html">
             Tiến hành thanh toán <i class="fa-solid fa-arrow-right"></i>
           </a>

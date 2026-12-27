@@ -781,6 +781,8 @@
     const subtotalNode = document.getElementById('cartSubtotal');
     const shippingNode = document.getElementById('cartShippingFee');
     const discountNode = document.getElementById('cartDiscount');
+    const discountRowNode = document.getElementById('cartDiscountRow');
+    const couponBadgeNode = document.getElementById('cartCouponBadge');
     const totalNode = document.getElementById('cartTotal');
     const selectedCountNode = document.getElementById('cartSelectedCount');
     const selectAllCheckbox = document.getElementById('selectAllCart');
@@ -789,7 +791,6 @@
     const cartLayout = document.querySelector('.cart-layout');
 
     if (!tableBody) return;
-    setStoredCoupon(null);
     if (summaryCard) summaryCard.style.display = 'none';
     if (cartLayout) cartLayout.classList.add('cart-layout-empty');
     if (!window.LunihomeAPI.auth.isLoggedIn()) {
@@ -885,12 +886,112 @@
       `;
     }).join('');
 
+    let availableCoupons = [];
+    const cartVoucherBox = document.getElementById('cartAvailableCouponsBox');
+    const cartCouponInput = document.getElementById('couponCode');
+
+    const getSelectedSubtotal = function () {
+      const sel = items.filter(function (it) {
+        return selectedSet.has(String(it.cartItemId));
+      });
+      return sel.length ? getCartSummary(sel, null).subtotal : 0;
+    };
+
+    const renderCartVouchersList = function (currentSubtotal) {
+      if (!cartVoucherBox) return;
+      if (!availableCoupons.length) {
+        cartVoucherBox.innerHTML = '<div style="font-size:12px;color:#8c8277;">Hiện chưa có mã giảm giá khả dụng.</div>';
+        return;
+      }
+      const activeCoupon = getStoredCoupon();
+      const activeCode = activeCoupon && activeCoupon.code ? String(activeCoupon.code).toUpperCase() : '';
+      cartVoucherBox.innerHTML = availableCoupons.map(function (c) {
+        const minOrder = Number(c.min_order_amount) || 0;
+        const eligible = currentSubtotal > 0 && currentSubtotal >= minOrder;
+        const codeUpper = String(c.code || '').toUpperCase();
+        const isSelected = activeCode && activeCode === codeUpper;
+        const discountText = c.discount_type === 'percent'
+          ? `Giảm ${Number(c.discount_value)}%`
+          : `Giảm ${formatCurrency(c.discount_value)}`;
+        const minText = minOrder > 0 ? `Đơn từ ${formatCurrency(minOrder)}` : 'Mọi đơn hàng';
+        return `
+          <button
+            type="button"
+            class="cart-voucher-chip ${isSelected ? 'is-selected' : ''}"
+            data-cart-voucher="${escapeHtml(c.code)}"
+            ${eligible || isSelected ? '' : 'disabled title="Chưa đạt giá trị đơn tối thiểu"'}
+          >
+            <div>
+              <div class="cart-voucher-chip-code">${escapeHtml(c.code)}</div>
+              <div class="cart-voucher-chip-desc">${discountText} • ${minText}</div>
+            </div>
+            <span class="cart-voucher-chip-tag">
+              ${isSelected ? 'Bỏ chọn' : (eligible ? 'Áp dụng' : 'Chưa đủ')}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      cartVoucherBox.querySelectorAll('.cart-voucher-chip').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+          const code = btn.getAttribute('data-cart-voucher') || '';
+          const active = getStoredCoupon();
+          if (active && String(active.code || '').toUpperCase() === code.toUpperCase()) {
+            setStoredCoupon(null);
+            if (cartCouponInput) cartCouponInput.value = '';
+            syncCartSelectionUI();
+            return;
+          }
+          const sub = getSelectedSubtotal();
+          if (sub <= 0) {
+            alert('Vui lòng chọn ít nhất 1 sản phẩm trước khi áp mã giảm giá.');
+            return;
+          }
+          if (cartCouponInput) cartCouponInput.value = code;
+          const applied = await applyCoupon(code, sub);
+          if (applied) {
+            syncCartSelectionUI();
+          }
+        });
+      });
+    };
+
     const syncCartSelectionUI = function () {
       const selectedItems = items.filter(function (it) {
         return selectedSet.has(String(it.cartItemId));
       });
-      const selectedSummary = selectedItems.length
+      const baseSummary = selectedItems.length
         ? getCartSummary(selectedItems, null)
+        : { subtotal: 0, shippingFee: 0, discountAmount: 0, total: 0 };
+
+      let activeCoupon = getStoredCoupon();
+      if (activeCoupon && selectedItems.length === 0) {
+        activeCoupon = null;
+        setStoredCoupon(null);
+        if (cartCouponInput) cartCouponInput.value = '';
+      } else if (activeCoupon && availableCoupons.length) {
+        const matched = availableCoupons.find(function (c) {
+          return String(c.code || '').toUpperCase() === String(activeCoupon.code || '').toUpperCase();
+        });
+        if (matched && baseSummary.subtotal < (Number(matched.min_order_amount) || 0)) {
+          activeCoupon = null;
+          setStoredCoupon(null);
+          if (cartCouponInput) cartCouponInput.value = '';
+        } else if (matched) {
+          let recalcDiscount = matched.discount_type === 'percent'
+            ? Math.round((baseSummary.subtotal * (Number(matched.discount_value) || 0)) / 100)
+            : Number(matched.discount_value) || 0;
+          if (matched.max_discount && Number(matched.max_discount) > 0) {
+            recalcDiscount = Math.min(recalcDiscount, Number(matched.max_discount));
+          }
+          recalcDiscount = Math.min(recalcDiscount, baseSummary.subtotal);
+          activeCoupon = { code: String(matched.code).toUpperCase(), discount_amount: recalcDiscount };
+          setStoredCoupon(activeCoupon);
+        }
+      }
+
+      const selectedSummary = selectedItems.length
+        ? getCartSummary(selectedItems, activeCoupon)
         : { subtotal: 0, shippingFee: 0, discountAmount: 0, total: 0 };
 
       if (selectedCountNode) {
@@ -899,6 +1000,15 @@
       if (subtotalNode) subtotalNode.textContent = formatCurrency(selectedSummary.subtotal);
       if (shippingNode) shippingNode.textContent = formatCurrency(selectedSummary.shippingFee);
       if (discountNode) discountNode.textContent = `-${formatCurrency(selectedSummary.discountAmount)}`;
+      if (discountRowNode) {
+        discountRowNode.style.display = selectedSummary.discountAmount > 0 ? 'flex' : 'none';
+      }
+      if (couponBadgeNode) {
+        couponBadgeNode.textContent = activeCoupon && activeCoupon.code ? activeCoupon.code : '';
+      }
+      if (cartCouponInput && activeCoupon && activeCoupon.code && !cartCouponInput.value) {
+        cartCouponInput.value = activeCoupon.code;
+      }
       if (totalNode) totalNode.textContent = formatCurrency(selectedSummary.total);
 
       if (selectAllCheckbox) {
@@ -924,9 +1034,24 @@
         const id = String(row.getAttribute('data-cart-item-id') || '');
         row.classList.toggle('cart-row-unselected', !selectedSet.has(id));
       });
+
+      renderCartVouchersList(baseSummary.subtotal);
     };
 
     syncCartSelectionUI();
+
+    if (cartVoucherBox) {
+      fetch(`${apiBaseUrl}/coupons/available`, { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          availableCoupons = res && res.success && Array.isArray(res.data) ? res.data : [];
+          syncCartSelectionUI();
+        })
+        .catch(function () {
+          availableCoupons = [];
+          renderCartVouchersList(getSelectedSubtotal());
+        });
+    }
 
     document.querySelectorAll('.cart-item-check').forEach(function (cb) {
       cb.addEventListener('change', function () {
@@ -1049,14 +1174,24 @@
 
     const applyCouponBtn = document.getElementById('applyCouponBtn');
     if (applyCouponBtn) {
-      applyCouponBtn.addEventListener('click', async function () {
+      applyCouponBtn.onclick = async function () {
         const couponInput = document.getElementById('couponCode');
-        const code = couponInput ? couponInput.value : '';
-        const coupon = await applyCoupon(code, summary.subtotal);
-        if (coupon) {
-          renderCartPage();
+        const code = couponInput ? couponInput.value.trim() : '';
+        if (!code) {
+          setStoredCoupon(null);
+          syncCartSelectionUI();
+          return;
         }
-      });
+        const sub = getSelectedSubtotal();
+        if (sub <= 0) {
+          alert('Vui lòng chọn ít nhất 1 sản phẩm trước khi áp mã giảm giá.');
+          return;
+        }
+        const coupon = await applyCoupon(code, sub);
+        if (coupon) {
+          syncCartSelectionUI();
+        }
+      };
     }
 
     document.querySelectorAll('.coupon-chip').forEach(function (chip) {
