@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lắp thử đèn vào phòng | Lunihome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="try-on.css">
+</head>
+<body class="tryon-page">
+  <div class="topbar"><div class="container topbar-inner"><div class="topbar-left"><span><i class="fa-solid fa-truck-fast"></i> Giao hàng toàn quốc</span><span><i class="fa-solid fa-shield-heart"></i> Sản phẩm chính hãng</span></div><div class="topbar-right"><span><i class="fa-solid fa-phone"></i> 0901 234 567</span><span>Hỗ trợ 08:00 - 21:00</span></div></div></div>
+
+  <header class="header"><div class="container header-main">
+    <a class="logo" href="index.html"><img src="logo.png" alt="Lunihome" class="logo-img"></a>
+    <div class="search-box"><form id="searchForm" action="tim-kiem.html" method="get"><input type="search" name="q" id="searchInput" placeholder="Tìm theo tên sản phẩm..." aria-label="Tìm theo tên sản phẩm"><button type="submit"><i class="fa-solid fa-magnifying-glass"></i></button></form></div>
+    <div class="header-actions"><a class="action-link" href="gio-hang.html" title="Giỏ hàng"><i class="fa-solid fa-cart-shopping"></i><span class="cart-count" id="cartCount">0</span></a><div class="account-wrap" id="accountWrap"><button class="action-link" id="accountBtn" type="button" aria-expanded="false" title="Tài khoản"><i class="fa-regular fa-user"></i></button><div class="account-menu"><a href="dang-nhap.html"><i class="fa-solid fa-right-to-bracket"></i>Đăng nhập</a><a href="dang-ky.html"><i class="fa-solid fa-user-plus"></i>Đăng ký</a><a href="lich-su-don-hang.html"><i class="fa-solid fa-receipt"></i>Lịch sử đơn hàng</a><a href="yeu-thich.html"><i class="fa-regular fa-heart"></i>Sản phẩm yêu thích</a></div></div><div class="hello"><small>Xin chào</small><strong>Khách hàng</strong></div><button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Mở menu"><i class="fa-solid fa-bars"></i></button></div>
+  </div></header>
+
+  <nav class="nav" id="mainNav"></nav>
+
+  <main>
+    <div class="tryon-header">
+      <div class="container tryon-header-inner">
+        <div>
+          <div class="breadcrumbs"><a href="index.html">Trang chủ</a><span>/</span><span>Lắp thử đèn AI</span></div>
+          <h1>Lắp thử đèn vào không gian của bạn</h1>
+          <p>Tải ảnh phòng thật hoặc chọn phòng mẫu, kéo thả mẫu đèn và thử ánh sáng 3000K / 4000K / 6500K trước khi mua.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="container section tryon-section">
+      <div class="tryon-layout">
+        <!-- Cột trái: Không gian lắp thử -->
+        <div class="tryon-stage-card">
+          <div class="tryon-stage-bar">
+            <div class="tryon-room-presets">
+              <button type="button" class="tryon-preset-btn active" data-room="living">Phòng khách</button>
+              <button type="button" class="tryon-preset-btn" data-room="bedroom">Phòng ngủ</button>
+              <button type="button" class="tryon-preset-btn" data-room="dining">Phòng ăn</button>
+              <button type="button" class="tryon-preset-btn" data-room="workspace">Bàn làm việc</button>
+            </div>
+            <label class="tryon-upload-btn">
+              <i class="fa-solid fa-upload"></i> Tải ảnh phòng của bạn
+              <input type="file" id="tryonRoomUpload" accept="image/*" hidden>
+            </label>
+          </div>
+
+          <div class="tryon-viewport" id="tryonViewport">
+            <img id="tryonRoomImg" class="tryon-room-img" src="" alt="Không gian phòng">
+            <div id="tryonAmbientOverlay" class="tryon-ambient-overlay"></div>
+            <div id="tryonGlow" class="tryon-glow"></div>
+            <div id="tryonLampWrap" class="tryon-lamp-wrap soft-blend">
+              <img id="tryonLampImg" class="tryon-lamp-img" src="" alt="Mẫu đèn thử">
+            </div>
+            <div class="tryon-drag-hint"><i class="fa-solid fa-arrows-up-down-left-right"></i> Kéo thả đèn đến vị trí muốn lắp</div>
+          </div>
+
+          <div class="tryon-controls">
+            <div class="tryon-control-group">
+              <div class="tryon-control-label"><span>Màu ánh sáng</span></div>
+              <div class="tryon-pill-row">
+                <button type="button" class="tryon-mode-btn active" data-light-temp="warm"><span class="tryon-color-dot" style="background:#ffc86e;"></span>Vàng ấm 3000K</button>
+                <button type="button" class="tryon-mode-btn" data-light-temp="neutral"><span class="tryon-color-dot" style="background:#fff0d0;"></span>Trung tính 4000K</button>
+                <button type="button" class="tryon-mode-btn" data-light-temp="cool"><span class="tryon-color-dot" style="background:#d9eeff;"></span>Trắng 6500K</button>
+              </div>
+            </div>
+
+            <div class="tryon-control-group">
+              <div class="tryon-control-label"><span>Ánh sáng phòng</span></div>
+              <div class="tryon-pill-row">
+                <button type="button" class="tryon-mode-btn" data-ambient="day">Ban ngày</button>
+                <button type="button" class="tryon-mode-btn active" data-ambient="evening">Chiều tối</button>
+                <button type="button" class="tryon-mode-btn" data-ambient="night">Ban đêm</button>
+              </div>
+            </div>
+
+            <div class="tryon-control-group">
+              <div class="tryon-control-label"><span>Kích thước đèn</span><span id="tryonSizeVal">165px</span></div>
+              <input id="tryonSizeRange" class="tryon-range" type="range" min="80" max="320" value="165">
+            </div>
+
+            <div class="tryon-control-group">
+              <div class="tryon-control-label"><span>Cường độ ánh sáng</span><span id="tryonBrightVal">70%</span></div>
+              <input id="tryonBrightRange" class="tryon-range" type="range" min="0" max="100" value="70">
+            </div>
+
+            <div class="tryon-control-group">
+              <div class="tryon-control-label"><span>Góc nghiêng đèn</span><span id="tryonRotateVal">0°</span></div>
+              <input id="tryonRotateRange" class="tryon-range" type="range" min="-25" max="25" value="0">
+            </div>
+          </div>
+
+          <div class="tryon-stage-actions">
+            <label class="tryon-check-label">
+              <input type="checkbox" id="tryonSoftBlend" checked>
+              Hòa trộn viền mềm vào không gian
+            </label>
+            <div class="tryon-action-btns">
+              <button type="button" id="tryonResetBtn" class="tryon-btn-outline"><i class="fa-solid fa-rotate-left"></i> Đặt lại</button>
+              <button type="button" id="tryonDownloadBtn" class="tryon-btn-dark"><i class="fa-solid fa-download"></i> Lưu ảnh kết quả</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cột phải: Phân tích AI + Chọn mẫu đèn -->
+        <aside class="tryon-sidebar">
+          <div class="tryon-panel">
+            <h2><i class="fa-solid fa-wand-magic-sparkles" style="color:#9e7432;"></i> Phân tích không gian AI</h2>
+            <div class="tryon-ai-box">
+              <div class="tryon-ai-metrics">
+                <div class="tryon-ai-metric">
+                  <small>Độ sáng ảnh phòng</small>
+                  <strong id="tryonAiBrightness">Đang phân tích...</strong>
+                </div>
+                <div class="tryon-ai-metric">
+                  <small>Tông màu nội thất</small>
+                  <strong id="tryonAiTone">Đang phân tích...</strong>
+                </div>
+              </div>
+              <div id="tryonAiAdvice">Đang phân tích ánh sáng căn phòng của bạn...</div>
+              <button type="button" id="tryonApplyAiBtn" class="tryon-ai-apply">Áp dụng ánh sáng AI gợi ý</button>
+            </div>
+          </div>
+
+          <div class="tryon-panel">
+            <h2><i class="fa-regular fa-lightbulb" style="color:#9e7432;"></i> Mẫu đèn đang lắp thử</h2>
+            <div class="tryon-active-lamp">
+              <img id="tryonActiveThumb" src="" alt="Đèn đang chọn">
+              <div class="tryon-active-lamp-info">
+                <strong id="tryonActiveName">Đang tải...</strong>
+                <span id="tryonActivePrice">0đ</span>
+              </div>
+            </div>
+            <div class="tryon-active-links">
+              <a id="tryonActiveDetail" href="san-pham.html" class="tryon-btn-outline">Xem chi tiết</a>
+              <button type="button" id="tryonActiveAddCart" class="tryon-btn-dark add-to-cart-btn"><i class="fa-solid fa-cart-plus"></i> Thêm giỏ hàng</button>
+            </div>
+
+            <input type="search" id="tryonLampSearch" class="tryon-search" placeholder="Tìm nhanh mẫu đèn để lắp thử...">
+            <div id="tryonLampList" class="tryon-lamp-list"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer><div class="container footer-inner"><div><div class="footer-logo"><a href="index.html"><img src="logo.png" alt="Lunihome" class="footer-logo-img"></a></div><p class="footer-desc">Decorative Lighting • Thắp sáng không gian sống</p><div class="footer-contact"><div><i class="fa-solid fa-location-dot"></i> 123 Nguyễn Văn Linh, Quận 7, TP. Hồ Chí Minh</div><div><i class="fa-solid fa-envelope"></i> hello@lunihome.vn</div><div><i class="fa-solid fa-phone"></i> 0901 234 567</div></div></div></div><div class="copyright">© 2026 Lunihome. All rights reserved.</div></footer>
+
+  <script src="api.js"></script>
+  <script src="script.js"></script>
+  <script src="try-on.js"></script>
+</body>
+</html>

@@ -160,6 +160,7 @@
         <div class="nav-item${isActive(['index.html'])}"><a class="nav-link" href="index.html">Trang chủ</a></div>
         <div class="nav-item${isActive(productPages)}"><a class="nav-link" href="san-pham.html">Sản phẩm</a></div>
         <div class="nav-item"><a class="nav-link" href="#" data-mobile-dropdown>Danh mục <i class="fa-solid fa-chevron-down"></i></a><div class="dropdown" id="navCategoryDropdown"><a href="danh-muc.html?slug=den-tran">Đèn trần</a><a href="danh-muc.html?slug=den-tha">Đèn thả</a><a href="danh-muc.html?slug=den-ban">Đèn bàn</a><a href="danh-muc.html?slug=den-tuong">Đèn tường</a><a href="danh-muc.html?slug=den-ngu">Đèn ngủ</a><a href="danh-muc.html?slug=den-decor">Đèn decor</a></div></div>
+        <div class="nav-item${isActive(['lap-thu-den.html'])}"><a class="nav-link" href="lap-thu-den.html">Lắp thử đèn</a></div>
         <div class="nav-item${isActive(['gioi-thieu.html'])}"><a class="nav-link" href="gioi-thieu.html">Giới thiệu</a></div>
         <div class="nav-item${isActive(['he-thong-cua-hang.html'])}"><a class="nav-link" href="he-thong-cua-hang.html">Hệ thống cửa hàng</a></div>
         <div class="nav-item${isActive(['thuong-hieu.html'])}"><a class="nav-link" href="thuong-hieu.html">Thương hiệu</a></div>
@@ -1189,6 +1190,11 @@
         qtyInput.max = String(Number(product.stock || 1));
         qtyInput.dataset.max = String(Number(product.stock || 1));
         qtyInput.value = '1';
+      }
+
+      const tryOnLink = document.getElementById('productTryOnLink');
+      if (tryOnLink) {
+        tryOnLink.href = `lap-thu-den.html?slug=${encodeURIComponent(product.slug || '')}`;
       }
 
       // Đồng bộ giá bán và số lượng tồn kho ngay theo biến thể đầu tiên
