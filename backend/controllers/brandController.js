@@ -151,9 +151,10 @@ exports.updateBrand = async (req, res) => {
   }
 };
 
-// [DELETE] /api/brands/:id - Xóa thương hiệu (Admin)
+// [DELETE] /api/brands/:id - Ẩn thương hiệu (Không xóa vật lý để bảo toàn dữ liệu sản phẩm)
 exports.deleteBrand = async (req, res) => {
   try {
+    await ensureBrandColumns();
     const brandId = req.params.id;
     const [existing] = await pool.query('SELECT id, name FROM brands WHERE id = ?', [brandId]);
     if (existing.length === 0) {
@@ -163,19 +164,17 @@ exports.deleteBrand = async (req, res) => {
       });
     }
 
-    // Gỡ liên kết brand_id khỏi sản phẩm trước khi xóa để tránh lỗi khóa ngoại
-    await pool.query('UPDATE products SET brand_id = NULL WHERE brand_id = ?', [brandId]);
-    await pool.query('DELETE FROM brands WHERE id = ?', [brandId]);
+    await pool.query("UPDATE brands SET status = 'an' WHERE id = ?", [brandId]);
 
     return res.json({
       success: true,
-      message: `Đã xóa thương hiệu "${existing[0].name}" thành công.`
+      message: `Hệ thống không xóa thương hiệu để bảo toàn dữ liệu sản phẩm. Thương hiệu "${existing[0].name}" đã được chuyển sang trạng thái Đã ẩn.`
     });
   } catch (error) {
-    console.error('Lỗi deleteBrand:', error);
+    console.error('Lỗi deleteBrand (chuyển sang ẩn):', error);
     return res.status(500).json({
       success: false,
-      message: 'Lỗi server khi xóa thương hiệu.',
+      message: 'Lỗi server khi ẩn thương hiệu.',
       error: error.message
     });
   }

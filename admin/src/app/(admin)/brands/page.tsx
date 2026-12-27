@@ -124,23 +124,6 @@ export default function BrandsPage() {
     }
   };
 
-  const handleDelete = async (brand: Brand) => {
-    if (!window.confirm(`Bạn có chắc muốn xóa thương hiệu "${brand.name}"? Các sản phẩm thuộc thương hiệu này sẽ không bị xóa.`)) {
-      return;
-    }
-    try {
-      const res = await api.brands.delete(brand.id);
-      if (res.success) {
-        showToast('Đã xóa thương hiệu thành công!', 'success');
-        setBrands((prev) => prev.filter((b) => b.id !== brand.id));
-      } else {
-        showToast(res.message || 'Không thể xóa thương hiệu', 'error');
-      }
-    } catch {
-      showToast('Lỗi kết nối khi xóa thương hiệu', 'error');
-    }
-  };
-
   const filteredBrands = brands.filter((b) => {
     const q = searchTerm.trim().toLowerCase();
     if (!q) return true;
@@ -158,6 +141,7 @@ export default function BrandsPage() {
           <h2 className="text-lg font-bold text-[#1f1d1a]">Quản lý thương hiệu</h2>
           <p className="text-xs text-[#6b665f] mt-1">
             Tổng cộng: <strong className="text-[#1f1d1a] font-mono">{brands.length}</strong> thương hiệu trong hệ thống
+            <span className="hidden sm:inline text-[#8c867d] ml-2">• Quy định: Chỉ ẩn và sửa thông tin, không xóa thương hiệu</span>
           </p>
         </div>
 
@@ -264,13 +248,6 @@ export default function BrandsPage() {
                             className="p-1.5 rounded-md border border-[#e5e3dd] text-[#3d3934] hover:bg-[#f1f0ec] transition-colors cursor-pointer"
                           >
                             {isHidden ? <Icons.Eye className="w-3.5 h-3.5 text-emerald-700" /> : <Icons.EyeOff className="w-3.5 h-3.5 text-[#7b756d]" />}
-                          </button>
-                          <button
-                            onClick={() => handleDelete(brand)}
-                            title="Xóa thương hiệu"
-                            className="p-1.5 rounded-md border border-rose-200 text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                          >
-                            <Icons.Trash className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       </td>
