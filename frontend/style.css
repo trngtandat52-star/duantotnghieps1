@@ -2706,6 +2706,12 @@ body.detail-page {
   text-align: left;
 }
 
+.cart-page .cart-table thead th.col-check {
+  width: 44px;
+  text-align: center;
+  padding-right: 6px;
+}
+
 .cart-page .cart-table thead th.col-price,
 .cart-page .cart-table thead th.col-total {
   text-align: right;
@@ -2731,25 +2737,49 @@ body.detail-page {
   background: #fdfcfa;
 }
 
-.cart-page .cart-table tbody td:nth-child(2),
-.cart-page .cart-table tbody td:nth-child(4) {
+.cart-page .cart-table tbody tr.cart-row-unselected {
+  opacity: 0.62;
+}
+
+.cart-page .cart-table tbody td.col-check {
+  width: 44px;
+  text-align: center;
+  padding-right: 6px;
+}
+
+.cart-checkbox {
+  width: 17px;
+  height: 17px;
+  accent-color: #2b251f;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.cart-page .cart-table tbody td:nth-child(3),
+.cart-page .cart-table tbody td:nth-child(5) {
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-.cart-page .cart-table tbody td:nth-child(4) {
+.cart-page .cart-table tbody td:nth-child(5) {
   font-weight: 700;
   color: #2b251f;
 }
 
-.cart-page .cart-table tbody td:nth-child(3) {
+.cart-page .cart-table tbody td:nth-child(4) {
   text-align: center;
 }
 
-.cart-page .cart-table tbody td:nth-child(5) {
+.cart-page .cart-table tbody td:nth-child(6) {
   text-align: center;
   width: 52px;
+}
+
+.cart-checkout-btn.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: auto;
 }
 
 .cart-page .cart-product {

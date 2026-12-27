@@ -43,6 +43,9 @@
               <table class="cart-table" id="cartTable">
                 <thead>
                   <tr>
+                    <th class="col-check">
+                      <input type="checkbox" id="selectAllCart" class="cart-checkbox" aria-label="Chọn tất cả sản phẩm" title="Chọn tất cả">
+                    </th>
                     <th class="col-product">Sản phẩm</th>
                     <th class="col-price">Đơn giá</th>
                     <th class="col-qty">Số lượng</th>
@@ -59,6 +62,7 @@
         <aside class="summary-card cart-summary" id="cartSummaryCard" style="display:none;">
           <h3>Tóm tắt đơn hàng</h3>
           <div class="summary-list">
+            <div class="summary-item"><span>Đã chọn</span><strong id="cartSelectedCount">0 sản phẩm</strong></div>
             <div class="summary-item"><span>Tạm tính</span><strong id="cartSubtotal">0đ</strong></div>
             <div class="summary-item"><span>Phí vận chuyển</span><strong id="cartShippingFee">0đ</strong></div>
           </div>
