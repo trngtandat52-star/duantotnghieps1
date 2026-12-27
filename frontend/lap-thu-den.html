@@ -37,7 +37,12 @@
       <div class="tryon-layout">
         <!-- Cột trái: Không gian lắp thử -->
         <div class="tryon-stage-card">
-          <div class="tryon-stage-bar">
+          <div class="tryon-mode-tabs">
+            <button type="button" class="tryon-tab-btn active" data-view-mode="3d"><i class="fa-solid fa-cube"></i> Phòng 3D (Xoay 360°)</button>
+            <button type="button" class="tryon-tab-btn" data-view-mode="2d"><i class="fa-regular fa-image"></i> Ghép ảnh phòng thật (2D)</button>
+          </div>
+
+          <div class="tryon-stage-bar" id="tryon2dBar" hidden>
             <div class="tryon-room-presets">
               <button type="button" class="tryon-preset-btn active" data-room="living">Phòng khách</button>
               <button type="button" class="tryon-preset-btn" data-room="bedroom">Phòng ngủ</button>
@@ -50,7 +55,14 @@
             </label>
           </div>
 
-          <div class="tryon-viewport" id="tryonViewport">
+          <!-- Khung 3D WebGL -->
+          <div class="tryon-viewport tryon-viewport-3d" id="tryon3dWrap">
+            <div id="tryon3dCanvas" style="width:100%;height:100%;"></div>
+            <div class="tryon-drag-hint"><i class="fa-solid fa-rotate"></i> Giữ chuột kéo để xoay phòng 3D • Cuộn chuột để phóng to/thu nhỏ</div>
+          </div>
+
+          <!-- Khung 2D Ghép ảnh -->
+          <div class="tryon-viewport" id="tryonViewport" hidden>
             <img id="tryonRoomImg" class="tryon-room-img" src="" alt="Không gian phòng">
             <div id="tryonAmbientOverlay" class="tryon-ambient-overlay"></div>
             <div id="tryonGlow" class="tryon-glow"></div>
@@ -151,8 +163,10 @@
 
   <footer><div class="container footer-inner"><div><div class="footer-logo"><a href="index.html"><img src="logo.png" alt="Lunihome" class="footer-logo-img"></a></div><p class="footer-desc">Decorative Lighting • Thắp sáng không gian sống</p><div class="footer-contact"><div><i class="fa-solid fa-location-dot"></i> 123 Nguyễn Văn Linh, Quận 7, TP. Hồ Chí Minh</div><div><i class="fa-solid fa-envelope"></i> hello@lunihome.vn</div><div><i class="fa-solid fa-phone"></i> 0901 234 567</div></div></div></div><div class="copyright">© 2026 Lunihome. All rights reserved.</div></footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script src="api.js"></script>
   <script src="script.js"></script>
+  <script src="try-on-3d.js"></script>
   <script src="try-on.js"></script>
 </body>
 </html>

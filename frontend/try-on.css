@@ -64,6 +64,55 @@ body.tryon-page {
   padding: 18px;
 }
 
+.tryon-mode-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f0eae0;
+}
+
+.tryon-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 7px;
+  border: 1px solid #e2dad0;
+  background: #f8f6f2;
+  color: #463d35;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.tryon-tab-btn:hover {
+  border-color: #2b251f;
+  color: #2b251f;
+}
+
+.tryon-tab-btn.active {
+  background: #2b251f;
+  border-color: #2b251f;
+  color: #ffffff;
+}
+
+.tryon-viewport[hidden],
+.tryon-stage-bar[hidden] {
+  display: none !important;
+}
+
+.tryon-viewport-3d canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  cursor: grab;
+}
+
+.tryon-viewport-3d canvas:active {
+  cursor: grabbing;
+}
+
 .tryon-stage-bar {
   display: flex;
   flex-wrap: wrap;

@@ -46,6 +46,7 @@
   };
 
   const state = {
+    viewMode: '3d',
     roomUrl: ROOM_PRESETS[0].url,
     lampX: 50, // %
     lampY: 26, // %
@@ -98,6 +99,14 @@
     if (els.sizeVal) els.sizeVal.textContent = `${state.lampSize}px`;
     if (els.brightVal) els.brightVal.textContent = `${state.brightness}%`;
     if (els.rotateVal) els.rotateVal.textContent = `${state.lampRotate}°`;
+
+    if (window.LuniHome3DRoom) {
+      window.LuniHome3DRoom.setLightTemp(state.lightTemp);
+      window.LuniHome3DRoom.setAmbient(state.ambient);
+      window.LuniHome3DRoom.setBrightness(state.brightness);
+      window.LuniHome3DRoom.setSizePx(state.lampSize);
+      window.LuniHome3DRoom.setRotation(state.lampRotate);
+    }
   }
 
   function analyzeRoomImage(imgEl) {
@@ -219,6 +228,10 @@
     document.querySelectorAll('.tryon-lamp-option').forEach((btn) => {
       btn.classList.toggle('active', String(btn.dataset.id) === String(product.id));
     });
+
+    if (window.LuniHome3DRoom) {
+      window.LuniHome3DRoom.setProduct(product);
+    }
   }
 
   function renderLampList(filterText = '') {
@@ -276,6 +289,16 @@
   }
 
   function exportResultImage() {
+    if (state.viewMode === '3d' && window.LuniHome3DRoom) {
+      const png = window.LuniHome3DRoom.capturePng();
+      if (png) {
+        const link = document.createElement('a');
+        link.download = `lunihome-3d-${Date.now()}.png`;
+        link.href = png;
+        link.click();
+        return;
+      }
+    }
     const canvas = document.createElement('canvas');
     const W = 1280;
     const H = 800;
@@ -380,6 +403,30 @@
     setRoomImage(ROOM_PRESETS[0].url, ROOM_PRESETS[0].defaultPos);
     bindDragging();
 
+    // Khởi tạo Phòng 3D WebGL
+    const wrap3d = document.getElementById('tryon3dWrap');
+    const canvas3d = document.getElementById('tryon3dCanvas');
+    const bar2d = document.getElementById('tryon2dBar');
+    if (canvas3d && window.LuniHome3DRoom) {
+      window.LuniHome3DRoom.init(canvas3d);
+    }
+
+    // Chuyển đổi qua lại giữa chế độ 3D và 2D
+    document.querySelectorAll('[data-view-mode]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const mode = tab.dataset.viewMode;
+        state.viewMode = mode;
+        document.querySelectorAll('[data-view-mode]').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        if (wrap3d) wrap3d.hidden = mode !== '3d';
+        if (els.viewport) els.viewport.hidden = mode !== '2d';
+        if (bar2d) bar2d.hidden = mode !== '2d';
+        if (mode === '3d' && window.LuniHome3DRoom) {
+          setTimeout(() => window.LuniHome3DRoom.resize(), 40);
+        }
+      });
+    });
+
     // Presets phòng mẫu
     document.querySelectorAll('.tryon-preset-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -471,6 +518,7 @@
         state.lampRotate = 0;
         els.sizeRange.value = '165';
         els.rotateRange.value = '0';
+        if (window.LuniHome3DRoom) window.LuniHome3DRoom.resetCamera();
         updateStageUI();
       });
     }
