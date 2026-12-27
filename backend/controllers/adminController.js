@@ -59,6 +59,52 @@ exports.getStats = async (req, res) => {
        GROUP BY order_status`
     );
 
+    // 8. Doanh thu theo từng tháng trong năm (mặc định năm hiện tại hoặc năm được chọn)
+    const [yearRows] = await pool.query(
+      `SELECT DISTINCT YEAR(created_at) AS yr FROM orders WHERE created_at IS NOT NULL ORDER BY yr DESC`
+    );
+    const currentYear = new Date().getFullYear();
+    const yearSet = new Set([currentYear, ...yearRows.map((r) => Number(r.yr)).filter(Boolean)]);
+    const availableYears = Array.from(yearSet).sort((a, b) => b - a);
+
+    const requestedYear = Number(req.query.year);
+    const selectedYear =
+      requestedYear && requestedYear >= 2000 && requestedYear <= 2100
+        ? requestedYear
+        : availableYears[0] || currentYear;
+
+    const [monthlyRows] = await pool.query(
+      `SELECT
+         MONTH(created_at) AS month,
+         COALESCE(SUM(total_amount), 0) AS revenue,
+         COUNT(*) AS order_count
+       FROM orders
+       WHERE (order_status = 'completed' OR payment_status = 'paid')
+         AND YEAR(created_at) = ?
+       GROUP BY MONTH(created_at)
+       ORDER BY month ASC`,
+      [selectedYear]
+    );
+
+    const monthMap = new Map();
+    monthlyRows.forEach((row) => {
+      monthMap.set(Number(row.month), {
+        revenue: Number(row.revenue) || 0,
+        orderCount: Number(row.order_count) || 0
+      });
+    });
+
+    const monthlyRevenue = Array.from({ length: 12 }, (_, idx) => {
+      const m = idx + 1;
+      const entry = monthMap.get(m) || { revenue: 0, orderCount: 0 };
+      return {
+        month: m,
+        label: `T${m}`,
+        revenue: entry.revenue,
+        orderCount: entry.orderCount
+      };
+    });
+
     return res.json({
       success: true,
       data: {
@@ -70,7 +116,10 @@ exports.getStats = async (req, res) => {
         totalUsers,
         totalPosts,
         recentOrders,
-        statusBreakdown
+        statusBreakdown,
+        selectedYear,
+        availableYears,
+        monthlyRevenue
       }
     });
   } catch (error) {

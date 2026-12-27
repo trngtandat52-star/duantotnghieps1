@@ -2,24 +2,37 @@
 
 export const dynamic = 'force-dynamic';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import NextLink from 'next/link';
 import { api, formatCurrency, formatDate } from '@/lib/api';
-import { DashboardStats, Order } from '@/lib/types';
+import { DashboardStats, MonthlyRevenueItem, Order } from '@/lib/types';
 import { Icons } from '@/components/Icons';
 import { useToast } from '@/context/ToastContext';
+
+function formatCompactVnd(value: number): string {
+  if (!value || value <= 0) return '0';
+  if (value >= 1_000_000_000) return `${(value / 1_000_000_000).toFixed(1).replace(/\.0$/, '')}tỷ`;
+  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1).replace(/\.0$/, '')}tr`;
+  if (value >= 1_000) return `${Math.round(value / 1_000)}k`;
+  return String(value);
+}
 
 export default function DashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [selectedYear, setSelectedYear] = useState<number | undefined>(undefined);
+  const [activeMonth, setActiveMonth] = useState<number | null>(null);
   const { showToast } = useToast();
 
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = async (year?: number) => {
     setLoading(true);
     try {
-      const res = await api.admin.getStats();
+      const res = await api.admin.getStats(year);
       if (res.success && res.data) {
         setStats(res.data);
+        if (res.data.selectedYear) {
+          setSelectedYear(res.data.selectedYear);
+        }
       } else {
         showToast(res.message || 'Không thể tải thống kê', 'error');
       }
@@ -33,6 +46,41 @@ export default function DashboardPage() {
   useEffect(() => {
     fetchDashboardData();
   }, []);
+
+  const handleYearChange = (yr: number) => {
+    setSelectedYear(yr);
+    setActiveMonth(null);
+    fetchDashboardData(yr);
+  };
+
+  const monthlyData: MonthlyRevenueItem[] = useMemo(() => {
+    if (stats?.monthlyRevenue && stats.monthlyRevenue.length === 12) {
+      return stats.monthlyRevenue;
+    }
+    return Array.from({ length: 12 }, (_, idx) => ({
+      month: idx + 1,
+      label: `T${idx + 1}`,
+      revenue: 0,
+      orderCount: 0,
+    }));
+  }, [stats]);
+
+  const monthlySummary = useMemo(() => {
+    const yearTotal = monthlyData.reduce((sum, m) => sum + (Number(m.revenue) || 0), 0);
+    const yearOrders = monthlyData.reduce((sum, m) => sum + (Number(m.orderCount) || 0), 0);
+    const maxRevenue = Math.max(...monthlyData.map((m) => Number(m.revenue) || 0), 0);
+    const peakMonth = monthlyData.find((m) => m.revenue === maxRevenue && maxRevenue > 0) || null;
+    const activeMonthsCount = monthlyData.filter((m) => m.revenue > 0).length;
+    const avgPerActiveMonth = activeMonthsCount > 0 ? Math.round(yearTotal / activeMonthsCount) : 0;
+    return { yearTotal, yearOrders, maxRevenue, peakMonth, avgPerActiveMonth };
+  }, [monthlyData]);
+
+  const focusedMonthData = useMemo(() => {
+    if (activeMonth !== null) {
+      return monthlyData.find((m) => m.month === activeMonth) || null;
+    }
+    return monthlySummary.peakMonth;
+  }, [activeMonth, monthlyData, monthlySummary.peakMonth]);
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -141,6 +189,147 @@ export default function DashboardPage() {
             <p className="text-xs text-[#6b665f] mt-1.5">
               Tài khoản đã đăng ký
             </p>
+          </div>
+        </div>
+      </div>
+
+      {/* 1.5. Doanh thu theo tháng */}
+      <div className="bg-white border border-[#e5e3dd] rounded-lg p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#efede8]">
+          <div>
+            <h2 className="text-base font-bold text-[#1f1d1a]">
+              Doanh thu theo tháng ({selectedYear || new Date().getFullYear()})
+            </h2>
+            <p className="text-xs text-[#6b665f] mt-0.5">
+              Tính trên các đơn hàng đã hoàn tất hoặc đã thanh toán trong năm
+            </p>
+          </div>
+
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {(stats?.availableYears && stats.availableYears.length > 0
+              ? stats.availableYears
+              : [new Date().getFullYear()]
+            ).map((yr) => (
+              <button
+                key={yr}
+                type="button"
+                onClick={() => handleYearChange(yr)}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
+                  yr === (selectedYear || new Date().getFullYear())
+                    ? 'bg-[#1f1d1a] text-white border-[#1f1d1a]'
+                    : 'bg-white text-[#5c574f] border-[#e5e3dd] hover:bg-[#f7f5f0]'
+                }`}
+              >
+                Năm {yr}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Summary strip */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 mb-6">
+          <div className="rounded-md bg-[#faf9f6] border border-[#efede8] px-4 py-3">
+            <div className="text-[11px] text-[#6b665f] font-medium">
+              Doanh thu năm {selectedYear || new Date().getFullYear()}
+            </div>
+            <div className="text-base font-bold text-[#1f1d1a] mt-0.5 font-mono">
+              {formatCurrency(monthlySummary.yearTotal)}
+            </div>
+            <div className="text-[11px] text-[#8c867d] mt-0.5">
+              {monthlySummary.yearOrders} đơn hàng ghi nhận
+            </div>
+          </div>
+
+          <div className="rounded-md bg-[#faf9f6] border border-[#efede8] px-4 py-3">
+            <div className="text-[11px] text-[#6b665f] font-medium">
+              {activeMonth !== null ? `Chi tiết Tháng ${activeMonth}` : 'Tháng cao nhất'}
+            </div>
+            <div className="text-base font-bold text-[#9f7228] mt-0.5 font-mono">
+              {focusedMonthData ? formatCurrency(focusedMonthData.revenue) : '0 ₫'}
+            </div>
+            <div className="text-[11px] text-[#8c867d] mt-0.5">
+              {focusedMonthData
+                ? `Tháng ${focusedMonthData.month} • ${focusedMonthData.orderCount} đơn`
+                : 'Chưa có đơn phát sinh'}
+            </div>
+          </div>
+
+          <div className="rounded-md bg-[#faf9f6] border border-[#efede8] px-4 py-3">
+            <div className="text-[11px] text-[#6b665f] font-medium">
+              Trung bình / tháng có đơn
+            </div>
+            <div className="text-base font-bold text-[#1f1d1a] mt-0.5 font-mono">
+              {formatCurrency(monthlySummary.avgPerActiveMonth)}
+            </div>
+            <div className="text-[11px] text-[#8c867d] mt-0.5">
+              Bấm vào từng cột để xem chi tiết tháng
+            </div>
+          </div>
+        </div>
+
+        {/* 12-Month Bar Chart */}
+        <div className="overflow-x-auto pb-1">
+          <div className="min-w-[600px] grid grid-cols-12 gap-2.5 items-end h-52 pt-7 px-2 border-b border-[#e5e3dd]">
+            {monthlyData.map((m) => {
+              const heightPct =
+                monthlySummary.maxRevenue > 0
+                  ? Math.max(m.revenue > 0 ? 8 : 2, Math.round((m.revenue / monthlySummary.maxRevenue) * 100))
+                  : 2;
+              const isSelected = activeMonth === m.month;
+              const isPeak =
+                monthlySummary.peakMonth?.month === m.month && m.revenue > 0;
+
+              return (
+                <button
+                  key={m.month}
+                  type="button"
+                  onClick={() => setActiveMonth(isSelected ? null : m.month)}
+                  title={`Tháng ${m.month}: ${formatCurrency(m.revenue)} (${m.orderCount} đơn)`}
+                  className="group flex flex-col items-center justify-end h-full focus:outline-none cursor-pointer"
+                >
+                  <span
+                    className={`text-[10px] font-mono mb-1.5 transition-colors ${
+                      m.revenue > 0
+                        ? isSelected || isPeak
+                          ? 'text-[#1f1d1a] font-bold'
+                          : 'text-[#6b665f] group-hover:text-[#1f1d1a]'
+                        : 'text-transparent'
+                    }`}
+                  >
+                    {formatCompactVnd(m.revenue)}
+                  </span>
+                  <div className="w-full flex-1 flex items-end justify-center">
+                    <div
+                      style={{ height: `${heightPct}%` }}
+                      className={`w-full max-w-[36px] rounded-t transition-all ${
+                        m.revenue <= 0
+                          ? 'bg-[#efede8]'
+                          : isSelected
+                          ? 'bg-[#1f1d1a]'
+                          : isPeak
+                          ? 'bg-[#b58636] group-hover:bg-[#9f7228]'
+                          : 'bg-[#d6a963] group-hover:bg-[#b58636]'
+                      }`}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+          <div className="min-w-[600px] grid grid-cols-12 gap-2.5 px-2 pt-2">
+            {monthlyData.map((m) => {
+              const isSelected = activeMonth === m.month;
+              return (
+                <div
+                  key={m.month}
+                  className={`text-center text-[11px] font-medium ${
+                    isSelected ? 'text-[#1f1d1a] font-bold' : 'text-[#6b665f]'
+                  }`}
+                >
+                  {m.label}
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

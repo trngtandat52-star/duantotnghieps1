@@ -117,8 +117,9 @@ export const api = {
 
   // 2. Thống kê Dashboard
   admin: {
-    async getStats(): Promise<ApiResponse<DashboardStats>> {
-      return request('/admin/stats');
+    async getStats(year?: number): Promise<ApiResponse<DashboardStats>> {
+      const query = year ? `?year=${year}` : '';
+      return request(`/admin/stats${query}`);
     },
     async getUsers(): Promise<ApiResponse<User[]>> {
       return request('/admin/users');

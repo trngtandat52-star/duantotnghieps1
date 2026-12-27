@@ -172,6 +172,13 @@ export interface InventoryStats {
   abundantStockCount: number;
 }
 
+export interface MonthlyRevenueItem {
+  month: number;
+  label: string;
+  revenue: number;
+  orderCount: number;
+}
+
 export interface DashboardStats {
   totalRevenue: number;
   totalOrders: number;
@@ -182,6 +189,9 @@ export interface DashboardStats {
   totalPosts: number;
   recentOrders: Order[];
   statusBreakdown: { order_status: string; count: number }[];
+  selectedYear?: number;
+  availableYears?: number[];
+  monthlyRevenue?: MonthlyRevenueItem[];
 }
 
 export interface ApiResponse<T = any> {
