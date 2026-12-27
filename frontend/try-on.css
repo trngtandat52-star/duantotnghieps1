@@ -70,13 +70,13 @@ body.tryon-page {
 .tryon-tab-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 13px;
-  border-radius: 6px;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 7px;
   border: 0;
   background: transparent;
   color: #5c524a;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 600;
   transition: all 0.15s ease;
 }
@@ -132,45 +132,45 @@ body.tryon-page {
 .tryon-cat-btn {
   flex: 0 0 auto;
   white-space: nowrap;
-  padding: 5px 10px;
-  border-radius: 6px;
+  padding: 7px 12px;
+  border-radius: 7px;
   border: 1px solid #e5ddd0;
   background: #f8f6f2;
   color: #463d35;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
 }
 
 .tryon-controls-top {
-  margin-top: 12px;
-  padding-top: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
   border-top: 1px solid #f0eae0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 14px;
+  gap: 14px 18px;
 }
 
 .tryon-pill-group {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .tryon-mini-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: #6b6158;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #2b251f;
 }
 
 .tryon-sliders-row {
-  margin-top: 12px;
-  padding-top: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
   border-top: 1px solid #f5f0e8;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 20px;
 }
 
 @media (max-width: 767px) {
@@ -343,18 +343,19 @@ body.tryon-page {
 .tryon-control-label {
   display: flex;
   justify-content: space-between;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 600;
-  color: #463d35;
+  color: #2b251f;
 }
 
 .tryon-control-label span:last-child {
-  color: #8a7f75;
-  font-weight: 500;
+  color: #72675f;
+  font-weight: 600;
 }
 
 .tryon-range {
   width: 100%;
+  height: 7px;
   accent-color: #2b251f;
   cursor: pointer;
 }
@@ -362,16 +363,16 @@ body.tryon-page {
 .tryon-pill-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .tryon-mode-btn {
-  padding: 6px 11px;
-  border-radius: 6px;
+  padding: 9px 14px;
+  border-radius: 8px;
   border: 1px solid #dfd7ca;
   background: #ffffff;
-  color: #3d352e;
-  font-size: 12px;
+  color: #2b251f;
+  font-size: 13.5px;
   font-weight: 600;
   transition: all 0.15s ease;
 }
@@ -424,16 +425,16 @@ body.tryon-page {
 }
 
 .tryon-btn-outline {
-  padding: 8px 14px;
+  padding: 9px 16px;
   border-radius: 8px;
   border: 1px solid #dcd4c7;
   background: #ffffff;
   color: #2b251f;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 
 .tryon-btn-outline:hover {
@@ -442,16 +443,16 @@ body.tryon-page {
 }
 
 .tryon-btn-dark {
-  padding: 8px 16px;
+  padding: 9px 18px;
   border-radius: 8px;
   border: 0;
   background: #2b251f;
   color: #ffffff;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 
 .tryon-btn-dark:hover {
