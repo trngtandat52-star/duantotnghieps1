@@ -14,29 +14,67 @@
   <div class="topbar"><div class="container topbar-inner"><div class="topbar-left"><span><i class="fa-solid fa-truck-fast"></i> Giao hàng toàn quốc</span><span><i class="fa-solid fa-shield-heart"></i> Sản phẩm chính hãng</span></div><div class="topbar-right"><span><i class="fa-solid fa-phone"></i> 0901 234 567</span><span>Hỗ trợ 08:00 - 21:00</span></div></div></div>
   <header class="header"><div class="container header-main"><a class="logo" href="index.html"><img src="logo.png" alt="Lunihome" class="logo-img"></a><div class="search-box"><form id="searchForm" action="tim-kiem.html" method="get"><input type="search" name="q" id="searchInput" placeholder="Tìm kiếm sản phẩm..." aria-label="Tìm kiếm"><button type="submit"><i class="fa-solid fa-magnifying-glass"></i></button></form></div><div class="header-actions"><a class="action-link" href="gio-hang.html" title="Giỏ hàng"><i class="fa-solid fa-cart-shopping"></i><span class="cart-count" id="cartCount">0</span></a><div class="account-wrap" id="accountWrap"><button class="action-link" id="accountBtn" type="button" aria-expanded="false" title="Tài khoản"><i class="fa-regular fa-user"></i></button><div class="account-menu"><a href="dang-nhap.html"><i class="fa-solid fa-right-to-bracket"></i>Đăng nhập</a><a href="dang-ky.html"><i class="fa-solid fa-user-plus"></i>Đăng ký</a><a href="lich-su-don-hang.html"><i class="fa-solid fa-receipt"></i>Lịch sử đơn hàng</a><a href="yeu-thich.html"><i class="fa-regular fa-heart"></i>Sản phẩm yêu thích</a></div></div><div class="hello"><small>Xin chào</small><strong>Khách hàng</strong></div><button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Mở menu"><i class="fa-solid fa-bars"></i></button></div></div></header>
   <nav class="nav" id="mainNav"><div class="container nav-inner"><div class="nav-item"><a class="nav-link" href="index.html">Trang chủ</a></div><div class="nav-item"><a class="nav-link" href="san-pham.html">Sản phẩm</a></div><div class="nav-item"><a class="nav-link" href="#" data-mobile-dropdown>Danh mục <i class="fa-solid fa-chevron-down"></i></a><div class="dropdown"><a href="danh-muc.html?slug=den-tran">Đèn trần</a><a href="danh-muc.html?slug=den-tha">Đèn thả</a><a href="danh-muc.html?slug=den-ban">Đèn bàn</a><a href="danh-muc.html?slug=den-tuong">Đèn tường</a><a href="danh-muc.html?slug=den-ngu">Đèn ngủ</a><a href="danh-muc.html?slug=den-decor">Đèn decor</a></div></div></div></nav>
-  <main>
-    <div class="page-banner"><div class="container"><div><div class="breadcrumbs"><a href="index.html">Trang chủ</a> / <span>Giỏ hàng</span></div><h1>Giỏ hàng của bạn</h1></div></div></div>
-    <div class="container section">
-      <div class="layout-grid cart-layout">
+  <main class="cart-page">
+    <div class="container cart-container">
+      <div class="cart-page-head">
         <div>
-          <div class="detail-panel">
-            <div id="cartEmptyState" style="display:none;" class="empty-state">Giỏ hàng của bạn đang trống. Hãy thêm sản phẩm trước khi thanh toán.</div>
-            <table class="cart-table" id="cartTable">
-              <thead>
-                <tr><th>Sản phẩm</th><th>Giá</th><th>Số lượng</th><th>Thành tiền</th><th></th></tr>
-              </thead>
-              <tbody id="cartTableBody"></tbody>
-            </table>
+          <div class="cart-breadcrumb">
+            <a href="index.html">Trang chủ</a>
+            <span>/</span>
+            <span>Giỏ hàng</span>
+          </div>
+          <h1>Giỏ hàng của bạn</h1>
+        </div>
+        <a href="san-pham.html" class="cart-continue-link">
+          <i class="fa-solid fa-arrow-left"></i> Tiếp tục mua sắm
+        </a>
+      </div>
+
+      <div class="cart-layout">
+        <div class="cart-main-col">
+          <div class="cart-card">
+            <div id="cartEmptyState" style="display:none;" class="cart-empty-box">
+              <div class="cart-empty-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+              <h3>Giỏ hàng của bạn đang trống</h3>
+              <p>Hãy chọn những mẫu đèn yêu thích để làm bừng sáng không gian sống của bạn.</p>
+              <a href="san-pham.html" class="btn btn-primary cart-empty-btn">Khám phá sản phẩm</a>
+            </div>
+            <div class="cart-table-wrap">
+              <table class="cart-table" id="cartTable">
+                <thead>
+                  <tr>
+                    <th class="col-product">Sản phẩm</th>
+                    <th class="col-price">Đơn giá</th>
+                    <th class="col-qty">Số lượng</th>
+                    <th class="col-total">Thành tiền</th>
+                    <th class="col-action"></th>
+                  </tr>
+                </thead>
+                <tbody id="cartTableBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
-        <aside class="summary-card" id="cartSummaryCard" style="display:none;">
-          <h3>Thông tin đơn hàng</h3>
+
+        <aside class="summary-card cart-summary" id="cartSummaryCard" style="display:none;">
+          <h3>Tóm tắt đơn hàng</h3>
           <div class="summary-list">
-            <div class="summary-item"><span>Tổng tiền sản phẩm</span><strong id="cartSubtotal">0đ</strong></div>
+            <div class="summary-item"><span>Tạm tính</span><strong id="cartSubtotal">0đ</strong></div>
             <div class="summary-item"><span>Phí vận chuyển</span><strong id="cartShippingFee">0đ</strong></div>
           </div>
-          <div class="summary-total"><span>Tổng thanh toán</span><span id="cartTotal">0đ</span></div>
-          <div style="margin-top:16px"><a id="checkoutButton" class="btn btn-primary" href="thanh-toan.html" style="width:100%">Tiến hành thanh toán</a></div>
+          <div class="summary-total">
+            <span>Tổng thanh toán</span>
+            <span id="cartTotal">0đ</span>
+          </div>
+          <p class="cart-vat-note">Đã bao gồm VAT (nếu có). Mã giảm giá được áp dụng ở bước thanh toán.</p>
+          <a id="checkoutButton" class="btn btn-primary cart-checkout-btn" href="thanh-toan.html">
+            Tiến hành thanh toán <i class="fa-solid fa-arrow-right"></i>
+          </a>
+          <div class="cart-trust-list">
+            <div><i class="fa-solid fa-truck-fast"></i> Miễn phí giao hàng cho đơn từ 500.000đ</div>
+            <div><i class="fa-solid fa-shield-halved"></i> Sản phẩm chính hãng 100% — Bảo hành 24 tháng</div>
+            <div><i class="fa-solid fa-rotate-left"></i> Hỗ trợ đổi trả trong vòng 7 ngày</div>
+          </div>
         </aside>
       </div>
     </div>
