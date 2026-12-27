@@ -1246,6 +1246,7 @@
       const submitReviewBtn = document.getElementById('submitReviewBtn');
 
       const starLabels = {
+        0: 'Chưa chọn sao',
         1: '1/5 — Chưa hài lòng',
         2: '2/5 — Tạm được',
         3: '3/5 — Bình thường',
@@ -1264,7 +1265,9 @@
         const starButtons = starPicker.querySelectorAll('.star-pick');
         starButtons.forEach((btn) => {
           btn.addEventListener('click', () => {
-            selectedRating = Number(btn.dataset.star) || 5;
+            const clickedStar = Number(btn.dataset.star) || 1;
+            // Nếu bấm lại đúng ngôi sao đang sáng ngoài cùng thì tự tắt sao đó (giảm xuống clickedStar - 1)
+            selectedRating = clickedStar === selectedRating ? clickedStar - 1 : clickedStar;
             starButtons.forEach((b) => {
               b.classList.toggle('active', Number(b.dataset.star) <= selectedRating);
             });
@@ -1279,6 +1282,10 @@
           e.preventDefault();
           const comment = reviewCommentInput ? reviewCommentInput.value.trim() : '';
           const userName = reviewNameInput ? reviewNameInput.value.trim() : '';
+          if (selectedRating < 1) {
+            alert('Vui lòng chọn số sao đánh giá (từ 1 đến 5 sao).');
+            return;
+          }
           if (!comment) {
             alert('Vui lòng nhập nội dung nhận xét sản phẩm.');
             if (reviewCommentInput) reviewCommentInput.focus();
