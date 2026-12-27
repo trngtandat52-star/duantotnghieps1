@@ -149,18 +149,6 @@ function ProductFormContent() {
     setVariants((prev) => prev.filter((_, idx) => idx !== index));
   };
 
-  const handleAutoStepPrices = () => {
-    const firstPrice = Number(variants[0]?.gia);
-    const base = firstPrice > 0 ? firstPrice : (Number(formData.price) > 0 ? Number(formData.price) : 500000);
-    setVariants((prev) =>
-      prev.map((item, idx) => ({
-        ...item,
-        gia: String(base + idx * 100000),
-      }))
-    );
-    showToast('Đã tự động chia giá khác nhau (+100.000đ mỗi biến thể)', 'success');
-  };
-
   // Tải danh mục & dữ liệu sản phẩm nếu đang ở chế độ chỉnh sửa
   useEffect(() => {
     async function initData() {
@@ -310,7 +298,7 @@ function ProductFormContent() {
 
     if (variants.length > 1 && duplicatePriceIndices.size > 0) {
       showToast(
-        'Mỗi biến thể phải có một mức giá khác nhau! Hãy chỉnh các dòng báo "Trùng giá" hoặc bấm "Tự chia giá khác nhau".',
+        'Mỗi biến thể phải có một mức giá khác nhau! Vui lòng chỉnh lại các dòng báo "Trùng giá".',
         'warning'
       );
       return;
@@ -550,20 +538,11 @@ function ProductFormContent() {
                   Giá hiển thị và tổng tồn kho sản phẩm sẽ tự động tính từ các biến thể bên dưới — mỗi biến thể có giá khác nhau.
                 </p>
               </div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <button
-                  type="button"
-                  onClick={handleAutoStepPrices}
-                  className="px-3 py-1.5 rounded-lg bg-[#f7efe5] hover:bg-[#eedfca] text-[#9f7228] font-bold text-[11px] border border-[#e6d1b1] transition-colors cursor-pointer"
-                >
-                  ⚡ Tự chia giá khác nhau
-                </button>
-              </div>
             </div>
 
             {duplicatePriceIndices.size > 0 && (
               <div className="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
-                ⚠ Có {duplicatePriceIndices.size} biến thể đang bị trùng giá. Vui lòng nhập giá riêng cho từng dòng hoặc bấm &quot;Tự chia giá khác nhau&quot;.
+                ⚠ Có {duplicatePriceIndices.size} biến thể đang bị trùng giá. Vui lòng nhập giá riêng cho từng dòng.
               </div>
             )}
 
