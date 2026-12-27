@@ -1209,28 +1209,53 @@
         specTable.innerHTML = rows;
       }
 
+      const updateReviewSummary = function (reviewsArr, avgOverride) {
+        const avgEl = document.getElementById('reviewAvgScore');
+        const starsEl = document.getElementById('reviewSummaryStars');
+        const countEl = document.getElementById('reviewSummaryCount');
+        const count = reviewsArr.length;
+        const avg = avgOverride !== undefined
+          ? Number(avgOverride)
+          : (count > 0
+              ? reviewsArr.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) / count
+              : Number(product.rating || 5));
+        const safeAvg = Math.min(5, Math.max(1, Number.isFinite(avg) ? avg : 5));
+        const rounded = Math.round(safeAvg);
+        if (avgEl) avgEl.textContent = count > 0 ? safeAvg.toFixed(1) : '5.0';
+        if (starsEl) starsEl.textContent = `${'★'.repeat(rounded)}${'☆'.repeat(5 - rounded)}`;
+        if (countEl) countEl.textContent = count > 0 ? `Dựa trên ${count} đánh giá thực tế` : 'Chưa có đánh giá nào';
+      };
+
       const renderReviewsHtml = function (reviewsArr) {
+        updateReviewSummary(reviewsArr);
         if (!reviewList) return;
         reviewList.innerHTML = reviewsArr.length
           ? reviewsArr.map((review) => {
               const stars = Math.min(5, Math.max(1, Number(review.rating || 5)));
+              const name = review.user_name || 'Khách hàng';
+              const initial = name.trim().charAt(0).toUpperCase() || 'K';
               const dateStr = review.created_at
                 ? new Date(review.created_at).toLocaleDateString('vi-VN')
                 : '';
               return `
                 <div class="review-item">
-                  <div class="review-header">
-                    <div>
-                      <strong>${escapeHtml(review.user_name || 'Khách hàng')}</strong>
-                      ${dateStr ? `<small style="margin-left:8px;color:#8a7f75;font-size:12px;">${escapeHtml(dateStr)}</small>` : ''}
+                  <div class="review-item-row">
+                    <div class="review-avatar">${escapeHtml(initial)}</div>
+                    <div class="review-body">
+                      <div class="review-header">
+                        <div>
+                          <strong>${escapeHtml(name)}</strong>
+                          ${dateStr ? `<small class="review-date">${escapeHtml(dateStr)}</small>` : ''}
+                        </div>
+                        <span class="review-stars">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</span>
+                      </div>
+                      <p>${escapeHtml(review.comment || '')}</p>
                     </div>
-                    <span>${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</span>
                   </div>
-                  <p>${escapeHtml(review.comment || '')}</p>
                 </div>
               `;
             }).join('')
-          : '<div class="empty-state">Chưa có đánh giá nào cho sản phẩm này. Hãy là người đầu tiên nhận xét!</div>';
+          : '<div class="review-empty">Chưa có đánh giá nào cho sản phẩm này. Hãy là người đầu tiên nhận xét!</div>';
       };
 
       const reviewList = document.querySelector('.review-list');

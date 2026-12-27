@@ -79,44 +79,63 @@
         </div>
       </div>
 
-      <div class="section">
-        <div class="section-head"><div><h2>Thông số kỹ thuật</h2></div></div>
-        <div class="detail-panel">
-          <table class="spec-table"></table>
-        </div>
-      </div>
+      <div class="detail-lower-grid">
+        <!-- Cột trái: Đánh giá khách hàng -->
+        <section class="detail-lower-col">
+          <div class="section-head">
+            <div><h2>Đánh giá từ khách hàng</h2></div>
+          </div>
 
-      <div class="section">
-        <div class="section-head"><div><h2>Đánh giá từ khách hàng</h2></div></div>
-        <div class="detail-panel review-form-card">
-          <h3>Viết đánh giá của bạn</h3>
-          <form id="productReviewForm" class="review-form">
-            <div class="review-star-picker" id="reviewStarPicker" role="radiogroup" aria-label="Chọn số sao">
-              <span class="review-picker-label">Đánh giá:</span>
-              <button type="button" class="star-pick active" data-star="1" aria-label="1 sao">★</button>
-              <button type="button" class="star-pick active" data-star="2" aria-label="2 sao">★</button>
-              <button type="button" class="star-pick active" data-star="3" aria-label="3 sao">★</button>
-              <button type="button" class="star-pick active" data-star="4" aria-label="4 sao">★</button>
-              <button type="button" class="star-pick active" data-star="5" aria-label="5 sao">★</button>
-              <span id="reviewStarText" class="review-star-text">5/5 — Rất hài lòng</span>
-            </div>
-            <div class="form-row">
-              <div class="form-control">
-                <label for="reviewUserName">Tên của bạn</label>
-                <input id="reviewUserName" class="input-field" type="text" placeholder="Nhập họ tên (để trống nếu đã đăng nhập)">
+          <div class="detail-panel review-box-wrap">
+            <div class="review-summary-bar" id="reviewSummaryBar">
+              <div class="review-score-box">
+                <strong id="reviewAvgScore">5.0</strong>
+                <span>/ 5</span>
+              </div>
+              <div>
+                <div class="review-summary-stars" id="reviewSummaryStars">★★★★★</div>
+                <small id="reviewSummaryCount">0 đánh giá từ khách mua</small>
               </div>
             </div>
-            <div class="form-control">
-              <label for="reviewComment">Nhận xét về sản phẩm</label>
-              <textarea id="reviewComment" class="textarea-field" rows="3" required placeholder="Chia sẻ cảm nhận về ánh sáng, chất liệu, độ bền của mẫu đèn này..."></textarea>
-            </div>
-            <button type="submit" id="submitReviewBtn" class="btn btn-primary" style="width:auto;padding:0 22px;">Gửi đánh giá</button>
-          </form>
-        </div>
-        <div class="review-list" style="margin-top:16px;"></div>
+
+            <form id="productReviewForm" class="review-form">
+              <div class="review-star-picker" id="reviewStarPicker" role="radiogroup" aria-label="Chọn số sao">
+                <span class="review-picker-label">Chọn đánh giá:</span>
+                <button type="button" class="star-pick active" data-star="1" aria-label="1 sao">★</button>
+                <button type="button" class="star-pick active" data-star="2" aria-label="2 sao">★</button>
+                <button type="button" class="star-pick active" data-star="3" aria-label="3 sao">★</button>
+                <button type="button" class="star-pick active" data-star="4" aria-label="4 sao">★</button>
+                <button type="button" class="star-pick active" data-star="5" aria-label="5 sao">★</button>
+                <span id="reviewStarText" class="review-star-text">5/5 — Rất hài lòng</span>
+              </div>
+
+              <div class="review-form-fields">
+                <input id="reviewUserName" class="input-field" type="text" placeholder="Họ tên của bạn (để trống nếu đã đăng nhập)">
+                <textarea id="reviewComment" class="textarea-field" rows="3" required placeholder="Chia sẻ cảm nhận về ánh sáng, chất liệu, độ bền của sản phẩm..."></textarea>
+                <div class="review-form-footer">
+                  <small>Đánh giá của bạn giúp khách hàng khác chọn đèn chính xác hơn.</small>
+                  <button type="submit" id="submitReviewBtn" class="btn btn-primary review-submit-btn">Gửi đánh giá</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="review-list-divider"></div>
+            <div class="review-list"></div>
+          </div>
+        </section>
+
+        <!-- Cột phải: Thông số kỹ thuật gọn gàng -->
+        <aside class="detail-lower-col detail-specs-col">
+          <div class="section-head">
+            <div><h2>Thông số kỹ thuật</h2></div>
+          </div>
+          <div class="detail-panel spec-panel">
+            <table class="spec-table"></table>
+          </div>
+        </aside>
       </div>
 
-      <div class="section">
+      <div class="section detail-related-section">
         <div class="section-head"><div><h2>Sản phẩm liên quan</h2></div><a class="view-all" href="san-pham.html">Xem tất cả</a></div>
         <div class="related-grid"></div>
       </div>
