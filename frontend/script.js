@@ -2128,8 +2128,23 @@
     const checkoutItemsList = document.getElementById('checkoutItemsList');
     if (checkoutItemsList) {
       checkoutItemsList.innerHTML = items.map(function (item) {
-        const lineTotal = (Number(item.price) || 0) * (Number(item.quantity) || 1);
-        return `<div class="summary-item"><span>${escapeHtml(item.name || 'Sản phẩm')} x ${(Number(item.quantity) || 1)}</span><strong>${formatCurrency(lineTotal)}</strong></div>`;
+        const qty = Number(item.quantity) || 1;
+        const lineTotal = (Number(item.price) || 0) * qty;
+        const thumb = item.image || 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=400&q=80';
+        const variantText = [item.variantSize, item.variantColor].filter(Boolean).join(' / ') || item.variant || '';
+        return `
+          <div class="checkout-item-row">
+            <div class="checkout-item-thumb">
+              <img src="${escapeHtml(thumb)}" alt="${escapeHtml(item.name || 'Sản phẩm')}">
+              <span class="checkout-item-qty">${qty}</span>
+            </div>
+            <div class="checkout-item-info">
+              <div class="checkout-item-name">${escapeHtml(item.name || 'Sản phẩm')}</div>
+              ${variantText ? `<div class="checkout-item-variant">${escapeHtml(variantText)}</div>` : ''}
+            </div>
+            <div class="checkout-item-price">${formatCurrency(lineTotal)}</div>
+          </div>
+        `;
       }).join('');
     }
 
