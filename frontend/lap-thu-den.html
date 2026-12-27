@@ -58,6 +58,7 @@
           <!-- Khung 3D WebGL -->
           <div class="tryon-viewport tryon-viewport-3d" id="tryon3dWrap">
             <div id="tryon3dCanvas" style="width:100%;height:100%;"></div>
+            <div class="tryon-3d-badge" id="tryon3dBadge">Đang lắp: Đèn trang trí</div>
             <div class="tryon-drag-hint"><i class="fa-solid fa-rotate"></i> Giữ chuột kéo để xoay phòng 3D • Cuộn chuột để phóng to/thu nhỏ</div>
           </div>
 
@@ -154,6 +155,15 @@
             </div>
 
             <input type="search" id="tryonLampSearch" class="tryon-search" placeholder="Tìm nhanh mẫu đèn để lắp thử...">
+            <div class="tryon-cat-tabs" id="tryonCatTabs">
+              <button type="button" class="tryon-cat-btn active" data-cat="">Tất cả</button>
+              <button type="button" class="tryon-cat-btn" data-cat="den-tran">Đèn trần</button>
+              <button type="button" class="tryon-cat-btn" data-cat="den-tha">Đèn thả</button>
+              <button type="button" class="tryon-cat-btn" data-cat="den-tuong">Đèn tường</button>
+              <button type="button" class="tryon-cat-btn" data-cat="den-ban">Đèn bàn</button>
+              <button type="button" class="tryon-cat-btn" data-cat="den-ngu">Đèn ngủ</button>
+              <button type="button" class="tryon-cat-btn" data-cat="den-decor">Đèn decor</button>
+            </div>
             <div id="tryonLampList" class="tryon-lamp-list"></div>
           </div>
         </aside>

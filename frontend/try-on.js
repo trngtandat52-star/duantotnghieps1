@@ -57,6 +57,7 @@
     ambient: 'evening',
     softBlend: true,
     products: [],
+    activeCategory: '',
     activeProduct: null,
     aiSuggestion: { lightTemp: 'warm', brightness: 75, ambient: 'evening' }
   };
@@ -232,12 +233,21 @@
     if (window.LuniHome3DRoom) {
       window.LuniHome3DRoom.setProduct(product);
     }
+    const badge3d = document.getElementById('tryon3dBadge');
+    if (badge3d) {
+      badge3d.textContent = `Đang lắp 3D: ${product.name || 'Đèn trang trí'}`;
+    }
   }
 
   function renderLampList(filterText = '') {
     if (!els.lampList) return;
     const q = filterText.trim().toLowerCase();
-    const list = state.products.filter((p) => !q || String(p.name || '').toLowerCase().includes(q));
+    const cat = state.activeCategory;
+    const list = state.products.filter((p) => {
+      const matchName = !q || String(p.name || '').toLowerCase().includes(q);
+      const matchCat = !cat || String(p.category_slug || '').toLowerCase() === cat;
+      return matchName && matchCat;
+    });
 
     if (!list.length) {
       els.lampList.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:20px;font-size:12.5px;color:#8a7f75;">Không tìm thấy mẫu đèn phù hợp.</div>';
@@ -529,10 +539,18 @@
       downloadBtn.addEventListener('click', exportResultImage);
     }
 
-    // Tìm kiếm đèn trong panel
+    // Tìm kiếm đèn trong panel & lọc nhanh theo loại đèn
     if (els.lampSearch) {
       els.lampSearch.addEventListener('input', () => renderLampList(els.lampSearch.value));
     }
+    document.querySelectorAll('.tryon-cat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeCategory = btn.dataset.cat || '';
+        document.querySelectorAll('.tryon-cat-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderLampList(els.lampSearch ? els.lampSearch.value : '');
+      });
+    });
 
     // Tải danh sách đèn thật từ MySQL
     try {

@@ -61,6 +61,25 @@
     return 'ceiling';
   }
 
+  function pickStyleProfile(product) {
+    const idNum = Number(product?.id) || 1;
+    const name = String(product?.name || '').toLowerCase();
+    const palettes = [
+      { metal: 0xc99c4d, accent: 0x2b251f, shade: 0xfff8ee }, // Vàng đồng + Đen
+      { metal: 0x26221e, accent: 0xc99c4d, shade: 0xf7f4ef }, // Đen nhám + Vàng
+      { metal: 0xd9d4cc, accent: 0x5c534a, shade: 0xffffff }, // Trắng sứ + Xám ấm
+      { metal: 0x9c6e44, accent: 0x2b251f, shade: 0xfff3de }  // Gỗ óc chó + Kem ấm
+    ];
+    let idx = idNum % palettes.length;
+    if (name.includes('philips') || name.includes('cube') || name.includes('white')) idx = 2;
+    else if (name.includes('panasonic') || name.includes('beam') || name.includes('black')) idx = 1;
+    else if (name.includes('classic') || name.includes('vintage') || name.includes('wood')) idx = 3;
+    return {
+      palette: palettes[idx],
+      variant: idNum % 3
+    };
+  }
+
   window.LuniHome3DRoom = (function () {
     let container = null;
     let scene = null;
@@ -246,7 +265,7 @@
       scene.add(room);
     }
 
-    function buildLampModel(type) {
+    function buildLampModel(type, product) {
       if (lampGroup) {
         scene.remove(lampGroup);
       }
@@ -254,21 +273,25 @@
       lampGroup = new THREE.Group();
       current.lampType = type;
 
+      const profile = pickStyleProfile(product);
+      const pal = profile.palette;
+      const variant = profile.variant;
+
       const brassMat = new THREE.MeshStandardMaterial({
-        color: 0xc99c4d,
-        metalness: 0.78,
-        roughness: 0.26
+        color: pal.metal,
+        metalness: 0.72,
+        roughness: 0.28
       });
       const darkMetalMat = new THREE.MeshStandardMaterial({
-        color: 0x26221e,
-        metalness: 0.55,
-        roughness: 0.4
+        color: pal.accent,
+        metalness: 0.52,
+        roughness: 0.42
       });
       const glowMat = new THREE.MeshStandardMaterial({
-        color: 0xfff8ee,
+        color: pal.shade,
         emissive: new THREE.Color(TEMP_COLORS[current.temp].emissive),
         emissiveIntensity: 1.4,
-        roughness: 0.2
+        roughness: 0.22
       });
       emissiveMaterials.push(glowMat);
 
@@ -276,126 +299,185 @@
       let basePos = new THREE.Vector3(0, 3.16, -0.7);
 
       if (type === 'pendant') {
-        // Đèn thả dây treo 3D trên bàn trà
         basePos.set(0, 3.2, -0.65);
-        const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.04, 24), darkMetalMat);
+        const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.04, 24), darkMetalMat);
         canopy.position.y = -0.02;
         lampGroup.add(canopy);
 
-        const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 1.05, 10), darkMetalMat);
-        cord.position.y = -0.54;
-        lampGroup.add(cord);
-
-        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.12, 20), brassMat);
-        collar.position.y = -1.08;
-        lampGroup.add(collar);
-
-        const dome = new THREE.Mesh(
-          new THREE.SphereGeometry(0.32, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.58),
-          darkMetalMat
-        );
-        dome.position.y = -1.36;
-        dome.castShadow = true;
-        lampGroup.add(dome);
-
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 24), glowMat);
-        bulb.position.y = -1.28;
-        lampGroup.add(bulb);
-
-        lightPos.set(0, 1.82, -0.65);
+        if (variant === 0) {
+          // Chùm 3 đèn thả lệch tầng
+          [[-0.28, -0.95], [0, -1.25], [0.28, -1.08]].forEach(([x, y]) => {
+            const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, Math.abs(y), 8), darkMetalMat);
+            cord.position.set(x, y / 2, 0);
+            lampGroup.add(cord);
+            const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.08, 16), brassMat);
+            cap.position.set(x, y, 0);
+            lampGroup.add(cap);
+            const globe = new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 24), glowMat);
+            globe.position.set(x, y - 0.14, 0);
+            globe.castShadow = true;
+            lampGroup.add(globe);
+          });
+          lightPos.set(0, 1.85, -0.65);
+        } else if (variant === 1) {
+          // Đèn thả chao vòm tối giản
+          const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 1.05, 10), darkMetalMat);
+          cord.position.y = -0.54;
+          lampGroup.add(cord);
+          const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.12, 20), brassMat);
+          collar.position.y = -1.08;
+          lampGroup.add(collar);
+          const dome = new THREE.Mesh(new THREE.SphereGeometry(0.34, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.58), brassMat);
+          dome.position.y = -1.36;
+          dome.castShadow = true;
+          lampGroup.add(dome);
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 24), glowMat);
+          bulb.position.y = -1.28;
+          lampGroup.add(bulb);
+          lightPos.set(0, 1.82, -0.65);
+        } else {
+          // Đèn thả chao nón kiến trúc
+          const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 1.02, 10), darkMetalMat);
+          cord.position.y = -0.51;
+          lampGroup.add(cord);
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.34, 32, 1, true), darkMetalMat);
+          cone.position.y = -1.16;
+          cone.castShadow = true;
+          lampGroup.add(cone);
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 20), glowMat);
+          bulb.position.y = -1.26;
+          lampGroup.add(bulb);
+          lightPos.set(0, 1.84, -0.65);
+        }
       } else if (type === 'wall') {
-        // Đèn tường gắn trực tiếp lên tường sau
         basePos.set(0, 1.92, -2.84);
-        const backPlate = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.04), brassMat);
-        lampGroup.add(backPlate);
-
-        const shade = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.22), glowMat);
-        shade.position.set(0, 0.03, 0.14);
-        shade.castShadow = true;
-        lampGroup.add(shade);
-
-        lightPos.set(0, 1.95, -2.55);
+        if (variant === 0) {
+          // Đèn tường hộp vuông cổ điển
+          const backPlate = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.04), brassMat);
+          lampGroup.add(backPlate);
+          const shade = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.28, 0.22), glowMat);
+          shade.position.set(0, 0.03, 0.14);
+          shade.castShadow = true;
+          lampGroup.add(shade);
+        } else if (variant === 1) {
+          // Đèn tường khối trụ đứng hắt 2 đầu (Up-Down)
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.44, 24), darkMetalMat);
+          body.position.set(0, 0, 0.11);
+          body.castShadow = true;
+          lampGroup.add(body);
+          const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.04, 24), glowMat);
+          topCap.position.set(0, 0.22, 0.11);
+          lampGroup.add(topCap);
+          const botCap = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.04, 24), glowMat);
+          botCap.position.set(0, -0.22, 0.11);
+          lampGroup.add(botCap);
+        } else {
+          // Đèn tường vòng tròn hào quang LED
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.032, 16, 40), brassMat);
+          ring.position.set(0, 0, 0.08);
+          lampGroup.add(ring);
+          const halo = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.02, 12, 40), glowMat);
+          halo.position.set(0, 0, 0.05);
+          lampGroup.add(halo);
+        }
+        lightPos.set(0, 1.95, -2.52);
       } else if (type === 'table') {
-        // Đèn bàn đặt ngay trên mặt bàn trà
         basePos.set(0, 0.46, -0.65);
         const base = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.04, 24), brassMat);
         base.position.y = 0.02;
         lampGroup.add(base);
-
         const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.34, 16), brassMat);
         stem.position.y = 0.21;
         lampGroup.add(stem);
-
-        const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.24, 28, 1, false), glowMat);
-        shade.position.y = 0.44;
-        shade.castShadow = true;
-        lampGroup.add(shade);
-
+        if (variant === 0) {
+          const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.24, 28), glowMat);
+          shade.position.y = 0.44;
+          shade.castShadow = true;
+          lampGroup.add(shade);
+        } else {
+          const dome = new THREE.Mesh(new THREE.SphereGeometry(0.22, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.55), darkMetalMat);
+          dome.position.y = 0.44;
+          dome.castShadow = true;
+          lampGroup.add(dome);
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 18, 18), glowMat);
+          bulb.position.y = 0.38;
+          lampGroup.add(bulb);
+        }
         lightPos.set(0, 0.92, -0.65);
       } else if (type === 'bedside') {
-        // Đèn ngủ quả cầu mặt trăng đặt trên tủ đầu giường
         basePos.set(-1.95, 0.68, -2.35);
         const woodBase = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.06, 24), brassMat);
         woodBase.position.y = 0.03;
         lampGroup.add(woodBase);
-
-        const globe = new THREE.Mesh(new THREE.SphereGeometry(0.19, 28, 28), glowMat);
+        const globe = new THREE.Mesh(
+          variant === 1 ? new THREE.CylinderGeometry(0.14, 0.14, 0.3, 24) : new THREE.SphereGeometry(0.19, 28, 28),
+          glowMat
+        );
         globe.position.y = 0.23;
         globe.castShadow = true;
         lampGroup.add(globe);
-
         lightPos.set(-1.95, 0.92, -2.35);
       } else if (type === 'floor') {
-        // Đèn cây decor đứng bên cạnh sofa
         basePos.set(1.75, 0, -1.6);
         const base = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.04, 24), darkMetalMat);
         base.position.y = 0.02;
         lampGroup.add(base);
-
         const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.024, 1.85, 14), brassMat);
         pole.position.y = 0.94;
         pole.castShadow = true;
         lampGroup.add(pole);
-
         const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.55, 12), brassMat);
         arm.rotation.z = Math.PI / 3;
         arm.position.set(-0.22, 1.98, 0);
         lampGroup.add(arm);
-
         const globe = new THREE.Mesh(new THREE.SphereGeometry(0.18, 24, 24), glowMat);
         globe.position.set(-0.44, 1.98, 0);
         lampGroup.add(globe);
-
         lightPos.set(1.31, 1.95, -1.6);
       } else {
-        // Mặc định: Đèn trần vòng tròn hiện đại (2 vòng ánh sáng)
+        // Đèn trần với 3 kiểu dáng khác nhau
         basePos.set(0, 3.16, -0.75);
-        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.06, 28), brassMat);
-        lampGroup.add(hub);
-
-        const ringOuter = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.035, 16, 48), brassMat);
-        ringOuter.rotation.x = Math.PI / 2;
-        ringOuter.position.y = -0.16;
-        ringOuter.castShadow = true;
-        lampGroup.add(ringOuter);
-
-        const ringOuterGlow = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.022, 12, 48), glowMat);
-        ringOuterGlow.rotation.x = Math.PI / 2;
-        ringOuterGlow.position.y = -0.18;
-        lampGroup.add(ringOuterGlow);
-
-        const ringInner = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.028, 16, 40), glowMat);
-        ringInner.rotation.x = Math.PI / 2;
-        ringInner.position.y = -0.28;
-        lampGroup.add(ringInner);
-
-        // 3 slim suspension wires
-        [0, 2.09, 4.18].forEach((ang) => {
-          const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.24, 6), darkMetalMat);
-          wire.position.set(Math.cos(ang) * 0.3, -0.12, Math.sin(ang) * 0.3);
-          lampGroup.add(wire);
-        });
-
+        if (variant === 0) {
+          // 2 vòng LED đồng tâm
+          const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.06, 28), brassMat);
+          lampGroup.add(hub);
+          const ringOuter = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.035, 16, 48), brassMat);
+          ringOuter.rotation.x = Math.PI / 2;
+          ringOuter.position.y = -0.16;
+          lampGroup.add(ringOuter);
+          const ringOuterGlow = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.022, 12, 48), glowMat);
+          ringOuterGlow.rotation.x = Math.PI / 2;
+          ringOuterGlow.position.y = -0.18;
+          lampGroup.add(ringOuterGlow);
+          const ringInner = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.028, 16, 40), glowMat);
+          ringInner.rotation.x = Math.PI / 2;
+          ringInner.position.y = -0.28;
+          lampGroup.add(ringInner);
+        } else if (variant === 1) {
+          // Đèn mâm ốp trần LED tròn phẳng viền kim loại
+          const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.08, 40), brassMat);
+          rim.position.y = -0.04;
+          lampGroup.add(rim);
+          const diffuser = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.06, 40), glowMat);
+          diffuser.position.y = -0.06;
+          lampGroup.add(diffuser);
+        } else {
+          // Đèn chùm 6 bóng cầu hiện đại (Sputnik)
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.34, 14), brassMat);
+          stem.position.y = -0.17;
+          lampGroup.add(stem);
+          for (let i = 0; i < 6; i++) {
+            const ang = (i / 6) * Math.PI * 2;
+            const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.46, 10), brassMat);
+            arm.rotation.z = Math.PI / 2;
+            arm.rotation.y = ang;
+            arm.position.set(Math.cos(ang) * 0.23, -0.34, Math.sin(ang) * 0.23);
+            lampGroup.add(arm);
+            const orb = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 20), glowMat);
+            orb.position.set(Math.cos(ang) * 0.46, -0.34, Math.sin(ang) * 0.46);
+            lampGroup.add(orb);
+          }
+        }
         lightPos.set(0, 2.78, -0.75);
       }
 
@@ -529,7 +611,7 @@
       setProduct(product) {
         if (!initialized) return;
         const type = detectLampType(product);
-        buildLampModel(type);
+        buildLampModel(type, product);
       },
       setLightTemp(temp) {
         current.temp = temp;
