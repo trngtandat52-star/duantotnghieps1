@@ -182,8 +182,11 @@ function ProductFormContent() {
               name: p.name || '',
               sku: p.sku || '',
               category_id: p.category_id ? String(p.category_id) : '',
-              price: String(p.price || ''),
-              original_price: p.original_price ? String(p.original_price) : '',
+              price: String(Number(p.price) || ''),
+              original_price:
+                Number(p.original_price) > Number(p.price)
+                  ? String(Number(p.original_price))
+                  : '',
               stock: String(p.stock ?? 10),
               thumbnail: p.thumbnail || '',
               short_description: p.short_description || '',
@@ -327,7 +330,7 @@ function ProductFormContent() {
         sku: formData.sku.trim() || undefined,
         category_id: formData.category_id ? Number(formData.category_id) : undefined,
         price: derivedPrice,
-        original_price: formData.original_price ? Number(formData.original_price) : undefined,
+        original_price: formData.original_price && Number(formData.original_price) > 0 ? Number(formData.original_price) : 0,
         stock: derivedStock,
         thumbnail: formData.thumbnail.trim(),
         short_description: formData.short_description.trim() || undefined,
@@ -481,6 +484,54 @@ function ProductFormContent() {
                 />
               </div>
             </div>
+
+            {/* Giá gốc / Giá niêm yết để hiển thị gạch ngang & % giảm giá */}
+            {(() => {
+              const validPrices = variants
+                .filter((v) => v.trang_thai === 'hien')
+                .map((v) => Number(v.gia))
+                .filter((n) => n > 0);
+              const lowestPrice = validPrices.length > 0 ? Math.min(...validPrices) : 0;
+              const origNum = Number(formData.original_price) || 0;
+              const discountPct =
+                origNum > 0 && lowestPrice > 0 && origNum > lowestPrice
+                  ? Math.round(((origNum - lowestPrice) / origNum) * 100)
+                  : 0;
+              return (
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label className="block text-xs font-bold text-[#2b251f]">
+                      Giá gốc / Giá niêm yết (VNĐ){' '}
+                      <span className="font-normal text-[#a4998f]">(Không bắt buộc)</span>
+                    </label>
+                    {discountPct > 0 && (
+                      <span className="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">
+                        Giảm -{discountPct}%
+                      </span>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      min="0"
+                      step="1000"
+                      value={formData.original_price}
+                      onChange={(e) => setFormData({ ...formData, original_price: e.target.value })}
+                      placeholder="Để trống nếu không giảm giá (VD: 1590000)"
+                      className="w-full px-4 py-2.5 pr-9 rounded-xl bg-[#fffdfa] border border-[#eedfca] text-[#2b251f] placeholder-[#a4998f] text-xs font-semibold focus:outline-none focus:border-[#d6a963] focus:ring-2 focus:ring-[#d6a963]/20"
+                    />
+                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#a4998f]">
+                      ₫
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#72675f] mt-1">
+                    {origNum > 0 && lowestPrice > 0 && origNum <= lowestPrice
+                      ? 'Giá gốc cần lớn hơn giá bán biến thể để hiện gạch ngang và % giảm giá trên web.'
+                      : 'Nhập cao hơn giá bán biến thể để trang sản phẩm tự động hiện giá gạch ngang và nhãn -% giảm giá.'}
+                  </p>
+                </div>
+              );
+            })()}
 
           </div>
 
