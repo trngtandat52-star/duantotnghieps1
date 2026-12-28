@@ -208,48 +208,262 @@
   };
 
   const renderFooterNavigation = function () {
+    const footer = document.querySelector('footer');
     const footerInner = document.querySelector('.footer-inner');
-    if (!footerInner || footerInner.querySelector('.footer-links')) return;
+    if (!footer || !footerInner || footer.dataset.luniFooterBuilt === 'true') return;
+    footer.dataset.luniFooterBuilt = 'true';
 
-    const groups = [
+    if (!document.getElementById('luniFooterCleanStyle')) {
+      const st = document.createElement('style');
+      st.id = 'luniFooterCleanStyle';
+      st.textContent = `
+        footer.luni-footer {
+          background: #1c1a17 !important;
+          color: #c9c3ba !important;
+          border-top: 1px solid #2d2924 !important;
+          margin-top: 56px;
+          padding: 0 !important;
+          font-size: 13.5px;
+        }
+        footer.luni-footer .footer-inner {
+          display: grid !important;
+          grid-template-columns: 1.45fr 1fr 1fr 1fr !important;
+          gap: 36px 40px !important;
+          padding: 52px 0 42px !important;
+          align-items: start !important;
+          text-align: left !important;
+        }
+        footer.luni-footer .footer-brand-col {
+          text-align: left !important;
+          max-width: 340px;
+        }
+        footer.luni-footer .footer-logo {
+          display: inline-flex !important;
+          justify-content: flex-start !important;
+          margin-bottom: 12px !important;
+        }
+        footer.luni-footer .footer-logo-img {
+          height: 44px !important;
+          width: auto !important;
+          display: block;
+        }
+        footer.luni-footer .footer-desc {
+          color: #a39c92 !important;
+          font-size: 13px !important;
+          line-height: 1.65 !important;
+          margin: 0 0 18px !important;
+          text-align: left !important;
+        }
+        footer.luni-footer .footer-contact {
+          display: flex !important;
+          flex-direction: column !important;
+          gap: 8px !important;
+          align-items: flex-start !important;
+          font-size: 13px !important;
+          color: #cbc5bc !important;
+          margin-bottom: 18px;
+        }
+        footer.luni-footer .footer-contact > div {
+          display: flex;
+          align-items: flex-start;
+          gap: 9px;
+          line-height: 1.45;
+        }
+        footer.luni-footer .footer-contact i {
+          color: #c8a263 !important;
+          width: 15px;
+          margin-top: 3px;
+          text-align: center;
+          flex-shrink: 0;
+        }
+        footer.luni-footer .footer-socials {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+        footer.luni-footer .footer-social-link {
+          width: 32px;
+          height: 32px;
+          border-radius: 5px;
+          border: 1px solid #35302a;
+          color: #b5afa5;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 13px;
+          text-decoration: none;
+          transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+        }
+        footer.luni-footer .footer-social-link:hover {
+          border-color: #c8a263;
+          color: #ffffff;
+          background: rgba(200, 162, 99, 0.12);
+        }
+        footer.luni-footer .footer-col-title {
+          font-size: 12px !important;
+          font-weight: 700 !important;
+          text-transform: uppercase !important;
+          letter-spacing: 0.08em !important;
+          color: #f3efe9 !important;
+          margin: 4px 0 16px !important;
+        }
+        footer.luni-footer .footer-col-links {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+        footer.luni-footer .footer-col-links a {
+          color: #a8a196 !important;
+          font-size: 13px !important;
+          text-decoration: none !important;
+          line-height: 1.4;
+          transition: color 0.15s ease;
+          width: fit-content;
+        }
+        footer.luni-footer .footer-col-links a:hover,
+        footer.luni-footer .footer-col-links a[aria-current="page"] {
+          color: #ffffff !important;
+        }
+        footer.luni-footer .footer-bottom {
+          border-top: 1px solid #2c2823;
+          padding: 18px 0;
+        }
+        footer.luni-footer .footer-bottom-inner {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          flex-wrap: wrap;
+          font-size: 12.5px;
+          color: #8a8379;
+        }
+        footer.luni-footer .footer-payments {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+        footer.luni-footer .footer-pay-pill {
+          font-size: 11px;
+          font-weight: 600;
+          letter-spacing: 0.03em;
+          color: #b5afa5;
+          padding: 3px 9px;
+          border-radius: 4px;
+          border: 1px solid #332e29;
+          background: #23201c;
+        }
+        footer.luni-footer .copyright {
+          display: none !important;
+        }
+        @media (max-width: 960px) {
+          footer.luni-footer .footer-inner {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 32px 24px !important;
+          }
+          footer.luni-footer .footer-brand-col {
+            grid-column: 1 / -1;
+            max-width: none;
+          }
+        }
+        @media (max-width: 560px) {
+          footer.luni-footer .footer-inner {
+            grid-template-columns: 1fr !important;
+            padding: 36px 0 28px !important;
+          }
+          footer.luni-footer .footer-bottom-inner {
+            flex-direction: column;
+            align-items: flex-start;
+          }
+        }
+      `;
+      document.head.appendChild(st);
+    }
+
+    footer.classList.add('luni-footer');
+
+    const columns = [
       {
-        title: 'Kết nối',
+        title: 'Danh mục đèn',
         links: [
-          { label: 'Liên hệ', href: 'lien-he.html' },
-          { label: 'Bài viết', href: 'bai-viet.html' }
+          { label: 'Đèn trần', href: 'danh-muc.html?slug=den-tran' },
+          { label: 'Đèn thả', href: 'danh-muc.html?slug=den-tha' },
+          { label: 'Đèn bàn', href: 'danh-muc.html?slug=den-ban' },
+          { label: 'Đèn tường', href: 'danh-muc.html?slug=den-tuong' },
+          { label: 'Đèn ngủ', href: 'danh-muc.html?slug=den-ngu' },
+          { label: 'Đèn decor', href: 'danh-muc.html?slug=den-decor' }
         ]
       },
       {
         title: 'Hỗ trợ mua hàng',
         links: [
-          { label: 'Chính sách', href: 'chinh-sach.html' },
-          { label: 'Hướng dẫn mua hàng', href: 'huong-dan-mua-hang.html' }
+          { label: 'Hướng dẫn mua hàng', href: 'huong-dan-mua-hang.html' },
+          { label: 'Chính sách bảo hành & đổi trả', href: 'chinh-sach.html' },
+          { label: 'Tra cứu đơn hàng', href: 'lich-su-don-hang.html' },
+          { label: 'Lắp thử đèn 3D', href: 'lap-thu-den.html' }
+        ]
+      },
+      {
+        title: 'Về LumiHome',
+        links: [
+          { label: 'Giới thiệu', href: 'gioi-thieu.html' },
+          { label: 'Hệ thống cửa hàng', href: 'he-thong-cua-hang.html' },
+          { label: 'Thương hiệu', href: 'thuong-hieu.html' },
+          { label: 'Bài viết & Tư vấn', href: 'bai-viet.html' },
+          { label: 'Liên hệ', href: 'lien-he.html' }
         ]
       }
     ];
-    const navigation = document.createElement('nav');
-    navigation.className = 'footer-links';
-    navigation.setAttribute('aria-label', 'Liên hệ và hỗ trợ');
 
-    groups.forEach(function (group) {
-      const column = document.createElement('div');
-      column.className = 'footer-link-group';
-      const heading = document.createElement('h2');
-      heading.textContent = group.title;
-      column.appendChild(heading);
+    footerInner.innerHTML = `
+      <div class="footer-brand-col">
+        <div class="footer-logo">
+          <a href="index.html"><img src="logo.png" alt="LumiHome" class="footer-logo-img"></a>
+        </div>
+        <p class="footer-desc">Đèn trang trí và giải pháp chiếu sáng nội thất cho không gian sống ấm cúng, tinh tế.</p>
+        <div class="footer-contact">
+          <div><i class="fa-solid fa-location-dot"></i><span>123 Nguyễn Văn Linh, Quận 7, TP. Hồ Chí Minh</span></div>
+          <div><i class="fa-solid fa-phone"></i><span>0901 234 567 (08:00 – 21:00 mỗi ngày)</span></div>
+          <div><i class="fa-solid fa-envelope"></i><span>hello@lumihome.ap.vn</span></div>
+        </div>
+        <div class="footer-socials" aria-label="Mạng xã hội">
+          <a class="footer-social-link" href="lien-he.html" title="Facebook" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+          <a class="footer-social-link" href="lien-he.html" title="Instagram" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+          <a class="footer-social-link" href="lien-he.html" title="YouTube" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+          <a class="footer-social-link" href="lien-he.html" title="TikTok" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+        </div>
+      </div>
+      ${columns.map(function (col) {
+        return `
+          <div class="footer-nav-col">
+            <h2 class="footer-col-title">${col.title}</h2>
+            <nav class="footer-col-links" aria-label="${col.title}">
+              ${col.links.map(function (item) {
+                const currentAttr = pageName === item.href ? ' aria-current="page"' : '';
+                return `<a href="${item.href}"${currentAttr}>${item.label}</a>`;
+              }).join('')}
+            </nav>
+          </div>
+        `;
+      }).join('')}
+    `;
 
-      group.links.forEach(function (item) {
-        const link = document.createElement('a');
-        link.href = item.href;
-        link.textContent = item.label;
-        if (pageName === item.href) link.setAttribute('aria-current', 'page');
-        column.appendChild(link);
-      });
-
-      navigation.appendChild(column);
-    });
-
-    footerInner.appendChild(navigation);
+    if (!footer.querySelector('.footer-bottom')) {
+      const bottom = document.createElement('div');
+      bottom.className = 'footer-bottom';
+      bottom.innerHTML = `
+        <div class="container footer-bottom-inner">
+          <span>© 2026 LumiHome. Bảo lưu mọi quyền.</span>
+          <div class="footer-payments">
+            <span class="footer-pay-pill">COD</span>
+            <span class="footer-pay-pill">VISA</span>
+            <span class="footer-pay-pill">Mastercard</span>
+            <span class="footer-pay-pill">Stripe</span>
+          </div>
+        </div>
+      `;
+      footer.appendChild(bottom);
+    }
   };
 
   const bindSearchForm = function () {
