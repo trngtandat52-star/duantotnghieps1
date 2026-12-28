@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=checkout-v4">
+  <link rel="stylesheet" href="style.css?v=checkout-clean-v5">
 </head>
 <body>
   <div class="topbar"><div class="container topbar-inner"><div class="topbar-left"><span><i class="fa-solid fa-truck-fast"></i> Giao hàng toàn quốc</span><span><i class="fa-solid fa-shield-heart"></i> Sản phẩm chính hãng</span></div><div class="topbar-right"><span><i class="fa-solid fa-phone"></i> 0901 234 567</span><span>Hỗ trợ 08:00 - 21:00</span></div></div></div>
@@ -25,75 +25,61 @@
             <span>/</span>
             <span>Thanh toán</span>
           </div>
-          <h1>Thanh toán đơn hàng</h1>
+          <h1>Thanh toán</h1>
         </div>
-
-        <div class="cart-steps" aria-label="Tiến trình đặt hàng">
-          <a href="gio-hang.html" class="cart-step is-done"><strong><i class="fa-solid fa-check"></i></strong> Giỏ hàng</a>
-          <span class="cart-step-sep is-done"></span>
-          <span class="cart-step is-active"><strong>2</strong> Thanh toán</span>
-          <span class="cart-step-sep"></span>
-          <span class="cart-step"><strong>3</strong> Hoàn tất</span>
-        </div>
-
-        <a href="gio-hang.html" class="cart-continue-link">
-          <i class="fa-solid fa-arrow-left"></i> Quay lại giỏ hàng
-        </a>
+        <a href="gio-hang.html" class="cart-continue-link">Quay lại giỏ hàng</a>
       </div>
 
       <div class="cart-layout checkout-layout">
         <div class="checkout-main-col">
-          <div class="cart-card checkout-form-card">
-            <div class="checkout-card-head">
-              <h2><i class="fa-solid fa-location-dot"></i> Thông tin nhận hàng</h2>
-              <p>Vui lòng kiểm tra kỹ địa chỉ và số điện thoại để LuniHome giao hàng nhanh nhất.</p>
-            </div>
+          <div class="checkout-form-card">
             <form id="checkoutForm" class="checkout-form">
-              <div class="form-row">
-                <div class="form-control">
-                  <label for="customerName">Họ tên người nhận <span class="req">*</span></label>
-                  <input id="customerName" class="input-field" type="text" placeholder="Nhập họ và tên..." value="">
+              <div class="checkout-section">
+                <h2 class="checkout-section-title">Thông tin giao hàng</h2>
+                <div class="form-row">
+                  <div class="form-control">
+                    <label for="customerName">Họ và tên <span class="req">*</span></label>
+                    <input id="customerName" class="input-field" type="text" placeholder="Nguyễn Văn A" value="">
+                  </div>
+                  <div class="form-control">
+                    <label for="customerPhone">Số điện thoại <span class="req">*</span></label>
+                    <input id="customerPhone" class="input-field" type="tel" placeholder="0901 234 567" value="">
+                  </div>
                 </div>
+
                 <div class="form-control">
-                  <label for="customerPhone">Số điện thoại <span class="req">*</span></label>
-                  <input id="customerPhone" class="input-field" type="tel" placeholder="VD: 0901 234 567" value="">
+                  <label for="shippingAddress">Địa chỉ nhận hàng <span class="req">*</span></label>
+                  <input id="shippingAddress" class="input-field" type="text" placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành" value="">
+                </div>
+
+                <div class="form-control">
+                  <label for="note">Ghi chú (tùy chọn)</label>
+                  <textarea id="note" class="textarea-field" rows="3" placeholder="Ví dụ: Giao giờ hành chính..."></textarea>
                 </div>
               </div>
 
-              <div class="form-control">
-                <label for="shippingAddress">Địa chỉ nhận hàng <span class="req">*</span></label>
-                <input id="shippingAddress" class="input-field" type="text" placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành..." value="">
-              </div>
-
-              <div class="form-control">
-                <label for="note">Ghi chú giao hàng</label>
-                <textarea id="note" class="textarea-field" rows="3" placeholder="Ví dụ: Giao trong giờ hành chính, gọi trước khi đến..."></textarea>
-              </div>
-
-              <div class="checkout-section-divider"></div>
-
-              <div class="form-control">
-                <label>Phương thức thanh toán</label>
-                <div class="checkout-payment-grid" id="paymentMethodOptions">
-                  <button type="button" class="chip payment-option-card active" data-payment-method="COD">
-                    <span class="payment-option-icon"><i class="fa-solid fa-money-bill-wave"></i></span>
+              <div class="checkout-section">
+                <h2 class="checkout-section-title">Phương thức thanh toán</h2>
+                <div class="checkout-payment-list" id="paymentMethodOptions">
+                  <button type="button" class="chip payment-option-row active" data-payment-method="COD">
+                    <span class="payment-radio-dot"></span>
                     <span class="payment-option-text">
                       <strong>Thanh toán khi nhận hàng (COD)</strong>
-                      <small>Kiểm tra hàng rồi thanh toán tiền mặt</small>
+                      <small>Thanh toán tiền mặt trực tiếp cho nhân viên giao hàng</small>
                     </span>
                   </button>
-                  <button type="button" class="chip payment-option-card" data-payment-method="Stripe">
-                    <span class="payment-option-icon"><i class="fa-regular fa-credit-card"></i></span>
+                  <button type="button" class="chip payment-option-row" data-payment-method="Stripe">
+                    <span class="payment-radio-dot"></span>
                     <span class="payment-option-text">
-                      <strong>Thẻ quốc tế / Stripe Online</strong>
-                      <small>Thanh toán trực tuyến nhanh chóng, bảo mật</small>
+                      <strong>Thanh toán trực tuyến (Stripe)</strong>
+                      <small>Hỗ trợ thẻ Visa, Mastercard, JCB</small>
                     </span>
                   </button>
                 </div>
               </div>
 
               <button class="btn btn-primary cart-checkout-btn checkout-submit-btn" type="submit">
-                <i class="fa-solid fa-lock"></i> Xác nhận đặt hàng
+                Đặt hàng
               </button>
             </form>
           </div>
@@ -107,24 +93,19 @@
           <div id="checkoutItemsList" class="checkout-items-list"></div>
           <div class="summary-list checkout-totals-list">
             <div class="summary-item"><span>Tạm tính</span><strong id="checkoutSubtotal">0đ</strong></div>
-            <div class="summary-item"><span>Phí vận chuyển</span><strong id="checkoutShipping">0đ</strong></div>
+            <div class="summary-item"><span>Vận chuyển</span><strong id="checkoutShipping">0đ</strong></div>
             <div class="summary-item cart-discount-row"><span>Giảm giá</span><strong id="checkoutDiscount">-0đ</strong></div>
           </div>
           <div class="summary-total">
-            <span>Tổng thanh toán</span>
+            <span>Tổng cộng</span>
             <span id="checkoutTotal">0đ</span>
-          </div>
-          <div class="cart-trust-list">
-            <div><i class="fa-solid fa-shield-halved"></i> Bảo mật thông tin thanh toán 100%</div>
-            <div><i class="fa-solid fa-truck-fast"></i> Miễn phí vận chuyển cho đơn từ 500.000đ</div>
-            <div><i class="fa-solid fa-rotate-left"></i> Đổi trả dễ dàng trong 7 ngày</div>
           </div>
         </aside>
       </div>
     </div>
   </main>
   <footer><div class="container footer-inner"><div><div class="footer-logo"><a href="index.html"><img src="logo.png" alt="Lunihome" class="footer-logo-img"></a></div><p class="footer-desc">Decorative Lighting • Thắp sáng không gian sống</p><div class="footer-contact"><div><i class="fa-solid fa-location-dot"></i> 123 Nguyễn Văn Linh, Quận 7, TP. Hồ Chí Minh</div><div><i class="fa-solid fa-envelope"></i> hello@lunihome.vn</div><div><i class="fa-solid fa-phone"></i> 0901 234 567</div></div></div></div><div class="copyright">© 2026 Lunihome. All rights reserved.</div></footer>
-  <script src="api.js?v=checkout-v4"></script>
-  <script src="script.js?v=checkout-v4"></script>
+  <script src="api.js?v=checkout-clean-v5"></script>
+  <script src="script.js?v=checkout-clean-v5"></script>
 </body>
 </html>
