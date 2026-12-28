@@ -356,6 +356,35 @@
         footer.luni-footer .copyright {
           display: none !important;
         }
+        /* Đồng bộ .page-banner của các trang phụ sang nền trắng tối giản */
+        .page-banner {
+          background: #ffffff !important;
+          background-image: none !important;
+          color: #181818 !important;
+          min-height: 0 !important;
+          padding: 28px 0 20px !important;
+          border-bottom: 1px solid #ececec !important;
+        }
+        .page-banner::before,
+        .page-banner::after {
+          display: none !important;
+        }
+        .page-banner .breadcrumbs {
+          color: #767676 !important;
+          font-size: 12.5px !important;
+          margin-bottom: 6px !important;
+        }
+        .page-banner .breadcrumbs a {
+          color: #555555 !important;
+        }
+        .page-banner h1 {
+          color: #181818 !important;
+          font-size: clamp(22px, 2.2vw, 27px) !important;
+          font-weight: 700 !important;
+          letter-spacing: -0.02em;
+          margin: 0 !important;
+          text-shadow: none !important;
+        }
         @media (max-width: 960px) {
           footer.luni-footer .footer-inner {
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;

@@ -8,63 +8,47 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=thankyou-v3">
+  <link rel="stylesheet" href="style.css?v=thankyou-clean-v4">
 </head>
 <body>
   <div class="topbar"><div class="container topbar-inner"><div class="topbar-left"><span><i class="fa-solid fa-truck-fast"></i> Giao hàng toàn quốc</span><span><i class="fa-solid fa-shield-heart"></i> Sản phẩm chính hãng</span></div><div class="topbar-right"><span><i class="fa-solid fa-phone"></i> 0901 234 567</span><span>Hỗ trợ 08:00 - 21:00</span></div></div></div>
   <header class="header"><div class="container header-main"><a class="logo" href="index.html"><img src="logo.png" alt="Lunihome" class="logo-img"></a><div class="search-box"><form id="searchForm" action="tim-kiem.html" method="get"><input type="search" name="q" id="searchInput" placeholder="Tìm kiếm sản phẩm..." aria-label="Tìm kiếm"><button type="submit"><i class="fa-solid fa-magnifying-glass"></i></button></form></div><div class="header-actions"><a class="action-link" href="gio-hang.html" title="Giỏ hàng"><i class="fa-solid fa-cart-shopping"></i><span class="cart-count" id="cartCount">0</span></a><div class="account-wrap" id="accountWrap"><button class="action-link" id="accountBtn" type="button" aria-expanded="false" title="Tài khoản"><i class="fa-regular fa-user"></i></button><div class="account-menu"><a href="dang-nhap.html"><i class="fa-solid fa-right-to-bracket"></i>Đăng nhập</a><a href="dang-ky.html"><i class="fa-solid fa-user-plus"></i>Đăng ký</a><a href="lich-su-don-hang.html"><i class="fa-solid fa-receipt"></i>Lịch sử đơn hàng</a><a href="yeu-thich.html"><i class="fa-regular fa-heart"></i>Sản phẩm yêu thích</a></div></div><div class="hello"><small>Xin chào</small><strong>Khách hàng</strong></div><button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Mở menu"><i class="fa-solid fa-bars"></i></button></div></div></header>
   <nav class="nav" id="mainNav"><div class="container nav-inner"><div class="nav-item"><a class="nav-link" href="index.html">Trang chủ</a></div><div class="nav-item"><a class="nav-link" href="san-pham.html">Sản phẩm</a></div><div class="nav-item"><a class="nav-link" href="#" data-mobile-dropdown>Danh mục <i class="fa-solid fa-chevron-down"></i></a><div class="dropdown"><a href="danh-muc.html?slug=den-tran">Đèn trần</a><a href="danh-muc.html?slug=den-tha">Đèn thả</a><a href="danh-muc.html?slug=den-ban">Đèn bàn</a><a href="danh-muc.html?slug=den-tuong">Đèn tường</a><a href="danh-muc.html?slug=den-ngu">Đèn ngủ</a><a href="danh-muc.html?slug=den-decor">Đèn decor</a></div></div></div></nav>
-  <main class="cart-page thankyou-page">
-    <div class="container cart-container">
-      <div class="thankyou-steps-wrap">
-        <div class="cart-steps" aria-label="Tiến trình đặt hàng">
-          <span class="cart-step is-done"><strong><i class="fa-solid fa-check"></i></strong> Giỏ hàng</span>
-          <span class="cart-step-sep is-done"></span>
-          <span class="cart-step is-done"><strong><i class="fa-solid fa-check"></i></strong> Thanh toán</span>
-          <span class="cart-step-sep is-done"></span>
-          <span class="cart-step is-active"><strong><i class="fa-solid fa-check"></i></strong> Hoàn tất</span>
-        </div>
-      </div>
+  <main class="thankyou-page-clean">
+    <div class="container">
+      <div class="auth-card thankyou-clean-card">
+        <div class="thankyou-clean-kicker">Đặt hàng thành công</div>
+        <h1>Cảm ơn bạn đã đặt hàng</h1>
+        <p class="thankyou-clean-desc">Đơn hàng của bạn đã được ghi nhận. LumiHome sẽ liên hệ xác nhận trong thời gian sớm nhất.</p>
 
-      <div class="auth-card thankyou-card">
-        <div class="thankyou-icon"><i class="fa-solid fa-check"></i></div>
-        <h1>Cảm ơn bạn đã đặt hàng!</h1>
-        <p class="thankyou-desc">Đơn hàng của bạn đã được tiếp nhận. Đội ngũ LuniHome sẽ liên hệ xác nhận trong thời gian sớm nhất.</p>
-
-        <div class="thankyou-summary-box">
-          <div class="thankyou-summary-row">
+        <div class="thankyou-clean-table">
+          <div class="thankyou-clean-row">
             <span>Mã đơn hàng</span>
             <strong id="thankOrderCode">---</strong>
           </div>
-          <div class="thankyou-summary-row">
+          <div class="thankyou-clean-row">
             <span>Tổng thanh toán</span>
-            <strong id="thankOrderTotal" class="thankyou-total-val">0đ</strong>
+            <strong id="thankOrderTotal">0đ</strong>
           </div>
-          <div class="thankyou-summary-row">
+          <div class="thankyou-clean-row">
             <span>Phương thức thanh toán</span>
             <strong id="thankOrderPayment">COD</strong>
           </div>
         </div>
 
-        <div class="thankyou-actions">
-          <a class="btn btn-primary thankyou-btn-primary" href="lich-su-don-hang.html">
-            <i class="fa-solid fa-receipt"></i> Xem lịch sử đơn hàng
-          </a>
-          <a class="btn btn-secondary thankyou-btn-secondary" href="san-pham.html">
-            Tiếp tục mua sắm <i class="fa-solid fa-arrow-right"></i>
-          </a>
+        <div class="thankyou-clean-actions">
+          <a class="thankyou-clean-btn-primary" href="lich-su-don-hang.html">Xem lịch sử đơn hàng</a>
+          <a class="thankyou-clean-btn-secondary" href="san-pham.html">Tiếp tục mua sắm</a>
         </div>
 
-        <div class="thankyou-support">
-          <span><i class="fa-solid fa-phone"></i> Hotline hỗ trợ: <strong>0901 234 567</strong></span>
-          <span>•</span>
-          <span><i class="fa-solid fa-shield-halved"></i> Bảo hành chính hãng 24 tháng</span>
+        <div class="thankyou-clean-note">
+          Cần hỗ trợ về đơn hàng? Liên hệ hotline <strong>0901 234 567</strong> (08:00 – 21:00).
         </div>
       </div>
     </div>
   </main>
   <footer><div class="container footer-inner"><div><div class="footer-logo"><a href="index.html"><img src="logo.png" alt="Lunihome" class="footer-logo-img"></a></div><p class="footer-desc">Decorative Lighting • Thắp sáng không gian sống</p><div class="footer-contact"><div><i class="fa-solid fa-location-dot"></i> 123 Nguyễn Văn Linh, Quận 7, TP. Hồ Chí Minh</div><div><i class="fa-solid fa-envelope"></i> hello@lunihome.vn</div><div><i class="fa-solid fa-phone"></i> 0901 234 567</div></div></div></div><div class="copyright">© 2026 Lunihome. All rights reserved.</div></footer>
-  <script src="api.js?v=thankyou-v3"></script>
-  <script src="script.js?v=thankyou-v3"></script>
+  <script src="api.js?v=thankyou-clean-v4"></script>
+  <script src="script.js?v=thankyou-clean-v4"></script>
 </body>
 </html>
