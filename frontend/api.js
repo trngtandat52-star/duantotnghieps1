@@ -11,9 +11,196 @@ const ADMIN_API_BASE_URL = isLocalHost
   ? 'http://localhost:5000/api'
   : 'https://duantotnghieps1-production.up.railway.app/api';
 
-// Hiệu ứng dấu tích xanh và thông báo Toast sinh động khi thêm vào giỏ hàng
+// Hiệu ứng ảnh sản phẩm bay vòng cung vào giỏ hàng + thẻ Mini-Cart trượt góc trên phải
 window.showAddToCartSuccess = function (item, buttonEl) {
-  // 1. Hiệu ứng biến đổi nút bấm thành dấu tích xanh
+  if (!document.getElementById('luniFlyCartStyles')) {
+    const styleTag = document.createElement('style');
+    styleTag.id = 'luniFlyCartStyles';
+    styleTag.textContent = `
+      .luni-fly-thumb {
+        position: fixed;
+        z-index: 99999;
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #2b251f;
+        box-shadow: 0 10px 26px rgba(43, 37, 31, 0.25);
+        pointer-events: none;
+        will-change: transform, opacity;
+        background: #ffffff;
+      }
+      .luni-cart-pop {
+        animation: luniCartPop 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      @keyframes luniCartPop {
+        0% { transform: scale(1); }
+        35% { transform: scale(1.24); }
+        70% { transform: scale(0.94); }
+        100% { transform: scale(1); }
+      }
+      .luni-cart-ripple {
+        position: fixed;
+        z-index: 99998;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 2px solid #c8963e;
+        pointer-events: none;
+        transform: translate(-50%, -50%) scale(0.6);
+        opacity: 0.9;
+        animation: luniCartRipple 0.55s ease-out forwards;
+      }
+      @keyframes luniCartRipple {
+        to {
+          transform: translate(-50%, -50%) scale(2.1);
+          opacity: 0;
+        }
+      }
+      .luni-mini-cart-toast {
+        position: fixed;
+        top: 84px;
+        right: 20px;
+        z-index: 99990;
+        width: 340px;
+        max-width: calc(100vw - 28px);
+        background: #ffffff;
+        border: 1px solid #e5ddd0;
+        border-radius: 10px;
+        box-shadow: 0 14px 34px rgba(43, 37, 31, 0.14);
+        overflow: hidden;
+        opacity: 0;
+        transform: translateY(-14px) scale(0.98);
+        pointer-events: none;
+        transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .luni-mini-cart-toast.show {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+      }
+      .luni-mct-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        background: #faf8f4;
+        border-bottom: 1px solid #f0eae0;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #1f7a4c;
+      }
+      .luni-mct-head-left {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .luni-mct-close {
+        background: none;
+        border: none;
+        color: #8c8277;
+        font-size: 18px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0 2px;
+      }
+      .luni-mct-close:hover { color: #2b251f; }
+      .luni-mct-body {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+      }
+      .luni-mct-thumb {
+        width: 52px;
+        height: 52px;
+        border-radius: 7px;
+        object-fit: cover;
+        border: 1px solid #eae4da;
+        background: #faf8f4;
+        flex-shrink: 0;
+      }
+      .luni-mct-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .luni-mct-name {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #2b251f;
+        line-height: 1.35;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .luni-mct-price {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #9f7228;
+        margin-top: 3px;
+      }
+      .luni-mct-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 0 14px 12px;
+      }
+      .luni-mct-btn {
+        height: 36px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+      .luni-mct-btn-outline {
+        background: #ffffff;
+        color: #2b251f;
+        border: 1px solid #d9d0c3;
+      }
+      .luni-mct-btn-outline:hover {
+        border-color: #2b251f;
+        background: #f6f2eb;
+      }
+      .luni-mct-btn-dark {
+        background: #2b251f;
+        color: #ffffff;
+        border: 1px solid #2b251f;
+      }
+      .luni-mct-btn-dark:hover {
+        background: #a87d38;
+        border-color: #a87d38;
+      }
+      .luni-mct-progress {
+        height: 3px;
+        background: #f0eae0;
+        width: 100%;
+        overflow: hidden;
+      }
+      .luni-mct-progress-bar {
+        height: 100%;
+        width: 100%;
+        background: #c8963e;
+        transform-origin: left center;
+        animation: luniMctShrink 3.5s linear forwards;
+      }
+      @keyframes luniMctShrink {
+        from { transform: scaleX(1); }
+        to { transform: scaleX(0); }
+      }
+      .luni-btn-added-subtle {
+        background: #2b251f !important;
+        color: #ffffff !important;
+        border-color: #2b251f !important;
+      }
+    `;
+    document.head.appendChild(styleTag);
+  }
+
   if (!buttonEl && item && item.name) {
     const escaped = CSS.escape ? CSS.escape(item.name) : item.name;
     buttonEl = document.querySelector(`.add-to-cart-btn[data-name="${escaped}"]`) ||
@@ -22,74 +209,142 @@ window.showAddToCartSuccess = function (item, buttonEl) {
       document.querySelector('.add-to-cart-btn');
   }
 
+  // 1. Phản hồi nhẹ trên nút bấm (không chớp xanh gắt)
   if (buttonEl && !buttonEl.dataset.isAnimating) {
     buttonEl.dataset.isAnimating = 'true';
     const originalContent = buttonEl.innerHTML;
     const hasText = buttonEl.textContent.trim().length > 0;
-    buttonEl.classList.add('btn-added-check');
-    if (hasText) {
-      buttonEl.innerHTML = '<i class="fa-solid fa-check"></i> Đã thêm vào giỏ!';
-    } else {
-      buttonEl.innerHTML = '<i class="fa-solid fa-check"></i>';
-    }
+    buttonEl.classList.add('luni-btn-added-subtle');
+    buttonEl.innerHTML = hasText
+      ? '<i class="fa-solid fa-check"></i> Đã thêm'
+      : '<i class="fa-solid fa-check"></i>';
     setTimeout(() => {
       buttonEl.innerHTML = originalContent;
-      buttonEl.classList.remove('btn-added-check');
+      buttonEl.classList.remove('luni-btn-added-subtle');
       delete buttonEl.dataset.isAnimating;
-    }, 2200);
+    }, 1400);
   }
 
-  // 2. Rung nhẹ badge giỏ hàng trên Header
-  const badge = document.getElementById('cartCount');
-  if (badge) {
-    badge.classList.remove('cart-bounce');
-    void badge.offsetWidth; // trigger reflow
-    badge.classList.add('cart-bounce');
-    setTimeout(() => {
-      badge.classList.remove('cart-bounce');
-    }, 600);
+  // 2. Ảnh sản phẩm bay vòng cung vào biểu tượng Giỏ hàng trên Header
+  const cartLink = document.querySelector('.header-actions a[href*="gio-hang"]') || document.getElementById('cartCount');
+  const sourceImgEl =
+    buttonEl?.closest('.product-card')?.querySelector('img') ||
+    document.getElementById('mainProductImage') ||
+    document.querySelector('.main-image img');
+  const imgSrc =
+    (item && item.image) ||
+    (sourceImgEl && sourceImgEl.src) ||
+    'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=300&q=80';
+
+  const triggerCartPop = () => {
+    const badge = document.getElementById('cartCount');
+    const popTarget = cartLink || badge;
+    if (popTarget) {
+      popTarget.classList.remove('luni-cart-pop');
+      void popTarget.offsetWidth;
+      popTarget.classList.add('luni-cart-pop');
+      setTimeout(() => popTarget.classList.remove('luni-cart-pop'), 500);
+
+      const rect = popTarget.getBoundingClientRect();
+      const ripple = document.createElement('div');
+      ripple.className = 'luni-cart-ripple';
+      ripple.style.left = `${rect.left + rect.width / 2}px`;
+      ripple.style.top = `${rect.top + rect.height / 2}px`;
+      document.body.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+    }
+  };
+
+  if (cartLink && (buttonEl || sourceImgEl)) {
+    const startRect = (buttonEl || sourceImgEl).getBoundingClientRect();
+    const endRect = cartLink.getBoundingClientRect();
+    const startX = startRect.left + startRect.width / 2 - 29;
+    const startY = startRect.top + startRect.height / 2 - 29;
+    const endX = endRect.left + endRect.width / 2 - 29;
+    const endY = endRect.top + endRect.height / 2 - 29;
+
+    const flyEl = document.createElement('img');
+    flyEl.src = imgSrc;
+    flyEl.alt = '';
+    flyEl.className = 'luni-fly-thumb';
+    flyEl.style.left = `${startX}px`;
+    flyEl.style.top = `${startY}px`;
+    document.body.appendChild(flyEl);
+
+    const dx = endX - startX;
+    const dy = endY - startY;
+    const midX = dx * 0.45;
+    const midY = Math.min(dy * 0.45 - 90, -70);
+
+    if (typeof flyEl.animate === 'function') {
+      const anim = flyEl.animate(
+        [
+          { transform: 'translate(0px, 0px) scale(1)', opacity: 1 },
+          { transform: `translate(${midX}px, ${midY}px) scale(0.85)`, opacity: 0.95, offset: 0.45 },
+          { transform: `translate(${dx}px, ${dy}px) scale(0.22)`, opacity: 0.2 }
+        ],
+        { duration: 560, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+      );
+      anim.onfinish = () => {
+        flyEl.remove();
+        triggerCartPop();
+      };
+    } else {
+      flyEl.remove();
+      triggerCartPop();
+    }
+  } else {
+    triggerCartPop();
   }
 
-  // 3. Hiển thị Toast thông báo có dấu tích hoạt họa (checkmark)
-  let toast = document.getElementById('cartSuccessToast');
+  // 3. Thẻ Mini-Cart trượt xuống ở góc trên phải
+  let toast = document.getElementById('luniMiniCartToast');
   if (!toast) {
     toast = document.createElement('div');
-    toast.id = 'cartSuccessToast';
-    toast.className = 'cart-toast';
+    toast.id = 'luniMiniCartToast';
+    toast.className = 'luni-mini-cart-toast';
     document.body.appendChild(toast);
   }
 
   const productName = (item && item.name) ? item.name : 'Sản phẩm';
+  const safeName = String(productName).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const qty = Number(item && item.quantity) || 1;
+  const priceNum = Number(item && item.price) || 0;
+  const priceText = priceNum > 0
+    ? `${new Intl.NumberFormat('vi-VN').format(priceNum)} đ${qty > 1 ? ` × ${qty}` : ''}`
+    : (qty > 1 ? `Số lượng: ${qty}` : 'Đã lưu vào giỏ hàng');
+
   toast.innerHTML = `
-    <div class="checkmark-circle">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    <div class="luni-mct-head">
+      <span class="luni-mct-head-left"><i class="fa-solid fa-circle-check"></i> Đã thêm vào giỏ hàng</span>
+      <button type="button" class="luni-mct-close" title="Đóng" aria-label="Đóng">&times;</button>
     </div>
-    <div class="cart-toast-body">
-      <div class="cart-toast-title">
-        <span>Đã thêm vào giỏ hàng!</span>
+    <div class="luni-mct-body">
+      <img class="luni-mct-thumb" src="${imgSrc}" alt="">
+      <div class="luni-mct-info">
+        <div class="luni-mct-name">${safeName}</div>
+        <div class="luni-mct-price">${priceText}</div>
       </div>
-      <div class="cart-toast-name">${productName}</div>
-      <a href="gio-hang.html" class="cart-toast-link">Xem giỏ hàng <i class="fa-solid fa-arrow-right"></i></a>
     </div>
-    <button type="button" class="cart-toast-close" style="background:none;border:none;color:#9ca3af;font-size:18px;cursor:pointer;padding:4px;line-height:1;margin-left:4px;" title="Đóng">&times;</button>
+    <div class="luni-mct-actions">
+      <a href="gio-hang.html" class="luni-mct-btn luni-mct-btn-outline">Xem giỏ hàng</a>
+      <a href="thanh-toan.html" class="luni-mct-btn luni-mct-btn-dark">Thanh toán</a>
+    </div>
+    <div class="luni-mct-progress"><div class="luni-mct-progress-bar"></div></div>
   `;
 
-  const closeBtn = toast.querySelector('.cart-toast-close');
+  const closeBtn = toast.querySelector('.luni-mct-close');
   if (closeBtn) {
-    closeBtn.addEventListener('click', () => {
-      toast.classList.remove('show');
-    });
+    closeBtn.addEventListener('click', () => toast.classList.remove('show'));
   }
 
   if (window._cartToastTimeout) clearTimeout(window._cartToastTimeout);
-
-  requestAnimationFrame(() => {
-    toast.classList.add('show');
-  });
+  toast.classList.remove('show');
+  requestAnimationFrame(() => toast.classList.add('show'));
 
   window._cartToastTimeout = setTimeout(() => {
     toast.classList.remove('show');
-  }, 3200);
+  }, 3500);
 };
 
 const LunihomeAPI = {
