@@ -2151,11 +2151,20 @@
     const checkoutSubtotal = document.getElementById('checkoutSubtotal');
     const checkoutShipping = document.getElementById('checkoutShipping');
     const checkoutDiscount = document.getElementById('checkoutDiscount');
+    const checkoutDiscountRow = document.getElementById('checkoutDiscountRow');
+    const checkoutCouponBadge = document.getElementById('checkoutCouponBadge');
     const checkoutTotal = document.getElementById('checkoutTotal');
-    if (checkoutSubtotal) checkoutSubtotal.textContent = formatCurrency(summary.subtotal);
-    if (checkoutShipping) checkoutShipping.textContent = formatCurrency(summary.shippingFee);
-    if (checkoutDiscount) checkoutDiscount.textContent = `-${formatCurrency(summary.discountAmount)}`;
-    if (checkoutTotal) checkoutTotal.textContent = formatCurrency(summary.total);
+
+    const updateCheckoutTotalsDOM = function (s, couponObj) {
+      if (checkoutSubtotal) checkoutSubtotal.textContent = formatCurrency(s.subtotal);
+      if (checkoutShipping) checkoutShipping.textContent = s.shippingFee > 0 ? formatCurrency(s.shippingFee) : 'Miễn phí';
+      if (checkoutDiscount) checkoutDiscount.textContent = `-${formatCurrency(s.discountAmount)}`;
+      if (checkoutDiscountRow) checkoutDiscountRow.style.display = s.discountAmount > 0 ? 'flex' : 'none';
+      if (checkoutCouponBadge) checkoutCouponBadge.textContent = couponObj && couponObj.code ? couponObj.code : '';
+      if (checkoutTotal) checkoutTotal.textContent = formatCurrency(s.total);
+    };
+
+    updateCheckoutTotalsDOM(summary, selectedCoupon);
 
     document.querySelectorAll('#paymentMethodOptions .chip').forEach(function (chip) {
       chip.addEventListener('click', function () {
@@ -2182,10 +2191,7 @@
     const applyCouponBtn = document.getElementById('applyCouponBtn');
     const refreshCheckoutSummary = function (couponObj) {
       const refreshedSummary = getCartSummary(items, couponObj);
-      if (checkoutSubtotal) checkoutSubtotal.textContent = formatCurrency(refreshedSummary.subtotal);
-      if (checkoutShipping) checkoutShipping.textContent = formatCurrency(refreshedSummary.shippingFee);
-      if (checkoutDiscount) checkoutDiscount.textContent = `-${formatCurrency(refreshedSummary.discountAmount)}`;
-      if (checkoutTotal) checkoutTotal.textContent = formatCurrency(refreshedSummary.total);
+      updateCheckoutTotalsDOM(refreshedSummary, couponObj);
     };
 
     if (applyCouponBtn) {
@@ -2283,10 +2289,14 @@
 
     const checkoutForm = document.getElementById('checkoutForm');
     if (checkoutForm) {
+      let isSubmittingOrder = false;
       checkoutForm.addEventListener('submit', async function (e) {
         e.preventDefault();
+        if (isSubmittingOrder) return;
+
         const name = document.getElementById('customerName')?.value.trim();
-        const phone = document.getElementById('customerPhone')?.value.trim();
+        const rawPhone = document.getElementById('customerPhone')?.value.trim() || '';
+        const phone = rawPhone.replace(/[\s.\-]/g, '');
         const shippingAddress = document.getElementById('shippingAddress')?.value.trim();
         const note = document.getElementById('note')?.value.trim() || '';
         const selectedPayment = document.querySelector('#paymentMethodOptions .chip.active')?.dataset.paymentMethod || 'COD';
@@ -2294,6 +2304,19 @@
         if (!name || !phone || !shippingAddress) {
           alert('Vui lòng nhập đầy đủ họ tên, số điện thoại và địa chỉ nhận hàng.');
           return;
+        }
+        if (!/^0\d{9,10}$/.test(phone)) {
+          alert('Số điện thoại không hợp lệ. Vui lòng nhập 10 số bắt đầu bằng số 0.');
+          document.getElementById('customerPhone')?.focus();
+          return;
+        }
+
+        const submitBtn = checkoutForm.querySelector('button[type="submit"]');
+        const originalBtnText = submitBtn ? submitBtn.innerHTML : 'Đặt hàng';
+        isSubmittingOrder = true;
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Đang xử lý đơn hàng...';
         }
 
         const orderPayload = {
@@ -2317,35 +2340,55 @@
           })
         };
 
-        const response = selectedPayment === 'Stripe'
-          ? await window.LunihomeAPI.orders.createStripeCheckout(orderPayload)
-          : await window.LunihomeAPI.orders.create(orderPayload);
-        if (!response || !response.success) {
-          alert(response && response.message ? response.message : 'Đặt hàng thất bại.');
-          return;
-        }
-
-        if (selectedPayment === 'Stripe') {
-          if (!response.checkoutUrl) {
-            alert('Không nhận được liên kết thanh toán. Vui lòng thử lại.');
+        try {
+          const response = selectedPayment === 'Stripe'
+            ? await window.LunihomeAPI.orders.createStripeCheckout(orderPayload)
+            : await window.LunihomeAPI.orders.create(orderPayload);
+          if (!response || !response.success) {
+            alert(response && response.message ? response.message : 'Đặt hàng thất bại.');
+            isSubmittingOrder = false;
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = originalBtnText;
+            }
             return;
           }
-          try {
-            localStorage.setItem(PENDING_STRIPE_CART_KEY, JSON.stringify(purchasedCartIds));
-          } catch (e) {}
-          window.location.href = response.checkoutUrl;
-          return;
-        }
 
-        localStorage.removeItem('lunihome_selected_coupon');
-        await removePurchasedCartItems(purchasedCartIds);
-        const order = response.order || {};
-        const params = new URLSearchParams({
-          code: order.orderCode || order.order_code || 'LUNI',
-          total: String(order.totalAmount || order.total_amount || summary.total || 0),
-          payment: order.paymentMethod || selectedPayment
-        });
-        window.location.href = 'cam-on.html?' + params.toString();
+          if (selectedPayment === 'Stripe') {
+            if (!response.checkoutUrl) {
+              alert('Không nhận được liên kết thanh toán. Vui lòng thử lại.');
+              isSubmittingOrder = false;
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnText;
+              }
+              return;
+            }
+            try {
+              localStorage.setItem(PENDING_STRIPE_CART_KEY, JSON.stringify(purchasedCartIds));
+            } catch (err) {}
+            window.location.href = response.checkoutUrl;
+            return;
+          }
+
+          localStorage.removeItem('lunihome_selected_coupon');
+          await removePurchasedCartItems(purchasedCartIds);
+          const order = response.order || {};
+          const params = new URLSearchParams({
+            code: order.orderCode || order.order_code || 'LUNI',
+            total: String(order.totalAmount || order.total_amount || summary.total || 0),
+            payment: order.paymentMethod || selectedPayment
+          });
+          window.location.href = 'cam-on.html?' + params.toString();
+        } catch (err) {
+          console.error('Lỗi gửi đơn hàng:', err);
+          alert(err && err.message ? err.message : 'Không thể kết nối máy chủ để đặt hàng.');
+          isSubmittingOrder = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnText;
+          }
+        }
       });
     }
   };
