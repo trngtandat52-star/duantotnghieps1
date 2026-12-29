@@ -740,21 +740,176 @@
   };
 
   const bindThumbnailGallery = function () {
+    if (!document.getElementById('luniGalleryTransitionStyle')) {
+      const st = document.createElement('style');
+      st.id = 'luniGalleryTransitionStyle';
+      st.textContent = `
+        .gallery .main-image {
+          position: relative;
+          overflow: hidden;
+        }
+        .gallery .main-image img {
+          will-change: transform, opacity;
+        }
+        .gallery-prev-ghost {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          pointer-events: none;
+          z-index: 2;
+        }
+        .gallery-nav-btn {
+          position: absolute;
+          top: 50%;
+          transform: translateY(-50%);
+          z-index: 4;
+          width: 36px;
+          height: 36px;
+          border-radius: 50%;
+          border: 1px solid rgba(255, 255, 255, 0.7);
+          background: rgba(24, 24, 24, 0.52);
+          color: #ffffff;
+          font-size: 16px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          opacity: 0;
+          transition: opacity 0.2s ease, background 0.15s ease, transform 0.15s ease;
+        }
+        .gallery .main-image:hover .gallery-nav-btn {
+          opacity: 1;
+        }
+        .gallery-nav-btn:hover {
+          background: rgba(24, 24, 24, 0.82);
+        }
+        .gallery-nav-prev { left: 12px; }
+        .gallery-nav-next { right: 12px; }
+        .gallery .thumb-item {
+          transition: transform 0.18s ease, opacity 0.18s ease, border-color 0.18s ease;
+        }
+        .gallery .thumb-item.active {
+          transform: translateY(-2px);
+        }
+      `;
+      document.head.appendChild(st);
+    }
+
+    const switchGalleryImage = function (gallery, targetThumb) {
+      const thumbs = Array.from(gallery.querySelectorAll('.thumb-item')).filter(function (t) {
+        return !t.hidden;
+      });
+      if (!thumbs.length || !targetThumb) return;
+
+      const prevThumb = thumbs.find(function (t) { return t.classList.contains('active'); });
+      const prevIdx = prevThumb ? thumbs.indexOf(prevThumb) : 0;
+      const nextIdx = thumbs.indexOf(targetThumb);
+
+      thumbs.forEach(function (item) { item.classList.remove('active'); });
+      targetThumb.classList.add('active');
+
+      const img = targetThumb.querySelector('img');
+      const mainWrap = gallery.querySelector('.main-image');
+      const mainImg = mainWrap ? mainWrap.querySelector('img') : null;
+      if (!img || !mainImg || !mainWrap) return;
+      if (mainImg.src === img.src) return;
+
+      const dir = nextIdx >= prevIdx ? 1 : -1;
+
+      // Tạo bản sao ảnh cũ để trượt ra mượt, tránh nháy trắng
+      mainWrap.querySelectorAll('.gallery-prev-ghost').forEach(function (g) { g.remove(); });
+      const ghost = document.createElement('img');
+      ghost.src = mainImg.src;
+      ghost.alt = '';
+      ghost.className = 'gallery-prev-ghost';
+      mainWrap.appendChild(ghost);
+
+      mainImg.src = img.src;
+
+      if (typeof mainImg.animate === 'function') {
+        ghost.animate(
+          [
+            { transform: 'translateX(0px) scale(1)', opacity: 1 },
+            { transform: `translateX(${-dir * 26}px) scale(0.985)`, opacity: 0 }
+          ],
+          { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+        ).onfinish = function () {
+          ghost.remove();
+        };
+
+        mainImg.animate(
+          [
+            { transform: `translateX(${dir * 28}px) scale(1.025)`, opacity: 0 },
+            { transform: 'translateX(0px) scale(1)', opacity: 1 }
+          ],
+          { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+        );
+      } else {
+        ghost.remove();
+      }
+    };
+
+    const ensureGalleryArrows = function () {
+      document.querySelectorAll('.gallery').forEach(function (gallery) {
+        const mainWrap = gallery.querySelector('.main-image');
+        const thumbs = Array.from(gallery.querySelectorAll('.thumb-item')).filter(function (t) {
+          return !t.hidden;
+        });
+        if (!mainWrap) return;
+        let prevBtn = mainWrap.querySelector('.gallery-nav-prev');
+        let nextBtn = mainWrap.querySelector('.gallery-nav-next');
+        if (thumbs.length > 1) {
+          if (!prevBtn) {
+            prevBtn = document.createElement('button');
+            prevBtn.type = 'button';
+            prevBtn.className = 'gallery-nav-btn gallery-nav-prev';
+            prevBtn.setAttribute('aria-label', 'Ảnh trước');
+            prevBtn.innerHTML = '<i class="fa-solid fa-chevron-left"></i>';
+            mainWrap.appendChild(prevBtn);
+          }
+          if (!nextBtn) {
+            nextBtn = document.createElement('button');
+            nextBtn.type = 'button';
+            nextBtn.className = 'gallery-nav-btn gallery-nav-next';
+            nextBtn.setAttribute('aria-label', 'Ảnh tiếp theo');
+            nextBtn.innerHTML = '<i class="fa-solid fa-chevron-right"></i>';
+            mainWrap.appendChild(nextBtn);
+          }
+        }
+      });
+    };
+
     document.addEventListener('click', function (e) {
       const thumbItem = e.target.closest('.thumb-item');
-      if (!thumbItem) return;
-      const gallery = thumbItem.closest('.gallery');
-      if (!gallery) return;
-      gallery.querySelectorAll('.thumb-item').forEach(function (item) {
-        item.classList.remove('active');
-      });
-      thumbItem.classList.add('active');
-      const img = thumbItem.querySelector('img');
-      const mainImg = gallery.querySelector('.main-image img');
-      if (img && mainImg) {
-        mainImg.src = img.src;
+      if (thumbItem) {
+        const gallery = thumbItem.closest('.gallery');
+        if (gallery) {
+          ensureGalleryArrows();
+          switchGalleryImage(gallery, thumbItem);
+        }
+        return;
+      }
+
+      const navBtn = e.target.closest('.gallery-nav-btn');
+      if (navBtn) {
+        const gallery = navBtn.closest('.gallery');
+        if (!gallery) return;
+        const thumbs = Array.from(gallery.querySelectorAll('.thumb-item')).filter(function (t) {
+          return !t.hidden;
+        });
+        if (thumbs.length < 2) return;
+        const curIdx = Math.max(0, thumbs.findIndex(function (t) { return t.classList.contains('active'); }));
+        const step = navBtn.classList.contains('gallery-nav-next') ? 1 : -1;
+        const targetIdx = (curIdx + step + thumbs.length) % thumbs.length;
+        switchGalleryImage(gallery, thumbs[targetIdx]);
       }
     });
+
+    // Chờ danh sách ảnh nhỏ render xong để gắn mũi tên chuyển ảnh
+    setTimeout(ensureGalleryArrows, 800);
+    setTimeout(ensureGalleryArrows, 2000);
   };
 
   const syncSelectedVariantUI = function (changedGroup) {
