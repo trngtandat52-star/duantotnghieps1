@@ -4973,6 +4973,289 @@ body.detail-page {
   color: #666666;
 }
 
+/* ==================== SỔ ĐỊA CHỈ GIAO HÀNG (CHECKOUT & ACCOUNT) ==================== */
+.checkout-addr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.addr-add-toggle-btn {
+  background: transparent;
+  border: 1px solid #d6d6d6;
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #181818;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.addr-add-toggle-btn:hover {
+  border-color: #181818;
+  background: #fafafa;
+}
+
+.checkout-addr-book {
+  margin-bottom: 20px;
+}
+
+.checkout-addr-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checkout-addr-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #dcdcdc;
+  border-radius: 4px;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.checkout-addr-card:hover {
+  border-color: #888888;
+}
+
+.checkout-addr-card.is-selected {
+  border-color: #181818;
+  background: #fafafa;
+}
+
+.checkout-addr-card.is-selected .payment-radio-dot {
+  border-color: #181818;
+}
+
+.checkout-addr-card.is-selected .payment-radio-dot::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #181818;
+}
+
+.checkout-addr-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.checkout-addr-top,
+.addr-manage-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  color: #444444;
+}
+
+.checkout-addr-top strong,
+.addr-manage-top strong {
+  color: #181818;
+  font-weight: 700;
+}
+
+.addr-sep {
+  color: #cccccc;
+}
+
+.addr-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 3px;
+  background: #f1f1ef;
+  color: #444444;
+}
+
+.addr-tag-default {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 3px;
+  background: #181818;
+  color: #ffffff;
+}
+
+.checkout-addr-line,
+.addr-manage-line {
+  font-size: 12.5px;
+  color: #666666;
+  line-height: 1.45;
+}
+
+.addr-inline-form {
+  margin-top: 12px;
+  padding: 18px;
+  border: 1px solid #e2e2e0;
+  border-radius: 4px;
+  background: #f9f9f8;
+}
+
+.addr-inline-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #181818;
+  margin-bottom: 14px;
+}
+
+.addr-inline-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.addr-label-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.addr-label-pill {
+  padding: 5px 11px;
+  border-radius: 4px;
+  border: 1px solid #d6d6d6;
+  background: #ffffff;
+  color: #555555;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.addr-label-pill.is-active {
+  border-color: #181818;
+  background: #181818;
+  color: #ffffff;
+}
+
+.addr-default-check {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  margin: 0 !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  color: #444444 !important;
+  cursor: pointer;
+}
+
+.addr-inline-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.addr-btn-sec {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 4px;
+  border: 1px solid #d6d6d6;
+  background: #ffffff;
+  color: #444444;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.addr-btn-pri {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 4px;
+  border: 1px solid #181818;
+  background: #181818;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.addr-btn-pri:hover {
+  background: #333333;
+}
+
+.addr-empty-note {
+  font-size: 13px;
+  color: #767676;
+  padding: 12px 0;
+}
+
+.account-addr-section {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid #ececec;
+}
+
+.account-addr-list {
+  margin-top: 12px;
+}
+
+.addr-manage-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid #ececec;
+}
+
+.addr-manage-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.addr-manage-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.addr-link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #444444;
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+}
+
+.addr-link-btn:hover {
+  color: #181818;
+  border-bottom-color: #181818;
+}
+
+.addr-link-btn.is-danger:hover {
+  color: #c23b3b;
+  border-bottom-color: #c23b3b;
+}
+
+@media (max-width: 600px) {
+  .addr-manage-item {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
 @media (max-width: 960px) {
   .cart-page .cart-layout {
     grid-template-columns: 1fr;

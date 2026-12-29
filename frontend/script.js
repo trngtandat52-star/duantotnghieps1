@@ -2476,6 +2476,155 @@
           if (button) button.disabled = false;
         }
       });
+
+      // Khởi tạo Sổ địa chỉ giao hàng trên trang Cập nhật tài khoản
+      if (window.LunihomeAPI && window.LunihomeAPI.addresses) {
+        const listEl = document.getElementById('accountAddressList');
+        const toggleBtn = document.getElementById('toggleAccountNewAddrBtn');
+        const boxEl = document.getElementById('accountNewAddrBox');
+        const cancelBtn = document.getElementById('cancelAccountAddrBtn');
+        const saveBtn = document.getElementById('saveAccountAddrBtn');
+        const editIdEl = document.getElementById('accAddrEditId');
+        const titleEl = document.getElementById('accAddrFormTitle');
+        const nameEl = document.getElementById('accAddrName');
+        const phoneEl = document.getElementById('accAddrPhone');
+        const lineEl = document.getElementById('accAddrLine');
+        const defEl = document.getElementById('accAddrDefault');
+        const pillsWrap = document.getElementById('accAddrLabelPills');
+        let accLabel = 'Nhà riêng';
+        let cachedAddresses = [];
+
+        if (pillsWrap) {
+          pillsWrap.querySelectorAll('.addr-label-pill').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              pillsWrap.querySelectorAll('.addr-label-pill').forEach(function (b) { b.classList.remove('is-active'); });
+              btn.classList.add('is-active');
+              accLabel = btn.dataset.label || 'Nhà riêng';
+            });
+          });
+        }
+
+        const setPillLabel = function (lbl) {
+          accLabel = lbl || 'Nhà riêng';
+          if (!pillsWrap) return;
+          pillsWrap.querySelectorAll('.addr-label-pill').forEach(function (b) {
+            b.classList.toggle('is-active', (b.dataset.label || '') === accLabel);
+          });
+        };
+
+        const openForm = function (addr) {
+          if (!boxEl) return;
+          boxEl.style.display = 'block';
+          if (addr) {
+            if (editIdEl) editIdEl.value = String(addr.id);
+            if (titleEl) titleEl.textContent = 'Chỉnh sửa địa chỉ giao hàng';
+            if (nameEl) nameEl.value = addr.recipient_name || '';
+            if (phoneEl) phoneEl.value = addr.phone || '';
+            if (lineEl) lineEl.value = addr.address_line || '';
+            if (defEl) defEl.checked = Number(addr.is_default) === 1;
+            setPillLabel(addr.label || 'Nhà riêng');
+          } else {
+            if (editIdEl) editIdEl.value = '';
+            if (titleEl) titleEl.textContent = 'Thêm địa chỉ giao hàng mới';
+            if (nameEl) nameEl.value = user.name || '';
+            if (phoneEl) phoneEl.value = user.phone || '';
+            if (lineEl) lineEl.value = '';
+            if (defEl) defEl.checked = cachedAddresses.length === 0;
+            setPillLabel('Nhà riêng');
+          }
+        };
+
+        const loadAccountAddresses = async function () {
+          if (!listEl) return;
+          try {
+            const res = await window.LunihomeAPI.addresses.getAll();
+            cachedAddresses = res && res.success && Array.isArray(res.data) ? res.data : [];
+            if (!cachedAddresses.length) {
+              listEl.innerHTML = '<div class="addr-empty-note">Bạn chưa lưu địa chỉ giao hàng nào. Bấm "+ Thêm địa chỉ" để tạo mới.</div>';
+              return;
+            }
+            listEl.innerHTML = cachedAddresses.map(function (a) {
+              const isDef = Number(a.is_default) === 1;
+              return `
+                <div class="addr-manage-item" data-addr-id="${a.id}">
+                  <div class="addr-manage-main">
+                    <div class="addr-manage-top">
+                      <strong>${escapeHtml(a.recipient_name)}</strong>
+                      <span class="addr-sep">|</span>
+                      <span>${escapeHtml(a.phone)}</span>
+                      <span class="addr-tag">${escapeHtml(a.label || 'Nhà riêng')}</span>
+                      ${isDef ? '<span class="addr-tag-default">Mặc định</span>' : ''}
+                    </div>
+                    <div class="addr-manage-line">${escapeHtml(a.address_line)}</div>
+                  </div>
+                  <div class="addr-manage-actions">
+                    ${!isDef ? `<button type="button" class="addr-link-btn" data-addr-default="${a.id}">Đặt mặc định</button>` : ''}
+                    <button type="button" class="addr-link-btn" data-addr-edit="${a.id}">Sửa</button>
+                    <button type="button" class="addr-link-btn is-danger" data-addr-del="${a.id}">Xóa</button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+            listEl.querySelectorAll('[data-addr-default]').forEach(function (b) {
+              b.addEventListener('click', async function () {
+                await window.LunihomeAPI.addresses.setDefault(Number(b.dataset.addrDefault));
+                await loadAccountAddresses();
+              });
+            });
+            listEl.querySelectorAll('[data-addr-edit]').forEach(function (b) {
+              b.addEventListener('click', function () {
+                const target = cachedAddresses.find(function (x) { return String(x.id) === String(b.dataset.addrEdit); });
+                if (target) openForm(target);
+              });
+            });
+            listEl.querySelectorAll('[data-addr-del]').forEach(function (b) {
+              b.addEventListener('click', async function () {
+                if (!confirm('Bạn có chắc muốn xóa địa chỉ này?')) return;
+                await window.LunihomeAPI.addresses.remove(Number(b.dataset.addrDel));
+                await loadAccountAddresses();
+              });
+            });
+          } catch (err) {
+            listEl.innerHTML = '<div class="addr-empty-note">Không thể tải sổ địa chỉ lúc này.</div>';
+          }
+        };
+
+        if (toggleBtn) toggleBtn.addEventListener('click', function () { openForm(null); });
+        if (cancelBtn && boxEl) cancelBtn.addEventListener('click', function () { boxEl.style.display = 'none'; });
+        if (saveBtn) {
+          saveBtn.addEventListener('click', async function () {
+            const payload = {
+              recipient_name: nameEl ? nameEl.value.trim() : '',
+              phone: phoneEl ? phoneEl.value.trim() : '',
+              address_line: lineEl ? lineEl.value.trim() : '',
+              label: accLabel,
+              is_default: defEl ? defEl.checked : false
+            };
+            if (!payload.recipient_name || !payload.phone || !payload.address_line) {
+              alert('Vui lòng nhập đầy đủ họ tên, số điện thoại và địa chỉ.');
+              return;
+            }
+            saveBtn.disabled = true;
+            try {
+              const editId = editIdEl ? editIdEl.value.trim() : '';
+              const res = editId
+                ? await window.LunihomeAPI.addresses.update(Number(editId), payload)
+                : await window.LunihomeAPI.addresses.create(payload);
+              if (!res || !res.success) {
+                alert((res && res.message) || 'Không thể lưu địa chỉ.');
+              } else {
+                if (boxEl) boxEl.style.display = 'none';
+                await loadAccountAddresses();
+              }
+            } finally {
+              saveBtn.disabled = false;
+            }
+          });
+        }
+
+        loadAccountAddresses();
+      }
     }
   };
 
@@ -2515,6 +2664,150 @@
     if (customerNameInput && user && user.name) customerNameInput.value = user.name;
     if (customerPhoneInput && user && user.phone) customerPhoneInput.value = user.phone;
     if (shippingAddressInput && user && user.address) shippingAddressInput.value = user.address;
+
+    // Nạp Sổ địa chỉ giao hàng nhiều địa chỉ (giống TikTok Shop)
+    if (window.LunihomeAPI && window.LunihomeAPI.auth.isLoggedIn() && window.LunihomeAPI.addresses) {
+      const addrBook = document.getElementById('checkoutAddressBook');
+      const addrListEl = document.getElementById('checkoutAddressList');
+      const toggleNewBtn = document.getElementById('toggleNewCheckoutAddressBtn');
+      const newBox = document.getElementById('newCheckoutAddressBox');
+      const cancelNewBtn = document.getElementById('cancelNewCheckoutAddressBtn');
+      const saveNewBtn = document.getElementById('saveNewCheckoutAddressBtn');
+      const newNameEl = document.getElementById('newAddrName');
+      const newPhoneEl = document.getElementById('newAddrPhone');
+      const newLineEl = document.getElementById('newAddrLine');
+      const newDefEl = document.getElementById('newAddrDefault');
+      const newPillsWrap = document.getElementById('newAddrLabelPills');
+      let newLabel = 'Nhà riêng';
+      let savedAddresses = [];
+      let selectedAddrId = null;
+
+      const applyAddressToInputs = function (addr) {
+        if (!addr) return;
+        selectedAddrId = addr.id;
+        if (customerNameInput) customerNameInput.value = addr.recipient_name || '';
+        if (customerPhoneInput) customerPhoneInput.value = addr.phone || '';
+        if (shippingAddressInput) shippingAddressInput.value = addr.address_line || '';
+      };
+
+      const renderCheckoutAddressList = function () {
+        if (!addrBook || !addrListEl) return;
+        addrBook.style.display = 'block';
+        if (toggleNewBtn) toggleNewBtn.style.display = 'inline-block';
+
+        if (!savedAddresses.length) {
+          addrListEl.innerHTML = '<div class="addr-empty-note">Chưa có địa chỉ nào được lưu. Bạn có thể nhập trực tiếp bên dưới hoặc bấm "+ Thêm địa chỉ mới" để lưu dùng nhiều lần.</div>';
+          return;
+        }
+
+        addrListEl.innerHTML = savedAddresses.map(function (a) {
+          const isSelected = String(a.id) === String(selectedAddrId);
+          const isDef = Number(a.is_default) === 1;
+          return `
+            <button type="button" class="checkout-addr-card ${isSelected ? 'is-selected' : ''}" data-select-addr="${a.id}">
+              <span class="payment-radio-dot"></span>
+              <span class="checkout-addr-body">
+                <span class="checkout-addr-top">
+                  <strong>${escapeHtml(a.recipient_name)}</strong>
+                  <span class="addr-sep">|</span>
+                  <span>${escapeHtml(a.phone)}</span>
+                  <span class="addr-tag">${escapeHtml(a.label || 'Nhà riêng')}</span>
+                  ${isDef ? '<span class="addr-tag-default">Mặc định</span>' : ''}
+                </span>
+                <span class="checkout-addr-line">${escapeHtml(a.address_line)}</span>
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        addrListEl.querySelectorAll('[data-select-addr]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const target = savedAddresses.find(function (x) { return String(x.id) === String(btn.dataset.selectAddr); });
+            if (target) {
+              applyAddressToInputs(target);
+              renderCheckoutAddressList();
+            }
+          });
+        });
+      };
+
+      if (newPillsWrap) {
+        newPillsWrap.querySelectorAll('.addr-label-pill').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            newPillsWrap.querySelectorAll('.addr-label-pill').forEach(function (b) { b.classList.remove('is-active'); });
+            btn.classList.add('is-active');
+            newLabel = btn.dataset.label || 'Nhà riêng';
+          });
+        });
+      }
+
+      if (toggleNewBtn && newBox) {
+        toggleNewBtn.addEventListener('click', function () {
+          const isOpen = newBox.style.display === 'block';
+          newBox.style.display = isOpen ? 'none' : 'block';
+          if (!isOpen) {
+            if (newNameEl && !newNameEl.value && user && user.name) newNameEl.value = user.name;
+            if (newPhoneEl && !newPhoneEl.value && user && user.phone) newPhoneEl.value = user.phone;
+            if (newLineEl) newLineEl.focus();
+          }
+        });
+      }
+
+      if (cancelNewBtn && newBox) {
+        cancelNewBtn.addEventListener('click', function () {
+          newBox.style.display = 'none';
+        });
+      }
+
+      if (saveNewBtn) {
+        saveNewBtn.addEventListener('click', async function () {
+          const payload = {
+            recipient_name: newNameEl ? newNameEl.value.trim() : '',
+            phone: newPhoneEl ? newPhoneEl.value.trim() : '',
+            address_line: newLineEl ? newLineEl.value.trim() : '',
+            label: newLabel,
+            is_default: newDefEl ? newDefEl.checked : false
+          };
+          if (!payload.recipient_name || !payload.phone || !payload.address_line) {
+            alert('Vui lòng nhập đầy đủ họ tên, số điện thoại và địa chỉ mới.');
+            return;
+          }
+          saveNewBtn.disabled = true;
+          try {
+            const res = await window.LunihomeAPI.addresses.create(payload);
+            if (!res || !res.success || !res.data) {
+              alert((res && res.message) || 'Không thể lưu địa chỉ mới.');
+              return;
+            }
+            const listRes = await window.LunihomeAPI.addresses.getAll();
+            savedAddresses = listRes && listRes.success && Array.isArray(listRes.data) ? listRes.data : [res.data];
+            applyAddressToInputs(res.data);
+            renderCheckoutAddressList();
+            if (newLineEl) newLineEl.value = '';
+            if (newDefEl) newDefEl.checked = false;
+            if (newBox) newBox.style.display = 'none';
+          } catch (err) {
+            alert('Lỗi kết nối khi lưu địa chỉ mới.');
+          } finally {
+            saveNewBtn.disabled = false;
+          }
+        });
+      }
+
+      try {
+        const addrRes = await window.LunihomeAPI.addresses.getAll();
+        if (addrRes && addrRes.success && Array.isArray(addrRes.data)) {
+          savedAddresses = addrRes.data;
+          if (savedAddresses.length > 0) {
+            const defaultAddr = savedAddresses.find(function (a) { return Number(a.is_default) === 1; }) || savedAddresses[0];
+            applyAddressToInputs(defaultAddr);
+          }
+          renderCheckoutAddressList();
+        }
+      } catch (err) {
+        console.warn('Không thể tải sổ địa chỉ:', err);
+      }
+    }
 
     const storedCoupon = getStoredCoupon();
     let selectedCoupon = null;

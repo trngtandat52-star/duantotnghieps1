@@ -18,6 +18,7 @@ const bannerRoutes = require('./routes/bannerRoutes');
 const storeRoutes = require('./routes/storeRoutes');
 const cartRoutes = require('./routes/cartRoutes');
 const wishlistRoutes = require('./routes/wishlistRoutes');
+const addressRoutes = require('./routes/addressRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const stripeController = require('./controllers/stripeController');
 
@@ -84,6 +85,7 @@ for (const prefix of ['/api', '/store-api']) {
   app.use(`${prefix}/stores`, storeRoutes);
   app.use(`${prefix}/cart`, cartRoutes);
   app.use(`${prefix}/wishlist`, wishlistRoutes);
+  app.use(`${prefix}/addresses`, addressRoutes);
   app.use(`${prefix}/orders`, orderRoutes);
   app.use(`${prefix}/coupons`, couponRoutes);
   app.use(`${prefix}/posts`, postRoutes);

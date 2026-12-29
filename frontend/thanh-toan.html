@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=checkout-clean-v6">
+  <link rel="stylesheet" href="style.css?v=checkout-addr-v7">
 </head>
 <body>
   <div class="topbar"><div class="container topbar-inner"><div class="topbar-left"><span><i class="fa-solid fa-truck-fast"></i> Giao hàng toàn quốc</span><span><i class="fa-solid fa-shield-heart"></i> Sản phẩm chính hãng</span></div><div class="topbar-right"><span><i class="fa-solid fa-phone"></i> 0901 234 567</span><span>Hỗ trợ 08:00 - 21:00</span></div></div></div>
@@ -35,7 +35,48 @@
           <div class="checkout-form-card">
             <form id="checkoutForm" class="checkout-form">
               <div class="checkout-section">
-                <h2 class="checkout-section-title">Thông tin giao hàng</h2>
+                <div class="checkout-addr-head">
+                  <h2 class="checkout-section-title" style="margin:0;">Thông tin giao hàng</h2>
+                  <button type="button" id="toggleNewCheckoutAddressBtn" class="addr-add-toggle-btn" style="display:none;">+ Thêm địa chỉ mới</button>
+                </div>
+
+                <!-- Sổ địa chỉ giao hàng đã lưu (giống TikTok Shop) -->
+                <div id="checkoutAddressBook" class="checkout-addr-book" style="display:none;">
+                  <div id="checkoutAddressList" class="checkout-addr-list"></div>
+
+                  <div id="newCheckoutAddressBox" class="addr-inline-form" style="display:none;">
+                    <div class="addr-inline-title">Thêm địa chỉ giao hàng mới</div>
+                    <div class="form-row">
+                      <div class="form-control">
+                        <label for="newAddrName">Họ và tên người nhận</label>
+                        <input id="newAddrName" class="input-field" type="text" placeholder="Nguyễn Văn A">
+                      </div>
+                      <div class="form-control">
+                        <label for="newAddrPhone">Số điện thoại</label>
+                        <input id="newAddrPhone" class="input-field" type="tel" placeholder="0901 234 567">
+                      </div>
+                    </div>
+                    <div class="form-control">
+                      <label for="newAddrLine">Địa chỉ chi tiết</label>
+                      <input id="newAddrLine" class="input-field" type="text" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành">
+                    </div>
+                    <div class="addr-inline-row">
+                      <div class="addr-label-pills" id="newAddrLabelPills">
+                        <button type="button" class="addr-label-pill is-active" data-label="Nhà riêng">Nhà riêng</button>
+                        <button type="button" class="addr-label-pill" data-label="Văn phòng">Văn phòng</button>
+                        <button type="button" class="addr-label-pill" data-label="Khác">Khác</button>
+                      </div>
+                      <label class="addr-default-check">
+                        <input type="checkbox" id="newAddrDefault"> Đặt làm mặc định
+                      </label>
+                    </div>
+                    <div class="addr-inline-actions">
+                      <button type="button" id="cancelNewCheckoutAddressBtn" class="addr-btn-sec">Hủy</button>
+                      <button type="button" id="saveNewCheckoutAddressBtn" class="addr-btn-pri">Lưu &amp; chọn địa chỉ này</button>
+                    </div>
+                  </div>
+                </div>
+
                 <div class="form-row">
                   <div class="form-control">
                     <label for="customerName">Họ và tên <span class="req">*</span></label>
@@ -108,7 +149,7 @@
     </div>
   </main>
   <footer><div class="container footer-inner"><div><div class="footer-logo"><a href="index.html"><img src="logo.png" alt="Lunihome" class="footer-logo-img"></a></div><p class="footer-desc">Decorative Lighting • Thắp sáng không gian sống</p><div class="footer-contact"><div><i class="fa-solid fa-location-dot"></i> 123 Nguyễn Văn Linh, Quận 7, TP. Hồ Chí Minh</div><div><i class="fa-solid fa-envelope"></i> hello@lunihome.vn</div><div><i class="fa-solid fa-phone"></i> 0901 234 567</div></div></div></div><div class="copyright">© 2026 Lunihome. All rights reserved.</div></footer>
-  <script src="api.js?v=checkout-clean-v6"></script>
-  <script src="script.js?v=checkout-clean-v6"></script>
+  <script src="api.js?v=checkout-addr-v7"></script>
+  <script src="script.js?v=checkout-addr-v7"></script>
 </body>
 </html>

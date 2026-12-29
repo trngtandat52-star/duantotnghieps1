@@ -713,6 +713,40 @@ const LunihomeAPI = {
     }
   },
 
+  // API Sổ địa chỉ giao hàng (nhiều địa chỉ như TikTok Shop / Shopee)
+  addresses: {
+    async _req(path = '', method = 'GET', body = null) {
+      const token = LunihomeAPI.auth.getToken();
+      if (!token) throw new Error('Vui lòng đăng nhập để quản lý địa chỉ giao hàng.');
+      const opts = {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        cache: 'no-store'
+      };
+      if (body !== null) opts.body = JSON.stringify(body);
+      const res = await fetch(`${API_BASE_URL}/addresses${path}`, opts);
+      return await res.json();
+    },
+    async getAll() {
+      return await this._req('', 'GET');
+    },
+    async create(data) {
+      return await this._req('', 'POST', data);
+    },
+    async update(id, data) {
+      return await this._req(`/${id}`, 'PUT', data);
+    },
+    async setDefault(id) {
+      return await this._req(`/${id}/default`, 'PATCH');
+    },
+    async remove(id) {
+      return await this._req(`/${id}`, 'DELETE');
+    }
+  },
+
   // API Sản phẩm
   products: {
     async getAll(params = {}) {
