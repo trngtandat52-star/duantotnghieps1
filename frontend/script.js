@@ -751,14 +751,13 @@
         .gallery .main-image img {
           will-change: transform, opacity;
         }
-        .gallery-prev-ghost {
-          position: absolute;
-          inset: 0;
-          width: 100%;
-          height: 100%;
+        .gallery-rise-clone {
+          position: fixed;
+          z-index: 9999;
           object-fit: cover;
           pointer-events: none;
-          z-index: 2;
+          box-shadow: 0 14px 36px rgba(24, 24, 24, 0.18);
+          will-change: left, top, width, height, border-radius, opacity;
         }
         .gallery-nav-btn {
           position: absolute;
@@ -803,10 +802,6 @@
       });
       if (!thumbs.length || !targetThumb) return;
 
-      const prevThumb = thumbs.find(function (t) { return t.classList.contains('active'); });
-      const prevIdx = prevThumb ? thumbs.indexOf(prevThumb) : 0;
-      const nextIdx = thumbs.indexOf(targetThumb);
-
       thumbs.forEach(function (item) { item.classList.remove('active'); });
       targetThumb.classList.add('active');
 
@@ -816,38 +811,65 @@
       if (!img || !mainImg || !mainWrap) return;
       if (mainImg.src === img.src) return;
 
-      const dir = nextIdx >= prevIdx ? 1 : -1;
+      const thumbRect = img.getBoundingClientRect();
+      const mainRect = mainWrap.getBoundingClientRect();
 
-      // Tạo bản sao ảnh cũ để trượt ra mượt, tránh nháy trắng
-      mainWrap.querySelectorAll('.gallery-prev-ghost').forEach(function (g) { g.remove(); });
-      const ghost = document.createElement('img');
-      ghost.src = mainImg.src;
-      ghost.alt = '';
-      ghost.className = 'gallery-prev-ghost';
-      mainWrap.appendChild(ghost);
+      // Dọn các bản bay cũ nếu bấm nhanh liên tiếp
+      document.querySelectorAll('.gallery-rise-clone').forEach(function (el) { el.remove(); });
 
-      mainImg.src = img.src;
+      if (typeof mainImg.animate === 'function' && thumbRect.width > 0 && mainRect.width > 0) {
+        const clone = document.createElement('img');
+        clone.src = img.src;
+        clone.alt = '';
+        clone.className = 'gallery-rise-clone';
+        clone.style.left = `${thumbRect.left}px`;
+        clone.style.top = `${thumbRect.top}px`;
+        clone.style.width = `${thumbRect.width}px`;
+        clone.style.height = `${thumbRect.height}px`;
+        clone.style.borderRadius = '8px';
+        document.body.appendChild(clone);
 
-      if (typeof mainImg.animate === 'function') {
-        ghost.animate(
-          [
-            { transform: 'translateX(0px) scale(1)', opacity: 1 },
-            { transform: `translateX(${-dir * 26}px) scale(0.985)`, opacity: 0 }
-          ],
-          { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
-        ).onfinish = function () {
-          ghost.remove();
-        };
-
+        // Làm mờ nhẹ ảnh cũ lùi về sau
         mainImg.animate(
           [
-            { transform: `translateX(${dir * 28}px) scale(1.025)`, opacity: 0 },
-            { transform: 'translateX(0px) scale(1)', opacity: 1 }
+            { opacity: 1, transform: 'scale(1)' },
+            { opacity: 0.35, transform: 'scale(0.97)' }
           ],
-          { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          { duration: 240, easing: 'ease-out', fill: 'forwards' }
         );
+
+        // Ảnh nhỏ từ bên dưới bay phóng to mượt lên đúng khung ảnh chính
+        const riseAnim = clone.animate(
+          [
+            {
+              left: `${thumbRect.left}px`,
+              top: `${thumbRect.top}px`,
+              width: `${thumbRect.width}px`,
+              height: `${thumbRect.height}px`,
+              borderRadius: '8px',
+              opacity: 0.92
+            },
+            {
+              left: `${mainRect.left}px`,
+              top: `${mainRect.top}px`,
+              width: `${mainRect.width}px`,
+              height: `${mainRect.height}px`,
+              borderRadius: '10px',
+              opacity: 1
+            }
+          ],
+          { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+        );
+
+        riseAnim.onfinish = function () {
+          mainImg.src = img.src;
+          mainImg.getAnimations().forEach(function (a) { a.cancel(); });
+          mainImg.style.opacity = '1';
+          mainImg.style.transform = '';
+          clone.remove();
+        };
       } else {
-        ghost.remove();
+        mainImg.src = img.src;
       }
     };
 
