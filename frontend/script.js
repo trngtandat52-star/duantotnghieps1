@@ -385,6 +385,31 @@
           margin: 0 !important;
           text-shadow: none !important;
         }
+        /* Mobile responsive lõi áp dụng toàn site ngay cả khi style.css cũ bị cache */
+        html, body { overflow-x: clip; max-width: 100%; }
+        @media (max-width: 900px) {
+          .header-main {
+            display: grid !important;
+            grid-template-columns: auto 1fr !important;
+            grid-template-rows: auto auto !important;
+            gap: 10px 12px !important;
+            padding: 10px 0 12px !important;
+            min-height: 0 !important;
+          }
+          .header-main .logo { grid-column: 1; grid-row: 1; }
+          .header-main .logo-img { height: 38px !important; max-width: 130px !important; }
+          .header-main .header-actions { grid-column: 2; grid-row: 1; justify-content: flex-end !important; gap: 8px !important; }
+          .header-main .search-box { grid-column: 1 / -1 !important; grid-row: 2 !important; max-width: 100% !important; width: 100% !important; }
+          .header-main .search-box form { height: 38px !important; min-height: 38px !important; }
+          .header-main .search-box input { height: 36px !important; line-height: 36px !important; font-size: 14px !important; }
+          .header-main .search-box button { height: 38px !important; width: 42px !important; }
+          .header-actions .hello { display: none !important; }
+          .mobile-toggle { display: inline-flex !important; align-items: center; justify-content: center; width: 36px; height: 36px; }
+          .product-grid, .products-grid, .catalog-grid, .home-products-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 12px !important;
+          }
+        }
         @media (max-width: 960px) {
           footer.luni-footer .footer-inner {
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
